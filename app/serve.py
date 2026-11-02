@@ -3,7 +3,9 @@ import ipaddress
 import os
 import threading
 from http.server import ThreadingHTTPServer
-import server
+import argparse
+import sys
+import service_env
 
 class BoundedHTTPServer(ThreadingHTTPServer):
     request_queue_size=128
@@ -21,6 +23,13 @@ class BoundedHTTPServer(ThreadingHTTPServer):
         finally:self.slots.release()
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(add_help=False);parser.add_argument('--env-file')
+    args,remaining=parser.parse_known_args()
+    if args.env_file:
+        try:service_env.load(args.env_file)
+        except (OSError,ValueError):parser.error('Cannot load environment file; check path, keys and KEY=VALUE syntax')
+    sys.argv=[sys.argv[0],*remaining]
+    import server
     for cidr in os.environ.get('JOINNOW_TRUSTED_PROXY_CIDRS','').split(','):
         if cidr.strip():ipaddress.ip_network(cidr.strip())
     server.ThreadingHTTPServer=BoundedHTTPServer;server.run()

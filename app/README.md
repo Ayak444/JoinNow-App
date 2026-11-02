@@ -256,3 +256,6 @@ POST /api/sessions/:id/revoke 可登出本人另一筆有效登入；POST /api/s
 健康端點 `/healthz`、`/readyz`；維運 CLI `python ops.py health|watch|backup|restore`。資料庫 schema v10 additive migration 保留既有會員、活動與登入。私有 data 目錄包含 DB、一次性郵件連結、備份與還原演練，均不進 Git。
 
 自動測試：根目錄 `python -m unittest discover -s app -p "test_*.py"`。負載：`python app/load_test.py --output app/validation/load-test.json`（獨立暫存資料庫）。瀏覽器：先 `python app/qa_server.py`，另開終端於私有 QA 目錄安裝 Playwright 1.64.1，設定 JOINNOW_QA_NODE_MODULES 指向該目錄，再 `node app/validation/check-pagination.cjs`；需要已安裝 Chrome、Edge，僅對 8011 暫存資料寫入。視覺驗證見 QA.md，需求對照見 TRACEABILITY.md。
+
+
+SMTP／OpenAI 從零設定、私有設定檔與無網域先驗收方式見 [SERVICE_SETUP.md](SERVICE_SETUP.md)。新版 verify_services.py 支援 --env-file 與 --check-only；SMTP 測試不含帳號連結，可獨立於 HTTPS 網站先驗傳輸，account_links 會另列未完成狀態。

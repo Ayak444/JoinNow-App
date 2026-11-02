@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from email.message import EmailMessage
+from email.utils import formatdate,make_msgid,parseaddr
 import hashlib
 import session_manager
 import auth_guard
@@ -119,6 +120,9 @@ def reset(db,data,password_hash,password_matches,stamp):
 def deliver(job):
     message=EmailMessage()
     message['From']=os.environ.get('JOINNOW_MAIL_FROM','JoinNow <no-reply@joinnow.local>')
+    message['Date']=formatdate(usegmt=True)
+    sender_domain=parseaddr(message['From'])[1].rpartition('@')[2] or 'joinnow.local'
+    message['Message-ID']=make_msgid(domain=sender_domain)
     message['To']=job.recipient
     message['Subject']='JoinNow｜重新設定你的登入密碼'
     message.set_content('找回登入，接續你的好計畫。\n\n請在 30 分鐘內開啟以下連結，設定新的登入密碼：\n'+job.url+'\n\n連結只能使用一次。重設成功後，所有舊登入與其他重設連結都會失效。\n如果不是你提出申請，請忽略這封信；密碼不會因此變更。\nJoinNow 不會要求你回覆密碼。\n')

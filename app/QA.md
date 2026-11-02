@@ -165,3 +165,7 @@
 - restore-drill.json：目前使用資料完整 snapshot＋spool checksum／foreign key／逐表數量一致；隔離服務成功登入及載入我的活動。原 DB 未被取代。佇列含待寄信的恢復另由 test_release.py 驗證。
 - live-services.json：SMTP／OpenAI blocked，尚缺服務設定與明確收件人。公開網域、實體手機與異地備份／外部告警亦尚未驗收。
 - `.github/workflows/ci.yml` 已定義 Windows／Linux Python 回歸、JS 語法與容器 build；尚未推送遠端，因此無雲端 CI 成功紀錄。
+
+## 真實服務設定準備增量
+
+新增 service_env.py 的 literal env-file 讀取（先驗整檔才套用、既有環境優先、錯誤不列值）、verify_services.py 無網路預檢、SMTP 與 account_links 分開判斷及 OpenAI 五項欄位驗證。新增 test_service_setup.py 8 項回歸，涵蓋私有值不展開、不洩漏、無網路、無網域先測傳輸及郵件 Date／Message-ID。使用者尚未建立帳號，真實驗收仍待 key／收件人。頁面 HTML／CSS／互動未修改。

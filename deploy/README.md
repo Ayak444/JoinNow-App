@@ -45,3 +45,6 @@ docker compose --env-file deploy/.env cp web:/data/backups/pre-release-UNIQUE ./
 `docker compose -p joinnow-release-qa -f compose.qa.yaml up --build -d --wait` 使用獨立測試卷與 8443，Caddy 私有 CA 僅供測試，不代表公開受信任憑證。不停用憑證驗證、不安裝系統 CA；測試客戶端明確指定匯出的 CA。使用 `docker compose -p joinnow-release-qa -f compose.qa.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt app/validation/local-qa-root.crt` 匯出測試 CA，再執行 `python app/validation/check-tls.py`。結束時可用同一 project 的 `down --volumes` 清理這個隔離測試環境，勿套用到正式 project。
 
 設定依據：[Caddy Automatic HTTPS](https://caddyserver.com/docs/automatic-https)、[Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/)、[OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)。
+
+
+SMTP／OpenAI 從零設定、私有設定檔與無網域先驗收方式見 [app/SERVICE_SETUP.md](../app/SERVICE_SETUP.md)。新版 verify_services.py 支援 --env-file 與 --check-only；SMTP 測試不含帳號連結，可獨立於 HTTPS 網站先驗傳輸，account_links 會另列未完成狀態。
