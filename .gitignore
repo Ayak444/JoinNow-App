@@ -1,0 +1,18 @@
+# Private runtime state and credentials
+**/data/
+**/mail-spool/
+**/reset-mail/
+**/.env
+**/.env.*
+!**/.env.example
+*.sqlite3*
+*.db
+*.eml
+*.pem
+*.key
+app/validation/local-qa-root.crt
+__pycache__/
+*.pyc
+node_modules/
+.build*/
+*.log

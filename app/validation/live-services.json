@@ -1,0 +1,11 @@
+{
+  "time": "2026-11-02T16:29:05.443697+00:00",
+  "smtp": {
+    "status": "blocked",
+    "reason": "Explicit test recipient and SMTP configuration required"
+  },
+  "openai": {
+    "status": "blocked",
+    "reason": "OPENAI_API_KEY/JOINNOW_AI_MODEL missing"
+  }
+}

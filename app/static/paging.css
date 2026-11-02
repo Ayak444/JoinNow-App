@@ -1,0 +1,3 @@
+.explore-more{display:flex;justify-content:center;margin-top:28px}.explore-more:has(button[hidden]),#activities-more[hidden]{display:none}.explore-more .btn{font-size:12px;min-height:44px}.workspace-more:has(button[hidden]){display:none}
+
+.workspace-heading h1{text-wrap:balance}

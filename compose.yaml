@@ -1,0 +1,82 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      JOINNOW_DB: /data/joinnow.sqlite3
+      JOINNOW_SECURE_COOKIE: "1"
+      JOINNOW_PUBLIC_URL: https://${JOINNOW_DOMAIN:?Set JOINNOW_DOMAIN in deployment environment}
+      JOINNOW_TRUSTED_PROXY_CIDRS: 172.30.240.2/32
+      JOINNOW_MAIL_MODE: ${JOINNOW_MAIL_MODE:-disabled}
+      JOINNOW_SMTP_HOST: ${JOINNOW_SMTP_HOST:-}
+      JOINNOW_SMTP_PORT: ${JOINNOW_SMTP_PORT:-587}
+      JOINNOW_SMTP_TLS: ${JOINNOW_SMTP_TLS:-starttls}
+      JOINNOW_SMTP_USER: ${JOINNOW_SMTP_USER:-}
+      JOINNOW_SMTP_PASSWORD: ${JOINNOW_SMTP_PASSWORD:-}
+      JOINNOW_MAIL_FROM: ${JOINNOW_MAIL_FROM:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      JOINNOW_AI_MODEL: ${JOINNOW_AI_MODEL:-}
+    volumes:
+      - app-data:/data
+    networks:
+      backend:
+        ipv4_address: 172.30.240.3
+      egress: {}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+  proxy:
+    image: caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+    restart: unless-stopped
+    environment:
+      JOINNOW_DOMAIN: ${JOINNOW_DOMAIN:?Set JOINNOW_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      backend:
+        ipv4_address: 172.30.240.2
+      egress: {}
+    depends_on:
+      web:
+        condition: service_healthy
+  monitor:
+    profiles: [operations]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    command: [python, ops.py, watch, --interval, "30"]
+    environment:
+      JOINNOW_DB: /data/joinnow.sqlite3
+    volumes:
+      - app-data:/data
+    network_mode: none
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      disable: true
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  app-data:
+  caddy-data:
+  caddy-config:
+networks:
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.240.0/24
+  egress: {}

@@ -1,0 +1,9 @@
+{
+  "transition_only_logging": true,
+  "events": [
+    "attention",
+    "recovered"
+  ],
+  "actual_container_health": "passed",
+  "external_alert_delivery": "not_configured"
+}

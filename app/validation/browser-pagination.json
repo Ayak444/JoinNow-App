@@ -1,0 +1,52 @@
+[
+  {
+    "browser": "msedge",
+    "version": "156.0.4314.58",
+    "viewports": [
+      1440,
+      390,
+      320
+    ],
+    "activities": [
+      12,
+      24,
+      25
+    ],
+    "workspace": [
+      12,
+      24,
+      25
+    ],
+    "filterResetsPage": true,
+    "staleResponseGuard": true,
+    "duplicates": false,
+    "overflow": false,
+    "pageErrors": [],
+    "physicalDevice": false
+  },
+  {
+    "browser": "chrome",
+    "version": "156.0.8078.79",
+    "viewports": [
+      1440,
+      390,
+      320
+    ],
+    "activities": [
+      12,
+      24,
+      25
+    ],
+    "workspace": [
+      12,
+      24,
+      25
+    ],
+    "filterResetsPage": true,
+    "staleResponseGuard": true,
+    "duplicates": false,
+    "overflow": false,
+    "pageErrors": [],
+    "physicalDevice": false
+  }
+]

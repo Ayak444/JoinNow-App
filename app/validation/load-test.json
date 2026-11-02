@@ -1,0 +1,11 @@
+{
+  "activities": 500,
+  "clients": 20,
+  "requests": 100,
+  "p95_seconds": 1.3664,
+  "maximum_seconds": 1.4367,
+  "mean_seconds": 0.5794,
+  "target_seconds": 3,
+  "passed": true,
+  "scope": "loopback HTTP; excludes public network and physical device latency"
+}

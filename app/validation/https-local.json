@@ -1,0 +1,10 @@
+{
+  "scope": "isolated local Docker/Caddy TLS; explicit private CA trust; no public domain deployment",
+  "health": {
+    "/healthz": 200,
+    "/readyz": 200
+  },
+  "public_domain_verified": false,
+  "secure_cookie": true,
+  "certificate_verified": true
+}

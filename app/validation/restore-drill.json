@@ -1,0 +1,26 @@
+{
+  "scope": "Full isolated restore from current app DB and private mail spool; original database not replaced",
+  "verified": true,
+  "checksums_verified": true,
+  "table_counts": {
+    "activities": 7,
+    "applications": 2,
+    "auth_limits": 0,
+    "email_tokens": 0,
+    "mail_jobs": 0,
+    "maintenance_state": 4,
+    "members": 2,
+    "notification_settings": 1,
+    "notifications": 11,
+    "participations": 8,
+    "password_attempts": 0,
+    "password_reset_limits": 0,
+    "password_reset_tokens": 0,
+    "session_records": 2,
+    "sessions": 2
+  },
+  "http_readiness": true,
+  "restored_login": true,
+  "restored_workspace": true,
+  "offsite_copy_verified": false
+}

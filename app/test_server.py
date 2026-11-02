@@ -1,0 +1,550 @@
+"""SRS regression tests; isolated temporary database, real HTTP requests."""
+import concurrent.futures
+from datetime import timedelta
+import http.cookiejar
+import json
+from pathlib import Path
+import sqlite3
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from urllib.parse import quote
+
+import server
+from matching import haversine, locate
+
+
+class Client:
+    def __init__(self, base):
+        self.base = base
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+    def call(self, path, method='GET', data=None, headers=None):
+        request = urllib.request.Request(self.base + '/api' + quote(path, safe='/?=&%:+'),
+            data=json.dumps(data).encode() if data is not None else None,
+            headers=headers if headers is not None else {'Content-Type': 'application/json', 'X-JoinNow': '1'}, method=method)
+        try:
+            with self.opener.open(request) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            return error.code, json.load(error)
+
+
+class JoinNowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory(dir=Path(__file__).parent)
+        server.DB_PATH = Path(cls.temp.name) / 'test.sqlite3'
+        server.initialize()
+        cls.http = server.ThreadingHTTPServer(('127.0.0.1', 0), server.Handler)
+        cls.base = f'http://127.0.0.1:{cls.http.server_port}'
+        threading.Thread(target=cls.http.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.http.shutdown()
+        cls.http.server_close()
+        cls.temp.cleanup()
+
+    def setUp(self):
+        with server.connect() as db:
+            for table in ('mail_jobs','maintenance_state','auth_limits', 'email_tokens', 'password_reset_tokens', 'password_reset_limits', 'password_attempts', 'notifications', 'participations', 'applications', 'activities', 'sessions', 'members'):
+                db.execute('DELETE FROM ' + table)
+        self.host, self.member, self.other = [Client(self.base) for _ in range(3)]
+        for i, client in enumerate((self.host, self.member, self.other)):
+            code, result = client.call('/register', 'POST', {'email': f'user{i}@example.com', 'name': f'Member{i}', 'password': 'TestPassword123!'})
+            self.assertEqual(code, 200, result)
+        start = server.now() + timedelta(days=1)
+        self.payload = {'title': '羽球測試', 'description': '回歸案例', 'category': '運動健身',
+                        'start': start.isoformat(), 'end': (start + timedelta(hours=2)).isoformat(),
+                        'deadline': (start - timedelta(hours=1)).isoformat(), 'location': '逢甲', 'capacity': 2, 'urgency': 'urgent'}
+        code, result = self.host.call('/activities', 'POST', self.payload)
+        self.assertEqual(code, 200, result)
+        self.id = result['id']
+
+    def apply(self, client):
+        code, result = client.call(f'/activities/{self.id}/apply', 'POST', {'message': '想加入'})
+        self.assertEqual(code, 200, result)
+        return client.call('/dashboard')[1]['applications'][0]['id']
+
+    def review(self, application_id, decision='ACCEPTED'):
+        return self.host.call(f'/applications/{application_id}/review', 'POST', {'decision': decision})
+
+    def test_authentication_and_privacy(self):
+        anonymous = Client(self.base)
+        self.assertEqual(anonymous.call('/activities', 'POST', self.payload)[0], 401)
+        self.assertEqual(self.member.call(f'/activities/{self.id}', 'PATCH', {'status': 'CLOSED'})[0], 403)
+        self.assertEqual(anonymous.call('/login', 'POST', {'email': 'user0@example.com', 'password': 'incorrect'})[0], 401)
+        self.assertEqual(anonymous.call('/login', 'POST', {'email': 'user0@example.com', 'password': 'TestPassword123!'})[0], 200)
+        j = self.apply(self.member)
+        self.assertEqual(self.other.call(f'/applications/{j}/review', 'POST', {'decision': 'ACCEPTED'})[0], 403)
+        self.assertNotIn('applications', self.other.call(f'/activities/{self.id}')[1])
+        self.assertEqual(self.other.call('/notifications')[1]['notifications'], [])
+        self.assertNotIn('password', self.host.call('/me')[1]['user'])
+        with server.connect() as db:
+            self.assertNotIn('TestPassword', db.execute('SELECT password FROM members LIMIT 1').fetchone()[0])
+        self.assertEqual(self.host.call('/logout', 'POST', {})[0], 200)
+        self.assertIsNone(self.host.call('/me')[1]['user'])
+
+    def test_pending_duplicate_rejection_and_leave_history(self):
+        j = self.apply(self.member)
+        self.assertEqual(self.member.call(f'/activities/{self.id}/apply', 'POST', {})[0], 409)
+        self.assertEqual(self.host.call(f'/activities/{self.id}')[1]['confirmed'], 1)
+        self.assertEqual(self.review(j)[0], 200)
+        self.assertEqual(self.review(j)[0], 409)
+        self.assertEqual(self.other.call(f'/activities/{self.id}/apply', 'POST', {})[0], 409)
+        a = self.member.call(f'/activities/{self.id}')[1]
+        p = a['my_participation']['id']
+        self.assertEqual(self.other.call(f'/participations/{p}/leave', 'POST', {})[0], 403)
+        self.assertEqual(self.member.call(f'/participations/{p}/leave', 'POST', {})[0], 200)
+        self.assertEqual(self.member.call('/dashboard')[1]['participations'][0]['status'], 'LEFT')
+        self.assertEqual(self.host.call(f'/activities/{self.id}')[1]['remaining'], 1)
+        j = self.apply(self.other)
+        self.assertEqual(self.review(j, 'REJECTED')[0], 200)
+        self.assertEqual(self.host.call(f'/activities/{self.id}')[1]['confirmed'], 1)
+        self.assertEqual(self.other.call('/dashboard')[1]['applications'][0]['status'], 'REJECTED')
+
+    def test_last_seat_parallel_approval(self):
+        applications = [self.apply(c) for c in (self.member, self.other)]
+        # Separate HTTP clients share the host's session cookie, as two browser tabs would.
+        second_host = Client(self.base)
+        second_host.call('/login', 'POST', {'email': 'user0@example.com', 'password': 'TestPassword123!'})
+        def approve(pair):
+            client, application_id = pair
+            return client.call(f'/applications/{application_id}/review', 'POST', {'decision': 'ACCEPTED'})[0]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            codes = list(pool.map(approve, zip((self.host, second_host), applications)))
+        self.assertEqual(sorted(codes), [200, 409])
+        a = self.host.call(f'/activities/{self.id}')[1]
+        self.assertEqual(a['confirmed'], 2)
+        self.assertEqual(sorted(j['status'] for j in a['applications']), ['ACCEPTED', 'PENDING'])
+
+    def test_deadline_rechecked_at_approval(self):
+        j = self.apply(self.member)
+        with server.connect() as db:
+            db.execute('UPDATE activities SET deadline=? WHERE id=?', ((server.now() - timedelta(seconds=1)).isoformat(), self.id))
+        self.assertEqual(self.review(j)[0], 409)
+        self.assertEqual(self.other.call(f'/activities/{self.id}/apply', 'POST', {})[0], 409)
+        a = self.host.call(f'/activities/{self.id}')[1]
+        self.assertEqual(a['confirmed'], 1)
+        self.assertEqual(a['applications'][0]['status'], 'PENDING')
+
+    def test_approval_rolls_back_when_notification_fails(self):
+        j = self.apply(self.member)
+        with server.connect() as db:
+            db.execute("CREATE TRIGGER fail_notice BEFORE INSERT ON notifications BEGIN SELECT RAISE(ABORT,'injected failure'); END")
+        try:
+            self.assertEqual(self.review(j)[0], 409)
+            a = self.host.call(f'/activities/{self.id}')[1]
+            self.assertEqual(a['confirmed'], 1)
+            self.assertEqual(a['applications'][0]['status'], 'PENDING')
+        finally:
+            with server.connect() as db:
+                db.execute('DROP TRIGGER fail_notice')
+
+    def test_validation_capacity_search_profile(self):
+        for patch in ({'capacity': 0}, {'capacity': 2.5}, {'end': self.payload['start']}, {'deadline': self.payload['end']}, {'urgency': 'invalid'}):
+            self.assertEqual(self.host.call('/activities', 'POST', self.payload | patch)[0], 400)
+        self.assertEqual(len(self.host.call('/activities?q=逢甲&category=運動健身&open=1')[1]['activities']), 1)
+        self.assertEqual(self.host.call('/activities?category=學習共創')[1]['activities'], [])
+        self.assertEqual(self.host.call('/activities?min_remaining=2')[1]['activities'], [])
+        self.assertEqual(self.host.call('/activities?from='+ (server.now()+timedelta(days=3)).isoformat().replace('+','%2B'))[1]['activities'], [])
+        self.assertEqual(self.member.call('/profile', 'PATCH', {'name': 'New Name', 'preferences': {'categories': ['運動健身'], 'max_distance': 5}})[0], 200)
+        self.assertEqual(self.member.call('/me')[1]['user']['name'], 'New Name')
+        self.assertEqual(self.member.call('/profile', 'PATCH', {'name': 'Name', 'preferences': {'from': self.payload['end'], 'to': self.payload['start']}})[0], 400)
+        self.review(self.apply(self.member))
+        third = Client(self.base)
+        third.call('/register', 'POST', {'email': 'third@example.com', 'name': 'Third', 'password': 'TestPassword123!'})
+        enlarged = self.payload | {'capacity': 3}
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', enlarged)[0], 200)
+        self.review(self.apply(third))
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', self.payload)[0], 409)
+
+    def test_closed_completed_and_host_removal(self):
+        self.review(self.apply(self.member))
+        a = self.host.call(f'/activities/{self.id}')[1]
+        host_p = next(p for p in a['participations'] if p['role'] == 'HOST')
+        member_p = next(p for p in a['participations'] if p['role'] != 'HOST')
+        self.assertEqual(self.host.call(f'/participations/{host_p["id"]}/leave', 'POST', {})[0], 409)
+        self.assertEqual(self.host.call(f'/participations/{member_p["id"]}/leave', 'POST', {})[0], 200)
+        self.assertEqual(self.member.call('/dashboard')[1]['participations'][0]['status'], 'REMOVED')
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', {'status': 'CLOSED'})[0], 200)
+        self.assertEqual(self.other.call(f'/activities/{self.id}/apply', 'POST', {})[0], 409)
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', {'status': 'OPEN'})[0], 200)
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', {'status': 'COMPLETED'})[0], 200)
+        self.assertEqual(self.host.call(f'/activities/{self.id}', 'PATCH', {'status': 'OPEN'})[0], 409)
+
+    def test_notifications_reminders_and_csrf(self):
+        self.review(self.apply(self.member))
+        self.assertTrue(self.member.call('/notifications')[1]['notifications'])
+        self.member.call('/notifications/read', 'POST', {})
+        self.assertTrue(all(n['read'] for n in self.member.call('/notifications')[1]['notifications']))
+        with server.connect() as db:
+            db.execute('UPDATE activities SET start=? WHERE id=?', ((server.now()+timedelta(hours=1)).isoformat(), self.id))
+        server.reminder_tick()
+        before = len(self.member.call('/notifications')[1]['notifications'])
+        server.reminder_tick()
+        self.assertEqual(len(self.member.call('/notifications')[1]['notifications']), before)
+        self.assertTrue(any('兩小時' in n['text'] for n in self.member.call('/notifications')[1]['notifications']))
+        self.assertEqual(self.host.call('/logout', 'POST', {}, headers={'Content-Type':'application/json'})[0], 403)
+        self.assertEqual(self.host.call('/logout', 'POST', {}, headers={'X-JoinNow':'1','Origin':'https://example.com'})[0], 403)
+
+    def test_distance_filter_sort_and_unknown_locations(self):
+        for title, lat, online in [('near',24.18,False),('far',25.04,False),('online',None,True)]:
+            code, result = self.host.call('/activities','POST',self.payload | {'title':title,'latitude':lat,'longitude':120.65 if lat else None,'is_online':online})
+            self.assertEqual(code,200,result)
+        q='/activities?latitude=24.1795&longitude=120.6497&radius_km=5&sort=distance'
+        code, result=self.member.call(q)
+        self.assertEqual(code,200,result)
+        self.assertEqual([a['title'] for a in result['activities']],['near','online'])
+        self.assertEqual(result['meta']['unknown_coordinates_excluded'],1)
+        self.assertLess(result['activities'][0]['distance_km'],.1)
+        self.assertIsNone(result['activities'][1]['distance_km'])
+        self.assertEqual(len(self.member.call(q+'&include_online=0')[1]['activities']),1)
+        self.assertEqual(self.member.call('/activities?radius_km=5')[0],400)
+        self.assertEqual(self.member.call('/activities?sort=distance')[0],400)
+
+    def test_distance_math_and_unrounded_boundary(self):
+        self.assertEqual(haversine((0,0),(0,0)),0)
+        self.assertAlmostEqual(haversine((0,0),(0,1)),111.195,places=2)
+        a={'latitude':0,'longitude':.0009,'is_online':False}
+        # About .100075 km rounds to .10, but must remain outside .10 km.
+        self.assertEqual(locate([a],(0,0),.1)[0],[])
+        self.assertEqual(len(locate([a],(0,0),.101)[0]),1)
+
+    def test_coordinate_validation_and_online_roundtrip(self):
+        for values in [{'latitude':91,'longitude':120},{'latitude':24},{'latitude':True,'longitude':120},{'latitude':float('nan'),'longitude':120},{'latitude':24,'longitude':float('inf')},{'is_online':'false'}]:
+            self.assertEqual(self.host.call('/activities','POST',self.payload|values)[0],400)
+        for query in ['latitude=NaN&longitude=120','latitude=24','latitude=24&longitude=120&radius_km=-1']:
+            self.assertEqual(self.member.call('/activities?'+query)[0],400)
+        code,a=self.host.call('/activities','POST',self.payload|{'is_online':True,'latitude':24,'longitude':120})
+        self.assertEqual(code,200)
+        self.assertIsNone(a['latitude'])
+        self.assertEqual(self.member.call(f'/activities/{a["id"]}')[1]['distance_status'],'online')
+
+    def test_recommendation_interest_availability_and_conflict(self):
+        start=server.date_value(self.payload['start']).replace(microsecond=0)
+        later=self.payload|{'title':'later','category':'學習共創','start':(start+timedelta(hours=4)).isoformat(),'end':(start+timedelta(hours=6)).isoformat()}
+        later_id=self.host.call('/activities','POST',later)[1]['id']
+        self.member.call('/profile','PATCH',{'name':'member','preferences':{'categories':['運動健身'],'max_distance':10}})
+        code,r=self.member.call('/recommendations')
+        self.assertEqual(code,200,r)
+        self.assertEqual(r['recommendations'][0]['id'],self.id)
+        self.assertEqual(r['recommendations'][0]['score_breakdown']['interest'],40)
+        self.assertTrue(r['meta']['personalized'])
+        self.assertEqual(self.host.call('/recommendations')[1]['total'],0)
+        pending=self.apply(self.member)
+        self.assertNotIn(self.id,[a['id'] for a in self.member.call('/recommendations')[1]['recommendations']])
+        self.review(pending)
+        collision=self.host.call('/activities','POST',self.payload|{'title':'collision'})[1]['id']
+        r=self.member.call('/recommendations')[1]
+        self.assertNotIn(collision,[a['id'] for a in r['recommendations']])
+        self.assertEqual(r['meta']['conflicts_excluded'],1)
+        self.assertIn(later_id,[a['id'] for a in r['recommendations']])
+        prefs={'from':(start+timedelta(hours=4)).isoformat(),'to':(start+timedelta(hours=7)).isoformat()}
+        self.member.call('/profile','PATCH',{'name':'member','preferences':prefs})
+        r=self.member.call('/recommendations')[1]['recommendations']
+        self.assertEqual([a['id'] for a in r],[later_id])
+        self.assertEqual(r[0]['score_breakdown']['availability'],25)
+
+    def test_recommendation_cold_start_and_history(self):
+        anonymous=Client(self.base)
+        self.assertEqual(anonymous.call('/recommendations')[0],200)
+        self.assertFalse(anonymous.call('/recommendations')[1]['meta']['personalized'])
+        self.review(self.apply(self.member))
+        self.host.call(f'/activities/{self.id}','PATCH',{'status':'COMPLETED'})
+        new_id=self.host.call('/activities','POST',self.payload|{'latitude':24.1795,'longitude':120.6497})[1]['id']
+        r=self.member.call('/recommendations?latitude=24.1795&longitude=120.6497')[1]['recommendations']
+        self.assertEqual(r[0]['id'],new_id)
+        self.assertEqual(r[0]['score_breakdown']['history'],10)
+        self.assertEqual(r[0]['score_breakdown']['distance'],20)
+        self.assertEqual(r[0]['recommendation_score'],sum(r[0]['score_breakdown'].values()))
+        self.assertLessEqual(r[0]['recommendation_score'],100)
+
+    def test_password_change_rotates_sessions_and_preserves_account(self):
+        stale=Client(self.base)
+        stale.call('/login','POST',{'email':'user1@example.com','password':'TestPassword123!'})
+        before=self.member.call('/me')[1]['user']
+        other=self.other.call('/me')[1]['user']
+        self.assertEqual(self.member.call('/security')[1]['active_sessions'],2)
+        with server.connect() as db:
+            old_hashes={r[0] for r in db.execute('SELECT token FROM sessions WHERE member_id=?',(before['id'],))}
+            old_password=db.execute('SELECT password FROM members WHERE id=?',(before['id'],)).fetchone()[0]
+        body={'current_password':'TestPassword123!','new_password':'  NewPass123!  ','confirm_password':'  NewPass123!  '}
+        code,result=self.member.call('/security/password','POST',body)
+        self.assertEqual(code,200,result)
+        self.assertEqual(result['security']['active_sessions'],1)
+        self.assertTrue(result['security']['password_changed_at'])
+        self.assertEqual(self.member.call('/me')[1]['user'],before)
+        self.assertIsNone(stale.call('/me')[1]['user'])
+        self.assertEqual(stale.call('/security')[0],401)
+        self.assertEqual(self.other.call('/me')[1]['user'],other)
+        with server.connect() as db:
+            hashes={r[0] for r in db.execute('SELECT token FROM sessions WHERE member_id=?',(before['id'],))}
+            saved=db.execute('SELECT password FROM members WHERE id=?',(before['id'],)).fetchone()[0]
+        self.assertFalse(old_hashes & hashes)
+        self.assertNotEqual(saved,old_password)
+        self.assertNotIn(body['new_password'],saved)
+        login=Client(self.base)
+        for wrong in ('TestPassword123!','NewPass123!'):
+            self.assertEqual(login.call('/login','POST',{'email':'user1@example.com','password':wrong})[0],401)
+        self.assertEqual(login.call('/login','POST',{'email':'user1@example.com','password':body['new_password']})[0],200)
+
+    def test_password_validation_and_authentication(self):
+        valid={'current_password':'TestPassword123!','new_password':'NewPass123!','confirm_password':'NewPass123!'}
+        self.assertEqual(Client(self.base).call('/security')[0],401)
+        self.assertEqual(Client(self.base).call('/security/password','POST',valid)[0],401)
+        for change in [{'new_password':'short','confirm_password':'short'},
+                       {'confirm_password':'different'},{'current_password':None},
+                       {'new_password':'x'*129,'confirm_password':'x'*129},
+                       {'new_password':'TestPassword123!','confirm_password':'TestPassword123!'},
+                       {'current_password':'wrong'},{'member_id':1}]:
+            code,result=self.member.call('/security/password','POST',valid|change)
+            self.assertEqual(code,400,result)
+            self.assertIsNotNone(self.member.call('/me')[1]['user'])
+        self.assertIsNone(self.member.call('/security')[1]['password_changed_at'])
+        self.assertEqual(self.member.call('/security')[1]['active_sessions'],1)
+
+    def test_password_attempt_throttle_persists_across_sessions(self):
+        from unittest.mock import patch
+        valid={'current_password':'TestPassword123!','new_password':'NewPass123!','confirm_password':'NewPass123!'}
+        for attempt in range(5):
+            self.assertEqual(self.member.call('/security/password','POST',valid|{'current_password':'wrong'})[0],400 if attempt<4 else 429)
+        retry=Client(self.base)
+        retry.call('/login','POST',{'email':'user1@example.com','password':'TestPassword123!'})
+        self.assertEqual(retry.call('/security/password','POST',valid)[0],429)
+        self.assertEqual(self.other.call('/security/password','POST',valid)[0],200)
+        with patch('server.time.time',return_value=__import__('time').time()+901):
+            self.assertEqual(retry.call('/security/password','POST',valid)[0],200)
+        with server.connect() as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM password_attempts').fetchone()[0],0)
+
+    def test_password_change_failure_rolls_back_sessions_and_password(self):
+        from unittest.mock import patch
+        before=self.member.call('/security')[1]
+        with server.connect() as db:
+            original=[tuple(r) for r in db.execute('SELECT * FROM members')]
+            sessions=[tuple(r) for r in db.execute('SELECT * FROM sessions')]
+        with patch('server.security_details',side_effect=RuntimeError('simulated failure')):
+            self.assertEqual(self.member.call('/security/password','POST',{'current_password':'TestPassword123!','new_password':'NewPass123!','confirm_password':'NewPass123!'})[0],500)
+        with server.connect() as db:
+            self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM members')],original)
+            self.assertEqual([tuple(r) for r in db.execute('SELECT * FROM sessions')],sessions)
+        self.assertEqual(self.member.call('/security')[1],before)
+
+    def test_concurrent_password_change_has_only_one_winner(self):
+        second=Client(self.base)
+        second.call('/login','POST',{'email':'user1@example.com','password':'TestPassword123!'})
+        body={'current_password':'TestPassword123!','new_password':'NewPass123!','confirm_password':'NewPass123!'}
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda c:c.call('/security/password','POST',body)[0],(self.member,second)))
+        self.assertEqual(sorted(results),[200,401])
+
+    def test_profile_roundtrip_private_and_clearable(self):
+        other=self.other.call('/me')[1]['user']
+        body={'name':'New Name','bio':'  Likes outdoor activities  ','preferences':{
+            'categories':['運動健身','運動健身'],'max_distance':25,
+            'from':'2026-12-01T10:00:00Z','to':'2026-12-01T12:00:00Z'}}
+        code,result=self.member.call('/profile','PATCH',body)
+        self.assertEqual(code,200,result)
+        user=result['user']
+        self.assertEqual(user,self.member.call('/me')[1]['user'])
+        self.assertEqual(user['bio'],'Likes outdoor activities')
+        self.assertEqual(user['preferences']['categories'],['運動健身'])
+        self.assertEqual(user['preferences']['from'],'2026-12-01T18:00:00+08:00')
+        self.assertEqual(self.other.call('/me')[1]['user'],other)
+        self.member.call('/profile','PATCH',{'name':'New Name','bio':'','preferences':{}})
+        cleared=self.member.call('/me')[1]['user']
+        self.assertEqual(cleared['bio'],'')
+        self.assertEqual(cleared['preferences'],{'categories':[],'max_distance':10,'from':'','to':''})
+
+    def test_profile_invalid_changes_are_atomic(self):
+        before=self.member.call('/me')[1]['user']
+        invalid=[{'bio':None},{'bio':'x'*301},{'email':'other@example.com'},
+                 {'id':1},{'member_id':1},{'preferences':{'max_distance':True}},
+                 {'preferences':{'max_distance':501}},
+                 {'preferences':{'from':'2026-12-01T18:00:00+08:00'}},
+                 {'preferences':{'from':'invalid','to':'invalid'}},
+                 {'preferences':{'categories':['unknown']}}]
+        for change in invalid:
+            code,result=self.member.call('/profile','PATCH',{'name':'Changed'}|change)
+            self.assertEqual(code,400,result)
+            self.assertEqual(self.member.call('/me')[1]['user'],before)
+        self.assertEqual(Client(self.base).call('/profile','PATCH',{'name':'Changed'})[0],401)
+
+    def test_schema_upgrade_is_idempotent(self):
+        # Simulate the previous schema on another isolated database.
+        original=server.DB_PATH
+        try:
+            server.DB_PATH=Path(self.temp.name)/'legacy.sqlite3'
+            with server.connect() as db:
+                schema=(server.ROOT/'schema.sql').read_text(encoding='utf-8')
+                schema=schema.replace('latitude REAL, longitude REAL,','').replace('is_online INTEGER NOT NULL DEFAULT 0 CHECK(is_online IN (0,1)),','')
+                schema=schema.replace(", bio TEXT NOT NULL DEFAULT ''",'')
+                schema=schema.replace(', password_changed_at TEXT','').replace(', email_verified_at TEXT','')
+                schema=schema.replace(",\n kind TEXT NOT NULL DEFAULT 'general', scheduled_for TEXT",'')
+                db.executescript(schema)
+                db.execute('DROP TABLE password_attempts')
+                db.execute('DROP TABLE email_tokens')
+                db.execute("INSERT INTO members(email,name,password) VALUES('legacy@example.com','legacy','preserved')")
+            server.initialize()
+            server.initialize()
+            with server.connect() as db:
+                self.assertEqual(db.execute('SELECT name FROM members').fetchone()[0],'legacy')
+                self.assertEqual(db.execute('SELECT bio,password FROM members').fetchone()[:],('','preserved'))
+                self.assertIsNone(db.execute('SELECT password_changed_at FROM members').fetchone()[0])
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],10)
+                self.assertIsNone(db.execute('SELECT email_verified_at FROM members').fetchone()[0])
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM password_attempts').fetchone()[0],0)
+                self.assertTrue({'latitude','longitude','is_online'} <= {r['name'] for r in db.execute('PRAGMA table_info(activities)')})
+                self.assertTrue({'kind','scheduled_for'} <= {r['name'] for r in db.execute('PRAGMA table_info(notifications)')})
+        finally:
+            server.DB_PATH=original
+
+    def test_drafting_is_authenticated_and_does_not_publish(self):
+        from unittest.mock import patch
+        self.assertEqual(Client(self.base).call('/draft','POST',{'text':'明天打羽球'})[0],401)
+        before=self.host.call('/dashboard')[1]['hosted']
+        with patch.dict(__import__('os').environ,{'OPENAI_API_KEY':'','JOINNOW_AI_MODEL':''}):
+            self.assertEqual(self.member.call('/draft/config')[1]['mode'],'local')
+            code,r=self.host.call('/draft','POST',{'text':'明天晚上八點在逢甲附近打羽球，缺兩個人。'})
+            self.assertEqual(code,200,r)
+            self.assertEqual(r['draft']['capacity'],3)
+            self.assertEqual(self.host.call('/draft','POST',{'text':''})[0],400)
+        self.assertEqual(self.host.call('/dashboard')[1]['hosted'],before)
+
+    def test_inbox_single_read_permissions_and_snapshot_bulk_read(self):
+        self.review(self.apply(self.member))
+        feed=self.member.call('/notifications')[1]
+        first=feed['notifications'][0]['id']; boundary=feed['summary']['latest_id']
+        self.assertEqual(self.other.call(f'/notifications/{first}/read','POST',{'read':True})[0],404)
+        self.assertEqual(self.member.call(f'/notifications/{first}/read','POST',{'read':'true'})[0],400)
+        self.assertEqual(self.member.call(f'/notifications/{first}/read','POST',{'read':True})[1]['unread'],0)
+        self.assertEqual(self.member.call(f'/notifications/{first}/read','POST',{'read':False})[1]['unread'],1)
+        uid=self.member.call('/me')[1]['user']['id']
+        with server.connect() as db: server.notify(db,uid,self.id,'new after snapshot',kind='activity')
+        self.member.call('/notifications/read','POST',{'through_id':boundary})
+        self.assertEqual(self.member.call('/notifications/summary')[1]['unread'],1)
+        self.assertEqual(self.other.call('/notifications/summary')[1]['total'],0)
+
+    def test_inbox_pagination_filter_and_validation(self):
+        uid=self.member.call('/me')[1]['user']['id']
+        with server.connect() as db:
+            for i in range(5): server.notify(db,uid,self.id,f'notice {i}',kind='activity' if i%2 else 'application')
+        first=self.member.call('/notifications?limit=2')[1]
+        second=self.member.call('/notifications?limit=2&before='+str(first['next_cursor']))[1]
+        self.assertFalse({n['id'] for n in first['notifications']} & {n['id'] for n in second['notifications']})
+        self.assertTrue(all(n['kind']=='activity' for n in self.member.call('/notifications?kind=activity')[1]['notifications']))
+        for q in ['limit=0','limit=51','read=invalid','kind=invalid','before=-1']:
+            self.assertEqual(self.member.call('/notifications?'+q)[0],400)
+
+    def test_reminder_settings_are_private_validated_and_separate(self):
+        settings={'start_reminders':False,'lead_minutes':30,'recruitment_reminders':False}
+        self.assertEqual(self.member.call('/notifications/settings','PATCH',settings)[0],200)
+        self.assertTrue(self.other.call('/notifications/settings')[1]['start_reminders'])
+        self.member.call('/profile','PATCH',{'name':'member','preferences':{}})
+        self.assertEqual(self.member.call('/notifications/settings')[1],settings)
+        for bad in [settings|{'lead_minutes':15},settings|{'start_reminders':'false'},settings|{'lead_minutes':True}]:
+            self.assertEqual(self.member.call('/notifications/settings','PATCH',bad)[0],400)
+
+    def test_reminder_reschedule_leave_and_concurrent_deduplication(self):
+        from unittest.mock import patch
+        self.review(self.apply(self.member))
+        current=server.now().replace(microsecond=0)
+        def reschedule(hours):
+            with server.connect() as db: db.execute('UPDATE activities SET start=? WHERE id=?',((current+timedelta(hours=hours)).isoformat(),self.id))
+        reschedule(1)
+        with patch('server.now',return_value=current):
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool: list(pool.map(lambda _:server.reminder_tick(),range(2)))
+        reminders=lambda:[n for n in self.member.call('/notifications')[1]['notifications'] if n['kind']=='reminder']
+        self.assertEqual(len(reminders()),1)
+        reschedule(1.5)
+        server.reminder_tick()
+        self.assertEqual(len(reminders()),2)
+        self.assertTrue(any(n['outdated'] for n in reminders()))
+        p=self.member.call(f'/activities/{self.id}')[1]['my_participation']['id']
+        self.member.call(f'/participations/{p}/leave','POST',{})
+        reschedule(.5); server.reminder_tick()
+        self.assertEqual(len(reminders()),2)
+        self.assertTrue(all(n['outdated'] for n in reminders()))
+
+    def test_recruitment_reminder_gates_and_pending_count(self):
+        self.apply(self.member)
+        current=server.now()
+        with server.connect() as db:
+            db.execute('UPDATE activities SET start=?,deadline=? WHERE id=?',((current+timedelta(hours=3)).isoformat(),(current+timedelta(hours=1)).isoformat(),self.id))
+        server.reminder_tick(); server.reminder_tick()
+        notices=[n for n in self.host.call('/notifications')[1]['notifications'] if n['kind']=='reminder']
+        self.assertEqual(len(notices),1)
+        self.assertIn('1 筆申請',notices[0]['text'])
+        self.host.call(f'/activities/{self.id}','PATCH',{'status':'CLOSED'})
+        self.assertTrue(next(n for n in self.host.call('/notifications')[1]['notifications'] if n['id']==notices[0]['id'])['outdated'])
+        with server.connect() as db: db.execute('DELETE FROM notifications WHERE kind=?',('reminder',))
+        server.reminder_tick()
+        self.assertFalse(any(n['kind']=='reminder' for n in self.host.call('/notifications')[1]['notifications']))
+
+    def test_start_reminder_opt_out_and_lead_time(self):
+        self.review(self.apply(self.member))
+        self.member.call('/notifications/settings','PATCH',{'start_reminders':True,'lead_minutes':30,'recruitment_reminders':True})
+        current=server.now()
+        with server.connect() as db: db.execute('UPDATE activities SET start=? WHERE id=?',((current+timedelta(minutes=40)).isoformat(),self.id))
+        server.reminder_tick()
+        self.assertFalse(any(n['kind']=='reminder' for n in self.member.call('/notifications')[1]['notifications']))
+        self.member.call('/notifications/settings','PATCH',{'start_reminders':False,'lead_minutes':30,'recruitment_reminders':True})
+        with server.connect() as db: db.execute('UPDATE activities SET start=? WHERE id=?',((current+timedelta(minutes=20)).isoformat(),self.id))
+        server.reminder_tick()
+        self.assertFalse(any(n['kind']=='reminder' for n in self.member.call('/notifications')[1]['notifications']))
+
+    def test_pending_applicants_receive_changes_without_noop_spam(self):
+        self.apply(self.member)
+        self.host.call(f'/activities/{self.id}','PATCH',self.payload)
+        self.assertEqual(self.member.call('/notifications/summary')[1]['total'],0)
+        self.host.call(f'/activities/{self.id}','PATCH',self.payload|{'location':'new venue'})
+        notices=self.member.call('/notifications')[1]['notifications']
+        self.assertEqual(notices[0]['kind'],'activity')
+        self.assertIn('集合方式',notices[0]['text'])
+        self.assertEqual(self.member.call('/notifications')[1]['upcoming'],[])
+        self.host.call(f'/activities/{self.id}','PATCH',{'status':'CLOSED'})
+        self.assertIn('關閉招募',self.member.call('/notifications')[1]['notifications'][0]['text'])
+
+    def test_workspace_is_private_and_counts_host_reviews(self):
+        self.apply(self.member);self.apply(self.other)
+        host=self.host.call('/dashboard')[1]
+        self.assertEqual(host['summary']['to_review'],2)
+        self.assertEqual(host['hosted'][0]['pending_count'],2)
+        member=self.member.call('/dashboard')[1]
+        self.assertEqual(member['hosted'],[])
+        self.assertEqual(len(member['applications']),1)
+        self.assertEqual(member['summary']['waiting'],1)
+        self.assertNotIn('pending_count',member['applications'][0])
+        self.assertEqual(Client(self.base).call('/dashboard')[0],401)
+
+    def test_workspace_end_time_does_not_complete_activity(self):
+        from unittest.mock import patch
+        end=server.date_value(self.payload['end'])
+        with patch('server.now',return_value=end+timedelta(seconds=1)):
+            d=self.host.call('/dashboard')[1]
+        self.assertEqual(d['hosted'][0]['phase'],'ended')
+        self.assertEqual(d['hosted'][0]['status'],'OPEN')
+        self.assertEqual(d['summary']['completed'],0)
+        self.host.call(f'/activities/{self.id}','PATCH',{'status':'COMPLETED'})
+        self.assertEqual(self.host.call('/dashboard')[1]['summary']['completed'],1)
+
+    def test_workspace_keeps_accepted_then_left_history(self):
+        self.review(self.apply(self.member))
+        d=self.member.call('/dashboard')[1]
+        self.assertEqual(len(d['joined']),1)
+        self.assertEqual(d['summary']['upcoming'],1)
+        pid=d['joined'][0]['id']
+        self.member.call(f'/participations/{pid}/leave','POST',{})
+        d=self.member.call('/dashboard')[1]
+        self.assertEqual(d['joined'],[])
+        self.assertEqual(d['applications'][0]['status'],'ACCEPTED')
+        self.assertEqual(d['applications'][0]['participation_status'],'LEFT')
+        self.assertEqual(d['participations'][0]['status'],'LEFT')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
