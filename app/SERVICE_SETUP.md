@@ -93,3 +93,7 @@ JOINNOW_GEMINI_MODEL=gemini-3.1-flash-lite
 網站需重啟讀取新設定。尚未填妥本專案 Gemini Key，不會把回歸測試或本機規則當成 Gemini 真實驗收。
 
 官方依據：[Gemini Key](https://ai.google.dev/gemini-api/docs/api-key)、[模型](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite)、[API](https://ai.google.dev/api/generate-content)、[免費方案與價格](https://ai.google.dev/gemini-api/docs/pricing)。
+
+## 最新進度：Gemini 已可使用（2026-11-03）
+
+本專案 Gemini Key 已由使用者填好，CLI 與重啟後的真實網頁驗收都通過，現在 8000 網站的發佈表單可使用「Gemini 輔助解析」。Key 僅在私有設定及後端，不在前端或驗收報告。OpenAI 先前的額度阻擋不影響目前 Gemini 流程，無需繼續加值 OpenAI。尚未配置公開 HTTPS 網址，因此網站帳號郵件仍以 --local-mail 預覽，與先前完成的 SMTP 單獨真實寄信驗收區別。

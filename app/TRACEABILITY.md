@@ -38,3 +38,6 @@
 本輪新增 R10-PAGE（分頁）、R10-MAIL（持久郵件）、R10-OPS（部署／備份／監控）、R10-QA（實測與追溯）對應原 FR-05、FR-10、FR-11、NFR-02～06。SMTP 只到供應商接受不等於收件，驗收須保存收件者確認；OpenAI 必須 mode=openai 才通過，離線 fallback 不算真實驗收。
 
 Git 工作方式：從基準分支建立 `feature/<項目>`，變更時更新相對需求、測試與 STATUS，測試通過後提交；多人整合透過遠端 PR 審查。初始提交記錄現有基準，不重建過往不存在的歷史。
+
+
+Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸出／失敗契約。2026-11-03 的 gemini-live.json、gemini-browser-live.json 已完成真實服務及表單帶入，不以本機 fallback 計為成功；替代原本待驗的 OpenAI 生成服務。SMTP 真實收件已確認，公開 HTTPS 帳號郵件與實體手機仍待外部環境。

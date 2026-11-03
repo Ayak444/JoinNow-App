@@ -1,0 +1,45 @@
+{
+  "time": "2026-11-03T12:42:31.370546+00:00",
+  "preflight": {
+    "account_links": {
+      "status": "blocked",
+      "missing_or_invalid": [
+        "JOINNOW_PUBLIC_URL"
+      ],
+      "scope": "account_links_only; SMTP probe contains no links"
+    },
+    "smtp": {
+      "status": "ready",
+      "missing": [],
+      "invalid": []
+    },
+    "openai": {
+      "status": "ready",
+      "missing": []
+    },
+    "gemini": {
+      "status": "ready",
+      "missing": []
+    },
+    "network_requests": 0
+  },
+  "smtp": {
+    "status": "not_requested"
+  },
+  "openai": {
+    "status": "not_requested"
+  },
+  "gemini": {
+    "status": "passed",
+    "provider": "gemini",
+    "checks": {
+      "real_provider_response": true,
+      "capacity_includes_host": true,
+      "category": true,
+      "location": true,
+      "taipei_start": true
+    },
+    "reason": null,
+    "model": "gemini-3.1-flash-lite"
+  }
+}

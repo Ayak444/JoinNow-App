@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 一般登入／註冊限流 | 已實作、回歸通過 | SQLite 持久來源預算、信箱／來源錯誤限制、429 倒數；可信代理來源限定 |
 | 活動搜尋與我的活動分頁 | 已實作、瀏覽器驗證 | 預設 12／上限 50；探索分批追加、個人四分頁 SQL LIMIT/OFFSET；篩選重設與慢回應保護 |
-| SMTP／OpenAI | SMTP 真實收件通過；OpenAI 額度阻擋 | Resend SMTP 已接受且收件人核對 probe；OpenAI Key 能列模型，gpt-5.4-mini 真實生成回應 429 insufficient_quota，未通過 |
+| SMTP／AI | SMTP 真實收件及 Gemini 真實解析通過 | 使用者改用 Gemini；CLI 五項欄位與 Chrome／Edge 真實帶入均通過。OpenAI 額度阻擋保留為歷史結果 |
 | HTTPS 與維運 | 容器與本機 TLS 通過；公開部署待設定 | Caddy HTTPS、非 root、持久卷、32 執行緒、Secure Cookie、健康探針、監控服務 |
 | 持久郵件／排程 | 已實作、故障回歸通過 | 交易內入列、私有 spool、lease、最多 6 次退避重試、過期失效、每分鐘站內提醒 |
 | 備份／還原 | 本機完整演練通過 | 每日資料庫＋待寄信 spool 備份、保留最近 7 份；checksum、完整性、逐表數量、還原後登入與活動 API |
@@ -31,3 +31,7 @@
 ## Gemini 供應商增量（2026-11-03）
 
 已接原生 Gemini JSON 結構輸出、明確供應商隔離、共用欄位正規化、私有 Key、後端超時與回應大小上限、拒絕／截斷退回本機、前端 Google 資料傳送提示與 Gemini 成功標籤、Compose 設定及 --gemini 驗收工具。指定 env-file 時其宣告欄位優先，避免使用同名全域憑證。測試不呼叫外部模型。本專案 GEMINI_API_KEY 尚空白，未進行 Gemini 真實驗收；OpenAI 額度受阻與 SMTP 真實收件的既有結果仍保留。原有排版、樣式與表單互動保留。
+
+## Gemini 真實驗收完成（2026-11-03）
+
+使用者填妥本專案 GEMINI_API_KEY；載入私有 env-file，模型 gemini-3.1-flash-lite。CLI 真實生成五項條件全部通過；重啟 8000 後 /readyz 正常且 /api/draft/config 為 gemini。Chrome、Edge 各一次真實網頁解析均正確帶入日期、類型、地點與名額，支援還原，無自動發布、JS 錯誤或 1440／390／320px 溢出。合計本輪 3 次真實生成，沒有 OpenAI 呼叫。原有 116 項回歸證據保留；本輪無功能程式變更，沒有重跑無關測試。帳號郵件維持本機預覽，公開 HTTPS 郵件連結尚待設定；SMTP 單獨真實收件已於前輪完成。本文較早「Gemini Key 尚空白」等記錄屬歷史，本段與頂部表格為最新狀態。

@@ -1,5 +1,5 @@
 {
-  "time": "2026-11-03T12:30:42.404314+00:00",
+  "time": "2026-11-03T12:48:38.679133+00:00",
   "preflight": {
     "account_links": {
       "status": "blocked",
@@ -14,6 +14,10 @@
       "invalid": []
     },
     "openai": {
+      "status": "ready",
+      "missing": []
+    },
+    "gemini": {
       "status": "ready",
       "missing": []
     },
@@ -40,5 +44,25 @@
     "acceptance_passed": false
   },
   "account_flows": "pending_public_https_url",
-  "secrets_in_report": false
+  "secrets_in_report": false,
+  "active_ai_provider": "gemini",
+  "gemini": {
+    "status": "passed",
+    "provider": "gemini",
+    "checks": {
+      "real_provider_response": true,
+      "capacity_includes_host": true,
+      "category": true,
+      "location": true,
+      "taipei_start": true
+    },
+    "reason": null,
+    "model": "gemini-3.1-flash-lite"
+  },
+  "website": {
+    "ready": true,
+    "provider": "gemini",
+    "live_browser_validation": true,
+    "mail_mode": "local_preview_pending_public_https"
+  }
 }

@@ -179,3 +179,9 @@ Resend SMTP 真實信已由指定收件人確認收到且 probe 相符，未使�
 已接原生 Gemini JSON 結構輸出、明確供應商隔離、共用欄位正規化、私有 Key、後端超時與回應大小上限、拒絕／截斷退回本機、前端 Google 資料傳送提示與 Gemini 成功標籤、Compose 設定及 --gemini 驗收工具。指定 env-file 時其宣告欄位優先，避免使用同名全域憑證。測試不呼叫外部模型。本專案 GEMINI_API_KEY 尚空白，未進行 Gemini 真實驗收；OpenAI 額度受阻與 SMTP 真實收件的既有結果仍保留。原有排版、樣式與表單互動保留。
 
 Gemini 最終完整回歸：116 項，40.051 秒，全數通過；JavaScript 語法及 Compose 設定通過。沒有執行 Gemini 真實呼叫。
+
+## Gemini 真實網頁驗收（2026-11-03）
+
+CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網站，健康與供應商顯示正常。Chrome 156.0.8078.79、Edge 156.0.4314.58 的真實 API 流程通過，不使用 mocked 回應或本機 fallback 代替；兩次表單帶入後皆能還原，發佈按鈕與重新解析恢復可用。活動總數前後一致，沒有發布活動。1440／390／320px 檢查無文件或對話框橫向溢出、無 JS 錯誤。桌機／手機截圖已目視檢查，沿用奶白深綠、既有留白、細描邊、提示與欄位標示，未發現本輪明顯排版問題。手機為視窗尺寸模擬，非實體手機。
+
+證據：validation/gemini-live.json、gemini-browser-live.json、preview-gemini-desktop.png、preview-gemini-mobile.png。重跑 check-gemini-live.cjs 會使用本機站的展示帳號並呼叫 Gemini 兩次，應在確認模型額度後執行；會登出測試 Session，不發布活動。
