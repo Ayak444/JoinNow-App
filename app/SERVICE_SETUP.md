@@ -66,3 +66,7 @@ rtk proxy python app/verify_services.py --env-file deploy/.env --openai --output
 - [Resend 測試網域限制](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)：測試寄件人只寄帳號自己的信箱；其他收件人需驗證網域。
 - [Resend 方案](https://resend.com/pricing)：免費方案與限額。
 - [OpenAI Docs Quickstart](https://developers.openai.com/api/docs/quickstart)、[API 憑證管理](https://developers.openai.com/api/reference/overview)、[Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses)。
+
+## 目前實測結果（2026-11-03）
+
+SMTP 已真實寄出，使用者確認收到且驗收碼相符。模型 gpt-5.4-mini 已填妥，但 OpenAI 回應 429 insufficient_quota，還需要由使用者登入 API 平台，檢查此 Key 所屬組織的 Billing／額度及組織、專案限制。確認可用後再重試生成；不必因這項錯誤先重建金鑰。本輪未替使用者購買額度或改付款設定。公開 HTTPS 網址仍空白，所以帳號連結端到端驗收待部署。相關報告位於 validation/smtp-live.json、openai-live.json 與 live-services.json。

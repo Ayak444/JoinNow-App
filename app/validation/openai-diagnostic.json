@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "http_status": 429,
+  "reason": "insufficient_quota",
+  "quota_or_billing_indicated": true,
+  "request_frequency_indicated": false
+}

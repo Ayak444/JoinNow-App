@@ -169,3 +169,7 @@
 ## 真實服務設定準備增量
 
 新增 service_env.py 的 literal env-file 讀取（先驗整檔才套用、既有環境優先、錯誤不列值）、verify_services.py 無網路預檢、SMTP 與 account_links 分開判斷及 OpenAI 五項欄位驗證。新增 test_service_setup.py 8 項回歸，涵蓋私有值不展開、不洩漏、無網路、無網域先測傳輸及郵件 Date／Message-ID。使用者尚未建立帳號，真實驗收仍待 key／收件人。頁面 HTML／CSS／互動未修改。
+
+## 2026-11-03 真實服務結果
+
+Resend SMTP 真實信已由指定收件人確認收到且 probe 相符，未使用供應商事件模擬地址代替。OpenAI 模型清單可讀，補齊 gpt-5.4-mini；真實草稿生成失敗，HTTP 429／insufficient_quota，fallback 明確未計為通過。診斷只保存安全分類，不保存原始供應商訊息、金鑰或收件地址。沒有付款、加值或自動寄第二封。公開 HTTPS 帳號連結未配置，尚未驗完整帳號郵件流程。程式與畫面沒有變更，本輪為真實服務檢查，未重跑先前已通過的 108 項回歸。

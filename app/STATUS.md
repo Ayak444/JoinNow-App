@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 一般登入／註冊限流 | 已實作、回歸通過 | SQLite 持久來源預算、信箱／來源錯誤限制、429 倒數；可信代理來源限定 |
 | 活動搜尋與我的活動分頁 | 已實作、瀏覽器驗證 | 預設 12／上限 50；探索分批追加、個人四分頁 SQL LIMIT/OFFSET；篩選重設與慢回應保護 |
-| SMTP／OpenAI | 接線與驗收工具完成；實際驗收待設定 | 未配置 SMTP、收件人及 OpenAI 金鑰／模型，沒有宣稱寄信或模型實測成功 |
+| SMTP／OpenAI | SMTP 真實收件通過；OpenAI 額度阻擋 | Resend SMTP 已接受且收件人核對 probe；OpenAI Key 能列模型，gpt-5.4-mini 真實生成回應 429 insufficient_quota，未通過 |
 | HTTPS 與維運 | 容器與本機 TLS 通過；公開部署待設定 | Caddy HTTPS、非 root、持久卷、32 執行緒、Secure Cookie、健康探針、監控服務 |
 | 持久郵件／排程 | 已實作、故障回歸通過 | 交易內入列、私有 spool、lease、最多 6 次退避重試、過期失效、每分鐘站內提醒 |
 | 備份／還原 | 本機完整演練通過 | 每日資料庫＋待寄信 spool 備份、保留最近 7 份；checksum、完整性、逐表數量、還原後登入與活動 API |
@@ -23,3 +23,7 @@
 ## SMTP／OpenAI 設定增量
 
 已提供私有 env-file、Resend 起步範本、零網路預檢與欄位驗收，SMTP 測試及公開帳號連結分開列狀態。使用者尚無供應商帳號；已建立空白 deploy/.env（Git 忽略），尚未填密鑰、未寄外部郵件、未呼叫付費模型。步驟見 SERVICE_SETUP.md。
+
+## 2026-11-03 真實服務驗收
+
+兩把 Key 已由使用者填入私有 deploy/.env；僅補齊 gpt-5.4-mini 模型，未將金鑰加入 Git。SMTP 真實投遞一封驗收信，使用者已明確確認驗收碼相符。OpenAI 實際生成受到 HTTP 429 insufficient_quota 阻擋；本機 fallback 不算通過，停止重試，待帳戶額度／限制處理。尚無 JOINNOW_PUBLIC_URL，因此忘記密碼／驗證信／變更信箱的正式 HTTPS 端到端流程仍待驗。歷史記錄中「尚未寄信／尚無 Key」是先前狀態，本段與頂部表格為目前狀態。
