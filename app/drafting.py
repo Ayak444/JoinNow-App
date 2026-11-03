@@ -1,5 +1,6 @@
 """One-sentence drafts. Optional OpenAI Structured Outputs; explicit local fallback."""
 import json
+import logging
 import os
 import re
 import threading
@@ -156,7 +157,9 @@ def draft(text, current=None):
             raw=(gemini_extract if provider=='gemini' else model_extract)(text,current)
             if not isinstance(raw,dict): raise ValueError('Invalid model output')
             mode=provider
-        except Exception:
+        except Exception as error:
+            status=getattr(error,'code',None)
+            logging.getLogger(__name__).warning('AI provider fallback: provider=%s error_type=%s reason_type=%s http_status=%s',provider,type(error).__name__,type(getattr(error,'reason',None)).__name__,status if type(status) is int and 100<=status<=599 else '-')
             raw=local_extract(text,current)
             notes.append('AI 暫時無法完成解析，已改用本機規則；請確認所有欄位。')
         finally: SLOTS.release()

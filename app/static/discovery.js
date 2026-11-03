@@ -49,6 +49,7 @@ export function createDiscovery(ctx) {
 
   async function explore() {
     if(!places.length)places=(await api('/places')).places;
+    if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
     if(state.view!=='explore')return;
     document.querySelector('#main').innerHTML=`<section class="hero wrap"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LESS SCROLLING. MORE DOING.</div><h1>離你更近，<br>也更<span class="hero-accent">對頻。${icon('spark')}</span></h1><p class="subtitle">一場球、一段山路，或一個還沒成形的點子。<br>找到時間、距離與興趣都剛好的夥伴。</p><div class="hero-actions"><button class="btn primary" id="hero-explore">找到我的交集 ${icon('arrow')}</button><button class="hero-location" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'設定探索起點')}</span></button></div><div class="hero-caption"><span>01 — 找到交集</span><span>02 — 一起成行</span><span class="caption-line"></span></div></div>${mapArt()}</section>
       <section class="wrap discovery" id="discovery"><form class="search-panel" id="search-form" aria-label="搜尋與篩選活動"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" placeholder="想做什麼？或想在哪裡？" value="${esc(state.q)}"></label><button class="btn primary" type="submit">搜尋活動 ${icon('arrow')}</button></div>

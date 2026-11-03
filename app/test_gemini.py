@@ -45,6 +45,14 @@ class GeminiTests(unittest.TestCase):
         with patch('drafting.urllib.request.urlopen') as network:
             with self.assertRaises(ValueError):drafting.gemini_extract('需求',NOW)
             network.assert_not_called()
+    def test_fallback_logs_only_safe_codes(self):
+        import urllib.error,io
+        error=urllib.error.HTTPError('https://private.example/secret-key',429,'private-key-in-message',{},io.BytesIO(b'private-response'))
+        with patch('drafting.gemini_extract',side_effect=error),self.assertLogs('drafting',level='WARNING') as captured:
+            result=drafting.draft('明天晚上八點打羽球缺兩人',NOW)
+        output=' '.join(captured.output)
+        self.assertIn('http_status=429',output);self.assertNotIn('private',output);self.assertEqual(result['mode'],'local')
+
     def test_env_loader_accepts_gemini_secret(self):
         with tempfile.TemporaryDirectory() as folder:
             file=Path(folder)/'.env';file.write_text("GEMINI_API_KEY='another-private-key'",encoding='utf-8');os.environ.pop('GEMINI_API_KEY');service_env.load(file);self.assertEqual(os.environ['GEMINI_API_KEY'],'another-private-key')
