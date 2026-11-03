@@ -221,3 +221,11 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - 快速導航原先可重現被探索頁覆寫；修正初始會員 refresh 與 places lookup 兩個來源。公開站分別延遲兩者 1.5 秒，仍留在我的活動。並非本機腳本覆寫結果。
 - Gemini 雲端真實回應 mode=gemini，沒有發布活動；最初回退後重試成功。Brevo 已啟用且有既有供應商接受紀錄，收件及三流程完整驗收不在本次通過項目。
 - Neon 初次與上線後加密離站備份均已下載本機私人目錄；尚非異地自動備份排程。見 validation/render-deployment.json 及各分項 JSON。
+
+
+### 分頁與手機收藏 Logo
+
+- 將既有深綠／淺綠 j. 標誌轉為不依賴外部字型的 SVG，加入 16／32／48px ICO、32px PNG 與 180px Apple touch icon。
+- 以獨立暫存資料庫檢查四種靜態路徑、HTTP MIME、位元組長度、PNG 尺寸與 ICO 格式；不觸碰正式資料。
+- Render aca3c4b 已 Live，Chrome／Edge 均驗證四種圖示宣告與圖片解碼，/readyz 200。既有頁面排版與導覽 Logo 保留。
+- Windows／Linux／PostgreSQL／Docker CI 全通過。證據：validation/favicon-qa.json。

@@ -1,0 +1,160 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "existing_logo_used": true,
+  "checks": [
+    {
+      "channel": "chrome",
+      "links": [
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon.ico?v=1",
+          "type": "",
+          "sizes": "any"
+        },
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon-32.png?v=1",
+          "type": "image/png",
+          "sizes": "32x32"
+        },
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon.svg?v=1",
+          "type": "image/svg+xml",
+          "sizes": ""
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "https://joinnow-app.onrender.com/apple-touch-icon.png?v=1",
+          "type": "",
+          "sizes": "180x180"
+        }
+      ],
+      "assets": [
+        {
+          "path": "/favicon.ico",
+          "status": 200,
+          "mime": "image/x-icon",
+          "width": 48,
+          "height": 48
+        },
+        {
+          "path": "/favicon-32.png",
+          "status": 200,
+          "mime": "image/png",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "path": "/favicon.svg",
+          "status": 200,
+          "mime": "image/svg+xml; charset=utf-8",
+          "width": 150,
+          "height": 150
+        },
+        {
+          "path": "/apple-touch-icon.png",
+          "status": 200,
+          "mime": "image/png",
+          "width": 180,
+          "height": 180
+        }
+      ],
+      "ready_status": 200
+    },
+    {
+      "channel": "msedge",
+      "links": [
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon.ico?v=1",
+          "type": "",
+          "sizes": "any"
+        },
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon-32.png?v=1",
+          "type": "image/png",
+          "sizes": "32x32"
+        },
+        {
+          "rel": "icon",
+          "href": "https://joinnow-app.onrender.com/favicon.svg?v=1",
+          "type": "image/svg+xml",
+          "sizes": ""
+        },
+        {
+          "rel": "apple-touch-icon",
+          "href": "https://joinnow-app.onrender.com/apple-touch-icon.png?v=1",
+          "type": "",
+          "sizes": "180x180"
+        }
+      ],
+      "assets": [
+        {
+          "path": "/favicon.ico",
+          "status": 200,
+          "mime": "image/x-icon",
+          "width": 48,
+          "height": 48
+        },
+        {
+          "path": "/favicon-32.png",
+          "status": 200,
+          "mime": "image/png",
+          "width": 32,
+          "height": 32
+        },
+        {
+          "path": "/favicon.svg",
+          "status": 200,
+          "mime": "image/svg+xml; charset=utf-8",
+          "width": 150,
+          "height": 150
+        },
+        {
+          "path": "/apple-touch-icon.png",
+          "status": 200,
+          "mime": "image/png",
+          "width": 180,
+          "height": 180
+        }
+      ],
+      "ready_status": 200
+    }
+  ],
+  "ok": true,
+  "code_commit": "aca3c4b4504e58c5e42ab298868bb201a8efdaab",
+  "live_deploy_id": "dep-dbl177nb9u1s738mb1i0",
+  "deployment_status": "live",
+  "ci": [
+    {
+      "id": 41680230941,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41680230941",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "postgres",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "container",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
