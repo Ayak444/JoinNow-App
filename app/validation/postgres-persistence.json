@@ -1,14 +1,14 @@
 {
   "date": "2026-11-03",
   "sqlite": {
-    "run": 126,
-    "passed": 124,
+    "run": 127,
+    "passed": 125,
     "postgres_only_skipped": 2
   },
   "postgres": {
     "version": 17,
-    "run": 123,
-    "passed": 123,
+    "run": 124,
+    "passed": 124,
     "sqlite_only_replaced": 3
   },
   "neon": {
@@ -45,13 +45,21 @@
     "plan": "free",
     "docker_build_passed": true,
     "environment_import_pending": true,
-    "http_health_path_pending": true,
+    "http_health_path_pending": false,
     "initial_deploy_id": "dep-dbkuljh5efls73fnpa40",
-    "initial_deploy_status": "update_failed_missing_private_environment"
+    "initial_deploy_status": "update_failed_missing_private_environment",
+    "http_health_path": "/readyz",
+    "environment_import_user_reported": true,
+    "missing_runtime_keys": [
+      "DATABASE_URL",
+      "JOINNOW_QUEUE_KEY"
+    ],
+    "latest_deploy_id": "dep-dbl0iotbedkc73eot6og",
+    "latest_deploy_status": "update_failed"
   },
   "ci": {
-    "commit": "fc298aeb266be3348d862c0e7e1072bbc4da2e5d",
-    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41650665943",
+    "commit": "eb65b441ed0516aacdc6a2e5851c92ec6f45a250",
+    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41672873839",
     "result": "success",
     "jobs": [
       "Windows",

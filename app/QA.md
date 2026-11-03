@@ -202,3 +202,11 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - 持久化：AES-GCM payload 不含明文、交易 rollback 不投遞、lease 重試／到期、初始化後續寄、錯 Key 拒絕啟動。
 - 搬移與復原：隔離 SQLite → 空 PG → 加密一致性匯出 → 新 PG schema 還原 → 待寄工作可處理；禁止覆蓋、拒絕竄改、序號銜接通過。
 - Docker Linux 映像建置通過；Neon 真實 PostgreSQL 18 verify-full 連線與建表通過。公開 Render 與實際收件需另記錄，不能用這些本機結果代替。
+
+
+### Neon 程序與畫面驗收、Render 設定核對
+
+- 新增安全診斷與啟動階段標記；例外文字內含連線字串時也不輸出，回歸測試通過。eb65b44 真實 CI：SQLite 127 項（2 項 PG 專屬略過）、PG 124 項、Windows／Linux／Docker 全通過。
+- 本機 Linux Docker 使用同一 Neon 設定初始化通過；兩個獨立應用程序先後啟動，合成加密工作密文雜湊不變、可驗證解密、零投遞，2 位會員與 7 個活動保留；已清除合成工作。見 validation/neon-process-persistence.json。
+- Chrome／Edge 1440／390／320px：等待 Neon 活動及推薦查詢完成、再擷取畫面，探索／登入視窗／未登入私人頁面提示無溢出、無 JS 錯誤。見 validation/neon-local-visual-qa.json；PNG 保留本機。
+- Render /readyz 已確認設定；一次更新逾時後清除快取重建，新版已輸出安全診斷，明確缺 DATABASE_URL 與 JOINNOW_QUEUE_KEY。尚未 Live，公開 TLS／帳號功能／Render 重新部署持久化仍未算通過。

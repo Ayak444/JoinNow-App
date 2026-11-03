@@ -1,0 +1,12 @@
+{
+  "backend": "neon-postgres",
+  "execution": "two_independent_local_application_processes",
+  "members_preserved": 2,
+  "activities_preserved": 7,
+  "encrypted_payload_unchanged": true,
+  "payload_authentication_passed": true,
+  "delivery_attempts": 0,
+  "synthetic_probe_removed": true,
+  "public_render_restart_verified": false,
+  "visual_qa": "neon-local-visual-qa.json"
+}

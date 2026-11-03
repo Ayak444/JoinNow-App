@@ -30,6 +30,6 @@ python serve.py --port 8000 --seed --local-mail
 python -m unittest discover -s app -p "test_*.py"
 ```
 
-SQLite 126 項（其中 2 項 PostgreSQL 專屬略過）、PostgreSQL 123 項通過。PostgreSQL 使用 `python app/run_postgres_tests.py`，僅對 `JOINNOW_TEST_DATABASE_URL` 的隨機隔離 schema 執行。已定義 GitHub Actions 的 Windows／Linux 回歸、JS 語法及 Docker 建置；雲端實際結果以 Actions 頁面為準。
+SQLite 127 項（其中 2 項 PostgreSQL 專屬略過）、PostgreSQL 124 項通過。PostgreSQL 使用 `python app/run_postgres_tests.py`，僅對 `JOINNOW_TEST_DATABASE_URL` 的隨機隔離 schema 執行。已定義 GitHub Actions 的 Windows／Linux 回歸、JS 語法及 Docker 建置；雲端實際結果以 Actions 頁面為準。
 
 Gemini 真實 CLI 與 Chrome／Edge 表單驗收已通過，Resend SMTP 單封測試信曾確認收件；Brevo 與公開 HTTPS 帳號郵件三流程尚待設定及真實驗收。原有課堂簡報、提案檔與私人執行資料保留本機，不在此庫。

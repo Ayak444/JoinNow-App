@@ -95,7 +95,7 @@ Docker 會安裝 `requirements.txt`；不另填 pip build command。應用監聽
 
 ## 6. Render：Environment 與 HTTPS
 
-1. 開啟這個服務的 **Environment**，只加入第 2 節列出的變數。
+1. 開啟這個服務的 **Environment → Environment Variables**，只加入第 2 節列出的變數。若用 **Add from .env**，貼入本機私有 `deploy/.env.render` 的實際內容後，先按視窗內 **Add／Import**；回到列表確認 12 個欄位都有值，再儲存部署。不是只貼入檔案路徑，也不是放在 Secret Files。
 2. `DATABASE_URL`、`JOINNOW_QUEUE_KEY`、Gemini 與 Brevo Key 是私有值，只放 Render Environment。
 3. `JOINNOW_PUBLIC_URL` 可先不建；應用會取平台實際 `RENDER_EXTERNAL_URL`。如果自己填，必須是最終 `https://服務.onrender.com` 根網址，不附任何路徑、`?` 或 `#`。
 4. 平台自動提供 HTTPS 與 TLS，不需要 Caddy、自購網域或自行上傳憑證。
@@ -144,3 +144,15 @@ PostgreSQL 模式不再假裝把 Render 本機每日副本視為持久備份。�
 - [Render Free](https://render.com/docs/free)、[Web Services](https://render.com/docs/web-services)
 - [Render Environment](https://render.com/docs/configure-environment-variables)、[Health checks](https://render.com/docs/health-checks)
 - [Render Deploy／CI](https://render.com/docs/deploys)
+
+
+## 啟動錯誤：missing DATABASE_URL／JOINNOW_QUEUE_KEY
+
+若安全日誌顯示 `missing: ["DATABASE_URL", "JOINNOW_QUEUE_KEY"]`、`queue_key_valid: false`，表示程式尚未進入 Neon 連線，不能判定為資料庫故障。
+
+1. 確認正在操作 `JoinNow` 工作區的 `joinnow-app`，服務 ID `srv-dbkulhp5efls73fnp6ag`。
+2. Environment → Environment Variables 中逐列核對 `DATABASE_URL`、`JOINNOW_QUEUE_KEY` 的 Value；空白列不算設定完成。
+3. 若只看到原本 7 個非私有欄位，重新匯入本機 `deploy/.env.render` 的 12 列實值，按 Add／Import 後核對。
+4. Gemini、Brevo 與寄件人也應有值；不要把範例佔位文字當成實際金鑰。
+5. Queue Key 使用原檔既有值，不能重新生成來跳過錯誤。不要貼到聊天或截圖。
+6. 選 Save, rebuild, and deploy。安全日誌應依序顯示 configuring environment、importing application、initializing database，最後是 JoinNow running；部署達 Live 且 /readyz 回 200 才算完成。
