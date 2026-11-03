@@ -185,3 +185,7 @@ Gemini 最終完整回歸：116 項，40.051 秒，全數通過；JavaScript 語
 CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網站，健康與供應商顯示正常。Chrome 156.0.8078.79、Edge 156.0.4314.58 的真實 API 流程通過，不使用 mocked 回應或本機 fallback 代替；兩次表單帶入後皆能還原，發佈按鈕與重新解析恢復可用。活動總數前後一致，沒有發布活動。1440／390／320px 檢查無文件或對話框橫向溢出、無 JS 錯誤。桌機／手機截圖已目視檢查，沿用奶白深綠、既有留白、細描邊、提示與欄位標示，未發現本輪明顯排版問題。手機為視窗尺寸模擬，非實體手機。
 
 證據：validation/gemini-live.json、gemini-browser-live.json、preview-gemini-desktop.png、preview-gemini-mobile.png。重跑 check-gemini-live.cjs 會使用本機站的展示帳號並呼叫 Gemini 兩次，應在確認模型額度後執行；會登出測試 Session，不發布活動。
+
+## Render Free／Brevo 準備（2026-11-03）
+
+加入 Brevo 原生 HTTPS 投遞、TLS／timeout／201＋messageId 契約、設定預檢及 4 項回歸；完整 120 項測試通過（41.505 秒）。本輪不發送真實郵件、未建立雲端資源、未改既有 Render 網站。頁面 HTML／CSS 保留；PostgreSQL 與雲端 payload 持久化尚未完成，不假稱可直接上線。

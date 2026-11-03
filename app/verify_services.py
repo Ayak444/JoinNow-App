@@ -38,7 +38,10 @@ def preflight():
     openai={'status':'ready' if not missing else 'blocked','missing':missing}
     missing=[key for key in ('GEMINI_API_KEY',) if not os.environ.get(key,'').strip()]
     if not os.environ.get('JOINNOW_GEMINI_MODEL','gemini-3.1-flash-lite').strip():missing.append('JOINNOW_GEMINI_MODEL')
-    return {'account_links':links,'smtp':smtp,'openai':openai,'gemini':{'status':'ready' if not missing else 'blocked','missing':missing},'network_requests':0}
+    brevo_missing=[key for key in ('BREVO_API_KEY','JOINNOW_MAIL_FROM') if not os.environ.get(key,'').strip()]
+    brevo_invalid=['JOINNOW_MAIL_FROM'] if sender and ('\r' in sender or '\n' in sender or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',parseaddr(sender)[1])) else []
+    brevo={'status':'ready' if not brevo_missing and not brevo_invalid else 'blocked','missing':brevo_missing,'invalid':brevo_invalid}
+    return {'account_links':links,'smtp':smtp,'brevo':brevo,'openai':openai,'gemini':{'status':'ready' if not missing else 'blocked','missing':missing},'network_requests':0}
 
 def failure(error):
     if isinstance(error,smtplib.SMTPAuthenticationError):reason='smtp_authentication_failed'
@@ -62,18 +65,27 @@ def verify_ai(provider):
         else:os.environ['JOINNOW_AI_PROVIDER']=previous
 
 def main(argv=None):
-    p=argparse.ArgumentParser();p.add_argument('--env-file',type=Path);p.add_argument('--check-only',action='store_true');p.add_argument('--smtp',action='store_true');p.add_argument('--smtp-recipient');p.add_argument('--openai',action='store_true');p.add_argument('--gemini',action='store_true');p.add_argument('--output',type=Path,required=True);args=p.parse_args(argv)
+    p=argparse.ArgumentParser();p.add_argument('--env-file',type=Path);p.add_argument('--check-only',action='store_true');p.add_argument('--smtp',action='store_true');p.add_argument('--smtp-recipient');p.add_argument('--openai',action='store_true');p.add_argument('--gemini',action='store_true');p.add_argument('--brevo',action='store_true');p.add_argument('--brevo-recipient');p.add_argument('--output',type=Path,required=True);args=p.parse_args(argv)
     if args.env_file:
         try:service_env.load(args.env_file,override=True)
         except (OSError,ValueError):p.error('Cannot load environment file; check path, keys and KEY=VALUE syntax')
     if args.smtp_recipient and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',args.smtp_recipient):p.error('Use exactly one valid SMTP test recipient')
+    if args.brevo_recipient and not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',args.brevo_recipient):p.error('Use exactly one valid Brevo test recipient')
     checks=preflight()
-    result={'time':datetime.now(timezone.utc).isoformat(),'preflight':checks,'smtp':{'status':'not_requested'},'openai':{'status':'not_requested'},'gemini':{'status':'not_requested'}}
+    result={'time':datetime.now(timezone.utc).isoformat(),'preflight':checks,'smtp':{'status':'not_requested'},'openai':{'status':'not_requested'},'gemini':{'status':'not_requested'},'brevo':{'status':'not_requested'}}
     if args.check_only:
-        selected=['smtp',os.environ.get('JOINNOW_AI_PROVIDER','openai') if os.environ.get('JOINNOW_AI_PROVIDER','openai') in ('gemini','openai') else 'openai'] if not (args.smtp or args.smtp_recipient or args.openai or args.gemini) else (['smtp'] if args.smtp or args.smtp_recipient else [])+(['openai'] if args.openai else [])+(['gemini'] if args.gemini else [])
+        selected=[]
+        if args.smtp or args.smtp_recipient:selected.append('smtp')
+        if args.brevo or args.brevo_recipient:selected.append('brevo')
+        if args.openai:selected.append('openai')
+        if args.gemini:selected.append('gemini')
+        if not selected:
+            selected.append('brevo' if os.environ.get('JOINNOW_MAIL_MODE')=='brevo' else 'smtp')
+            provider=os.environ.get('JOINNOW_AI_PROVIDER','openai')
+            if provider in ('openai','gemini'):selected.append(provider)
         for key in selected:result[key]=checks[key]
     else:
-        if not (args.smtp or args.smtp_recipient or args.openai or args.gemini):p.error('Select --check-only, --smtp-recipient, --openai or --gemini')
+        if not (args.smtp or args.smtp_recipient or args.openai or args.gemini or args.brevo or args.brevo_recipient):p.error('Select --check-only, --smtp-recipient, --brevo-recipient, --openai or --gemini')
         if args.smtp or args.smtp_recipient:
             if checks['smtp']['status']!='ready':result['smtp']=checks['smtp']
             elif not args.smtp_recipient:result['smtp']={'status':'blocked','reason':'explicit_test_recipient_required'}
@@ -83,9 +95,18 @@ def main(argv=None):
                     recovery.deliver(recovery.MailJob(args.smtp_recipient,'','smtp',Path(tempfile.gettempdir()),'JoinNow｜郵件驗收 '+probe,'這是一封經明確指定收件者的驗收信。驗收碼：'+probe+'\n請由收件者確認實際收件；SMTP 接受不等於收件匣送達。'))
                     result['smtp']={'status':'accepted_by_smtp','probe':probe,'inbox_receipt':'requires_recipient_confirmation'}
                 except Exception as error:result['smtp']=failure(error)
+        if args.brevo or args.brevo_recipient:
+            if checks['brevo']['status']!='ready':result['brevo']=checks['brevo']
+            elif not args.brevo_recipient:result['brevo']={'status':'blocked','reason':'explicit_test_recipient_required'}
+            else:
+                probe=secrets.token_hex(6)
+                try:
+                    recovery.deliver(recovery.MailJob(args.brevo_recipient,'','brevo',Path(tempfile.gettempdir()),'JoinNow｜郵件驗收 '+probe,'這是一封經明確指定收件者的驗收信。驗收碼：'+probe+'\n請檢查收件匣／垃圾郵件；供應商接受不等於實際收到。'))
+                    result['brevo']={'status':'accepted_by_provider','probe':probe,'inbox_receipt':'requires_recipient_confirmation'}
+                except Exception:result['brevo']={'status':'failed','reason':'provider_delivery_failed'}
         for provider,requested in (('openai',args.openai),('gemini',args.gemini)):
             if requested:result[provider]=checks[provider] if checks[provider]['status']!='ready' else verify_ai(provider)
     args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(result,ensure_ascii=False))
-    statuses=[result[key]['status'] for key in ('smtp','openai','gemini')]
-    return 0 if all(status in ('passed','accepted_by_smtp','not_requested','ready') for status in statuses) else 2
+    statuses=[result[key]['status'] for key in ('smtp','openai','gemini','brevo')]
+    return 0 if all(status in ('passed','accepted_by_smtp','accepted_by_provider','not_requested','ready') for status in statuses) else 2
 if __name__=='__main__':sys.exit(main())

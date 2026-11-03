@@ -97,3 +97,6 @@ JOINNOW_GEMINI_MODEL=gemini-3.1-flash-lite
 ## 最新進度：Gemini 已可使用（2026-11-03）
 
 本專案 Gemini Key 已由使用者填好，CLI 與重啟後的真實網頁驗收都通過，現在 8000 網站的發佈表單可使用「Gemini 輔助解析」。Key 僅在私有設定及後端，不在前端或驗收報告。OpenAI 先前的額度阻擋不影響目前 Gemini 流程，無需繼續加值 OpenAI。尚未配置公開 HTTPS 網址，因此網站帳號郵件仍以 --local-mail 預覽，與先前完成的 SMTP 單獨真實寄信驗收區別。
+
+
+使用者改選 Render 免費部署，且不使用 Gmail 應用程式密碼。Brevo HTTPS 介接已完成；新的私有設定在 deploy/.env.brevo。不要覆蓋原本的 Resend／Gemini 設定。後續步驟見 ../deploy/RENDER_FREE_SETUP.md；公開 HTTPS 帳號郵件尚未驗收。

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formatdate,make_msgid,parseaddr
 import hashlib
+import json
+import urllib.request
 import session_manager
 import auth_guard
 import ipaddress
@@ -40,6 +42,7 @@ def configuration(local_base,local_allowed):
     try:valid_port=1<=int(os.environ.get('JOINNOW_SMTP_PORT','587'))<=65535
     except ValueError:valid_port=False
     smtp=bool(os.environ.get('JOINNOW_SMTP_HOST') and os.environ.get('JOINNOW_MAIL_FROM') and valid_base and valid_port and os.environ.get('JOINNOW_SMTP_TLS','starttls') in ('starttls','ssl'))
+    if mode=='brevo' and os.environ.get('BREVO_API_KEY','').strip() and os.environ.get('JOINNOW_MAIL_FROM','').strip() and valid_base:return {'mode':'brevo','available':True,'base':public}
     if mode=='smtp' and smtp:return {'mode':'smtp','available':True,'base':public}
     if mode=='local' and local_allowed:return {'mode':'local','available':True,'base':local_base}
     return {'mode':'disabled','available':False,'base':''}
@@ -134,6 +137,17 @@ def deliver(job):
         path=job.directory/(str(time.time_ns())+'-'+secrets.token_hex(4)+'.eml')
         with path.open('xb') as target:target.write(message.as_bytes())
         return
+    if job.mode=='brevo':
+        sender_name,sender_email=parseaddr(message['From'])
+        body={'sender':{'name':sender_name or 'JoinNow','email':sender_email},'to':[{'email':job.recipient}],'subject':str(message['Subject']),'textContent':message.get_content()}
+        request=urllib.request.Request('https://api.brevo.com/v3/smtp/email',data=json.dumps(body).encode(),headers={'api-key':os.environ['BREVO_API_KEY'],'Content-Type':'application/json','Accept':'application/json'},method='POST')
+        with urllib.request.urlopen(request,timeout=10) as response:
+            raw=response.read(4097)
+            if response.status!=201 or len(raw)>4096:raise ValueError('Mail provider rejected response')
+        receipt=json.loads(raw)
+        if not isinstance(receipt,dict) or not isinstance(receipt.get('messageId'),str) or not receipt['messageId']:raise ValueError('Missing mail provider receipt')
+        return
+    if job.mode!='smtp':raise ValueError('Unsupported mail transport')
     context=ssl.create_default_context();host=os.environ['JOINNOW_SMTP_HOST']
     use_ssl=os.environ.get('JOINNOW_SMTP_TLS','starttls')=='ssl'
     port=int(os.environ.get('JOINNOW_SMTP_PORT','465' if use_ssl else '587'))

@@ -48,3 +48,6 @@ docker compose --env-file deploy/.env cp web:/data/backups/pre-release-UNIQUE ./
 
 
 SMTP／OpenAI 從零設定、私有設定檔與無網域先驗收方式見 [app/SERVICE_SETUP.md](../app/SERVICE_SETUP.md)。新版 verify_services.py 支援 --env-file 與 --check-only；SMTP 測試不含帳號連結，可獨立於 HTTPS 網站先驗傳輸，account_links 會另列未完成狀態。
+
+
+使用 Render Free 的新路線與限制見 [RENDER_FREE_SETUP.md](RENDER_FREE_SETUP.md)。目前的 SQLite＋私有本機 spool 不適合直接用在免費 ephemeral filesystem；須先完成持久外部資料適配。
