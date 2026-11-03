@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/Ayak444/JoinNow-App",
+  "private": true,
+  "commit": "cf79b52ec3d04b82fdc23c8f9c97a77fda6a556c",
+  "files": 137,
+  "setup_guide_present": true,
+  "private_runtime_files_uploaded": false,
+  "runs": [
+    {
+      "id": 41643695566,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41643695566",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "container",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

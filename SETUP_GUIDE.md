@@ -8,7 +8,7 @@
 
 | 順序 | 平台／項目 | 目前進度 | 你需要做的事 |
 | --- | --- | --- | --- |
-| 1 | GitHub | 程式與版本將推送此私有庫 | 登入 Ayak444，確認能開啟此庫 |
+| 1 | GitHub | 程式與版本已推送此私有庫 | 登入 Ayak444，確認能開啟此庫 |
 | 2 | Render 工作區 | 使用者要求另一個工作區，尚待指定 | 建立／切換新 Hobby 工作區，回報名稱 |
 | 3 | Render GitHub 授權 | 需授權新私有庫 | 將 JoinNow-App 加入 Render 可讀的儲存庫清單 |
 | 4 | Neon PostgreSQL | 規劃中，程式適配尚未完成 | 可先註冊 Free 專案；連線字串保密 |
@@ -173,7 +173,7 @@ Render 會提供 onrender.com 網址與 TLS。取得網址後須將 JOINNOW_PUBL
 - 外部備份及完整還原、告警接收目的地、備份最新時間與 RPO。
 - 休眠／冷啟動與排程限制：Free 15 分鐘無流量會休眠，不承諾休眠期間準時提醒，不以保活流量假裝常駐服務。
 - 雲端 500 活動／20 同時客戶負載；本機 P95 已通過不代表公網也通過。
-- GitHub Actions 的 Windows／Linux／Docker 工作皆成功，並保留實際結果。
+- GitHub Actions 的 Windows／Linux／Docker 工作已在初次推送成功，後續程式變更仍需保持通過；證據見 app/validation/github-delivery.json。
 - 可維護性／同儕審查與實體手機完整發布、搜尋、申請、審核流程。
 
 完整剩餘清單見 [app/REMAINING.md](app/REMAINING.md)。OpenAI 先前的額度阻擋已由使用 Gemini 取代，無需為了本方案加值 OpenAI。

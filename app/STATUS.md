@@ -11,7 +11,7 @@
 | 公開 HTTPS | 本機容器 TLS 曾通過；使用者選 Render 及另一工作區，還沒有 JoinNow 公開服務 |
 | 資料與佇列 | SQLite、本機私有 spool、備份／還原已驗；Render Free 的外部資料持久化仍待適配與驗收 |
 | 測試 | 本機 120 項回歸通過；500 活動／20 客戶負載、Chrome／Edge 與手機尺寸已驗，實體手機與公網負載待驗 |
-| Git／文件 | 本機已版本化與追溯；新私有遠端為 Ayak444/JoinNow-App，推送後須核對 GitHub Actions 結果 |
+| Git／文件 | 本機已版本化與追溯；新私有遠端 Ayak444/JoinNow-App 已推送；Windows／Linux 回歸與 Docker 雲端 CI 全數通過 |
 
 尚未完成：Render Free 的 PostgreSQL／私有 outbox 適配、新工作區、公開部署、Brevo 實際權限與收件、公開帳號郵件三流程、雲端安全與復原、異地備份與外部告警、實體手機及公網負載。沒有宣稱已上線或全部完成。
 

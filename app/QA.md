@@ -189,3 +189,7 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 ## Render Free／Brevo 準備（2026-11-03）
 
 加入 Brevo 原生 HTTPS 投遞、TLS／timeout／201＋messageId 契約、設定預檢及 4 項回歸；完整 120 項測試通過（41.505 秒）。本輪不發送真實郵件、未建立雲端資源、未改既有 Render 網站。頁面 HTML／CSS 保留；PostgreSQL 與雲端 payload 持久化尚未完成，不假稱可直接上線。
+
+## GitHub 發佈與雲端 CI（2026-11-03）
+
+專案推送至私有 Ayak444/JoinNow-App，main 的初次程式提交 cf79b52 已完成 Windows／Linux 回歸及 Docker 建置，三個 jobs 皆 success。掃描 177 個歷史 blob，沒有私有 runtime 路徑或目前設定的實際 Key，遠端 tree 也未含 DB／郵件／.env。GitHub run：https://github.com/Ayak444/JoinNow-App/actions/runs/41643695566 。證據見 validation/github-delivery.json；後續僅補記驗證文件的提交使用 skip ci，不重跑相同程式測試。
