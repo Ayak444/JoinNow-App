@@ -24,6 +24,13 @@ class CloudUnitTests(unittest.TestCase):
         self.assertIn("'end: ? read'",sql);self.assertIn('"read"',sql);self.assertIn('ON CONFLICT DO NOTHING RETURNING id',sql);self.assertTrue(returns)
         sql,_=database.translate('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)')
         self.assertIn('ON CONFLICT (key) DO UPDATE',sql)
+    def test_startup_diagnostics_never_include_exception_text_or_credentials(self):
+        import cloud_start,json
+        secret='postgresql://user:private-password@example.invalid/database'
+        with patch.dict(os.environ,{'DATABASE_URL':secret,'JOINNOW_QUEUE_KEY':'invalid'}):
+            report=cloud_start.failure_report(ValueError(secret))
+            self.assertNotIn('private-password',json.dumps(report));self.assertEqual(report['error_type'],'ValueError');self.assertFalse(report['queue_key_valid'])
+
     def test_cloud_refuses_ephemeral_sqlite_and_forces_secure_cookie(self):
         import cloud_start
         with patch.dict(os.environ,{'RENDER':'true','JOINNOW_DATABASE_BACKEND':'sqlite'}):

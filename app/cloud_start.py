@@ -1,6 +1,8 @@
 """Fail closed on ephemeral cloud SQLite; start the existing bounded HTTP server."""
 import os
 import sys
+import json
+import re
 from urllib.parse import urlsplit
 
 def configure():
@@ -17,14 +19,26 @@ def configure():
         os.environ['JOINNOW_SECURE_COOKIE']='1'
     return int(os.environ.get('PORT','8000'))
 
+def failure_report(error):
+    """Only fixed field names and safe machine codes; never exception text or DSN."""
+    state=getattr(error,'sqlstate',None)
+    try:
+        import queue_crypto
+        queue_crypto.key_bytes();valid_key=True
+    except Exception:valid_key=False
+    return {'error_type':type(error).__name__,
+        'sqlstate':state if isinstance(state,str) and re.fullmatch('[A-Z0-9]{5}',state) else None,
+        'missing':[key for key in ('DATABASE_URL','JOINNOW_QUEUE_KEY') if not os.environ.get(key,'').strip()],
+        'queue_key_valid':valid_key}
+
 if __name__=='__main__':
     try:port=configure()
-    except Exception:
-        print('Cloud configuration invalid; check PostgreSQL, queue key, HTTPS origin and mail transport.',file=sys.stderr);raise SystemExit(1)
+    except Exception as error:
+        print('Cloud configuration invalid: '+json.dumps(failure_report(error)),file=sys.stderr);raise SystemExit(1)
     import server
     from serve import BoundedHTTPServer
     server.ThreadingHTTPServer=BoundedHTTPServer
     sys.argv=[sys.argv[0],'--host','0.0.0.0','--port',str(port)]
     try:server.run()
-    except Exception:
-        print('Application startup failed; check database connectivity and configuration. Secret values omitted.',file=sys.stderr);raise SystemExit(1)
+    except Exception as error:
+        print('Application startup failed: '+json.dumps(failure_report(error)),file=sys.stderr);raise SystemExit(1)
