@@ -35,11 +35,11 @@ rtk proxy python app/verify_services.py --env-file deploy/.env.brevo --brevo --c
 
 ## 3. 建立 JoinNow 的私有 GitHub 儲存庫
 
-目前 GitHub 已連線為 Ayak444，本機有完整版本紀錄，但沒有遠端，也沒有 JoinNow 儲存庫。
+GitHub 已連線為 Ayak444，本專案改使用新的私有儲存庫 Ayak444/JoinNow-App，原有公開 JoinNow 儲存庫保留不動。完整授權與選取步驟見 ../SETUP_GUIDE.md。
 
-1. 到 https://github.com/new ，Owner 選自己的帳號，名稱 JoinNow，選 Private。
-2. 不勾初始化 README／.gitignore／License，避免與本機歷史衝突。
-3. 建立後提供儲存庫網址；我會先檢查即將上傳的內容，再加入 remote 並推送。
+1. 開啟 https://github.com/Ayak444/JoinNow-App 並確認 main 分支。
+2. 依 ../SETUP_GUIDE.md 第 3 節授權 Render 讀取此私有庫。
+3. 在 Render 的 GitHub 清單選 Ayak444/JoinNow-App。
 
 DB、郵件、備份、private spool、.env、.env.brevo 都在 Git 忽略範圍，不上傳。公開或私人庫都不會含 Key。Render 之後須取得這個新庫的讀取權限。
 
@@ -74,3 +74,6 @@ Render 免費服務 15 分鐘無流量會休眠，不能保證排程在休眠期
 - [Render 工作區](https://render.com/docs/team-members)：可建立 Hobby 工作區。
 - [Neon Free](https://neon.com/docs/introduction/plans)：額度與持久外部資料方案。
 - [Brevo API](https://developers.brevo.com/docs/send-a-transactional-email)、[建立 Key](https://help.brevo.com/hc/en-us/articles/209467485-Create-and-manage-your-API-keys)、[Free 限制](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan)、[代發寄件域](https://help.brevo.com/hc/en-us/articles/16045394674066-Troubleshooting-Domain-authentication)。
+
+
+完整逐欄設定、Render 畫面與驗收順序統一整理於 [SETUP_GUIDE.md](../SETUP_GUIDE.md)。GitHub 可選取不代表目前的 Render Free 持久資料層已完成。

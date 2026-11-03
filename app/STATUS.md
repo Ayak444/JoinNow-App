@@ -11,8 +11,11 @@
 | 公開 HTTPS | 本機容器 TLS 曾通過；使用者選 Render 及另一工作區，還沒有 JoinNow 公開服務 |
 | 資料與佇列 | SQLite、本機私有 spool、備份／還原已驗；Render Free 的外部資料持久化仍待適配與驗收 |
 | 測試 | 本機 120 項回歸通過；500 活動／20 客戶負載、Chrome／Edge 與手機尺寸已驗，實體手機與公網負載待驗 |
-| Git／文件 | 本機已版本化與追溯；尚無 Git 遠端／雲端 CI 結果 |
+| Git／文件 | 本機已版本化與追溯；新私有遠端為 Ayak444/JoinNow-App，推送後須核對 GitHub Actions 結果 |
 
-尚未完成：Render Free 的 PostgreSQL／私有 outbox 適配、新工作區及 Git 遠端、公開部署、Brevo 實際權限與收件、公開帳號郵件三流程、雲端安全與復原、異地備份與外部告警、實體手機及公網負載。沒有宣稱已上線或全部完成。
+尚未完成：Render Free 的 PostgreSQL／私有 outbox 適配、新工作區、公開部署、Brevo 實際權限與收件、公開帳號郵件三流程、雲端安全與復原、異地備份與外部告警、實體手機及公網負載。沒有宣稱已上線或全部完成。
 
 使用者選擇不使用 Gmail 應用程式密碼，也不使用既有 Trading_bot_website 工作區；不會變更該工作區資源。不購買網域、不建立付費資源、不以保活繞過免費休眠限制。設定順序見 [Render 免費設定](../deploy/RENDER_FREE_SETUP.md)。
+
+
+GitHub：本專案使用新的私有儲存庫 https://github.com/Ayak444/JoinNow-App ，main 分支；原有公開 JoinNow 庫保留不動。完整步驟見根目錄 SETUP_GUIDE.md。Render 授權此新私有庫後即可選取專案，但還需完成外部資料持久化才能安全上線。

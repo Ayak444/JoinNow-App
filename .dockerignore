@@ -5,4 +5,12 @@
 !app/static/
 !app/static/**
 !deploy/
-!deploy/**
+!deploy/Dockerfile
+!deploy/Caddyfile
+!deploy/Caddyfile.qa
+
+# Private environment files must never enter the build context.
+**/.env
+**/.env.*
+**/*.key
+**/*.pem
