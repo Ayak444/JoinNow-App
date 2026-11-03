@@ -26,7 +26,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(add_help=False);parser.add_argument('--env-file')
     args,remaining=parser.parse_known_args()
     if args.env_file:
-        try:service_env.load(args.env_file)
+        try:service_env.load(args.env_file,override=True)
         except (OSError,ValueError):parser.error('Cannot load environment file; check path, keys and KEY=VALUE syntax')
     sys.argv=[sys.argv[0],*remaining]
     import server

@@ -259,3 +259,6 @@ POST /api/sessions/:id/revoke 可登出本人另一筆有效登入；POST /api/s
 
 
 SMTP／OpenAI 從零設定、私有設定檔與無網域先驗收方式見 [SERVICE_SETUP.md](SERVICE_SETUP.md)。新版 verify_services.py 支援 --env-file 與 --check-only；SMTP 測試不含帳號連結，可獨立於 HTTPS 網站先驗傳輸，account_links 會另列未完成狀態。
+
+
+AI 支援 `JOINNOW_AI_PROVIDER=gemini|openai|local`；Gemini 的 Key 與模型分別是 GEMINI_API_KEY、JOINNOW_GEMINI_MODEL。指定 Gemini 不會轉用 OpenAI，失敗只退回本機規則。明確指定 `--env-file` 時，其宣告欄位優先於環境（含空白），避免混用憑證。設定與免費方案說明見 SERVICE_SETUP.md。

@@ -21,7 +21,7 @@ Resend 目前有免費方案，Free 每日上限 100 封，限制以供應商當
 
 ## 設定格式
 
-私有檔是每行 KEY=VALUE；範本見 `deploy/resend.env.example`。密鑰可用成對單引號包住；值不執行、不展開 $，不使用多行值或跳脫序列，不在值後面加註解。既有終端環境變數優先於檔案，若改檔後仍讀到舊設定，請換新終端或移除相同的舊變數。工具報告只列缺少的名稱，不列金鑰／收件地址。
+私有檔是每行 KEY=VALUE；範本見 `deploy/resend.env.example`。密鑰可用成對單引號包住；值不執行、不展開 $，不使用多行值或跳脫序列，不在值後面加註解。明確指定 --env-file 時，檔案內宣告的欄位優先於同名環境變數，含空白值；未宣告欄位仍取自環境。這可避免誤用其他專案的 Key。工具報告只列缺少的名稱，不列金鑰／收件地址。
 
 ## 驗收命令（專案根目錄）
 
@@ -70,3 +70,26 @@ rtk proxy python app/verify_services.py --env-file deploy/.env --openai --output
 ## 目前實測結果（2026-11-03）
 
 SMTP 已真實寄出，使用者確認收到且驗收碼相符。模型 gpt-5.4-mini 已填妥，但 OpenAI 回應 429 insufficient_quota，還需要由使用者登入 API 平台，檢查此 Key 所屬組織的 Billing／額度及組織、專案限制。確認可用後再重試生成；不必因這項錯誤先重建金鑰。本輪未替使用者購買額度或改付款設定。公開 HTTPS 網址仍空白，所以帳號連結端到端驗收待部署。相關報告位於 validation/smtp-live.json、openai-live.json 與 live-services.json。
+
+
+## 改用 Gemini
+
+程式已支援 Gemini 原生 generateContent／JSON Schema，與 OpenAI 分別保存 Key 及模型。保留 SMTP 設定，在私有 `deploy/.env` 填寫：
+
+```dotenv
+JOINNOW_AI_PROVIDER=gemini
+GEMINI_API_KEY='填入你的GeminiKey'
+JOINNOW_GEMINI_MODEL=gemini-3.1-flash-lite
+```
+
+前往 [Google AI Studio](https://aistudio.google.com/apikey)，登入 Google 帳號、接受條款，建立或選擇專案並取得 Key，再填入上述欄位。不要把 Gemini Key 填進 OPENAI_API_KEY；已有的 OpenAI Key 可保留，選 Gemini 時不會使用它。不要把 Key 貼到聊天。
+
+使用免費方案時，先在 AI Studio 確認該專案的免費資格、模型與可用額度；不是所有模型都有免費額度，也不保證帳號一定符合。此程式不會替你開啟計費、不會切換其他付費模型；若已有付費專案，API 請求仍依 Google 的計費設定處理，單靠程式無法保證免費。免費方案的輸入／輸出可能用於改善 Google 產品，介面會在送出前顯示提示。
+
+預檢：`python app/verify_services.py --env-file deploy/.env --gemini --check-only --output app/validation/gemini-preflight.json`。
+
+填妥 Key 並確認使用額度後，真實驗收：`python app/verify_services.py --env-file deploy/.env --gemini --output app/validation/gemini-live.json`。必須是 Gemini 真實回應及全部欄位正確才通過；拒絕、逾時、截斷與無效輸出退回本機規則，不會自動呼叫 OpenAI。
+
+網站需重啟讀取新設定。尚未填妥本專案 Gemini Key，不會把回歸測試或本機規則當成 Gemini 真實驗收。
+
+官方依據：[Gemini Key](https://ai.google.dev/gemini-api/docs/api-key)、[模型](https://aistudio.google.com/docs/models/gemini-3.1-flash-lite)、[API](https://ai.google.dev/api/generate-content)、[免費方案與價格](https://ai.google.dev/gemini-api/docs/pricing)。

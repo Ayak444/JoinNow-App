@@ -27,3 +27,7 @@
 ## 2026-11-03 真實服務驗收
 
 兩把 Key 已由使用者填入私有 deploy/.env；僅補齊 gpt-5.4-mini 模型，未將金鑰加入 Git。SMTP 真實投遞一封驗收信，使用者已明確確認驗收碼相符。OpenAI 實際生成受到 HTTP 429 insufficient_quota 阻擋；本機 fallback 不算通過，停止重試，待帳戶額度／限制處理。尚無 JOINNOW_PUBLIC_URL，因此忘記密碼／驗證信／變更信箱的正式 HTTPS 端到端流程仍待驗。歷史記錄中「尚未寄信／尚無 Key」是先前狀態，本段與頂部表格為目前狀態。
+
+## Gemini 供應商增量（2026-11-03）
+
+已接原生 Gemini JSON 結構輸出、明確供應商隔離、共用欄位正規化、私有 Key、後端超時與回應大小上限、拒絕／截斷退回本機、前端 Google 資料傳送提示與 Gemini 成功標籤、Compose 設定及 --gemini 驗收工具。指定 env-file 時其宣告欄位優先，避免使用同名全域憑證。測試不呼叫外部模型。本專案 GEMINI_API_KEY 尚空白，未進行 Gemini 真實驗收；OpenAI 額度受阻與 SMTP 真實收件的既有結果仍保留。原有排版、樣式與表單互動保留。

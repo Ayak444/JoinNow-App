@@ -1,8 +1,8 @@
 {
   "date": "2026-11-03",
   "command": "python -m unittest discover -s app -p test_*.py",
-  "tests": 108,
-  "duration_seconds": 36.58,
+  "tests": 116,
+  "duration_seconds": 40.051,
   "result": "passed",
   "os": "Windows",
   "python": "3.12",

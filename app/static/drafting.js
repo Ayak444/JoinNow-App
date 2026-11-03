@@ -34,7 +34,7 @@ export async function mountDraftAssistant({form,api,esc,localDate,online}) {
       for(const key of names){if(values[key]!==''&&key!=='is_online')form.elements[key].classList.add('assisted-field');}
       document.querySelector('#activity-place').value='';
       const labels={title:'活動名稱',category:'活動類型',start:'開始時間',location:'集合地點',capacity:'總名額'};
-      result.innerHTML=`<div class="draft-success"><span>${icon('spark')}已帶入表單 · ${response.mode==='openai'?'AI 解析':'本機規則解析'}</span><button type="button" id="draft-undo">還原上次填寫</button></div>${response.unresolved.length?`<p class="draft-missing">還需要你補充：${response.unresolved.map(k=>esc(labels[k]||k)).join('、')}。</p>`:''}<ul class="draft-notes">${response.notes.map(note=>`<li>${esc(note)}</li>`).join('')}</ul><p class="help">帶入欄位已標示，請確認時間、名額與集合方式後再發布。</p>`;
+      result.innerHTML=`<div class="draft-success"><span>${icon('spark')}已帶入表單 · ${response.mode==='gemini'?'Gemini 解析':response.mode==='openai'?'AI 解析':'本機規則解析'}</span><button type="button" id="draft-undo">還原上次填寫</button></div>${response.unresolved.length?`<p class="draft-missing">還需要你補充：${response.unresolved.map(k=>esc(labels[k]||k)).join('、')}。</p>`:''}<ul class="draft-notes">${response.notes.map(note=>`<li>${esc(note)}</li>`).join('')}</ul><p class="help">帶入欄位已標示，請確認時間、名額與集合方式後再發布。</p>`;
       document.querySelector('#draft-undo').onclick=()=>{write(before);for(const key of names)form.elements[key].classList.remove('assisted-field');result.textContent='已還原，保留你上一次填寫的內容。';};
     }catch(e){if(form.isConnected)result.textContent=e.message;}
     finally{if(form.isConnected){input.disabled=false;submit.disabled=false;button.disabled=false;button.innerHTML=icon('spark')+'重新解析並帶入';}}
