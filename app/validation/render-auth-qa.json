@@ -1,0 +1,41 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "session_survived_redeploy": true,
+  "checks": [
+    {
+      "width": 1440,
+      "dashboard": true,
+      "notifications": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "dashboard": true,
+      "notifications": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 320,
+      "dashboard": true,
+      "notifications": true,
+      "horizontal_overflow": false
+    }
+  ],
+  "ai": {
+    "configured_mode": "gemini",
+    "response_status": 200,
+    "actual_mode": "gemini",
+    "published_activity": false,
+    "hosted_count_unchanged": true,
+    "real_provider_response": true
+  },
+  "js_errors": [],
+  "ok": true,
+  "cookie_security": {
+    "secure": true,
+    "httpOnly": true,
+    "sameSite": "Strict"
+  },
+  "synthetic_account_removed": true,
+  "private_test_session_file_removed": true
+}

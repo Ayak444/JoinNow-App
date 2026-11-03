@@ -1,0 +1,80 @@
+{
+  "verified_at_utc": "2026-11-03T16:56:35.465727+00:00",
+  "url": "https://joinnow-app.onrender.com",
+  "dashboard": "https://dashboard.render.com/web/srv-dbkulhp5efls73fnp6ag",
+  "workspace": "JoinNow",
+  "workspace_id": "tea-dbktpcjbc2fs73ab8dk0",
+  "service_id": "srv-dbkulhp5efls73fnp6ag",
+  "plan": "free",
+  "region": "singapore",
+  "runtime": "docker",
+  "code_commit": "b6165652fcf160b3cde3cb848af3282ab1ce4ffc",
+  "live_deploy_id": "dep-dbl109rm8hqs738qqtjg",
+  "deployment_status": "live",
+  "health_check_path": "/readyz",
+  "auto_deploy": "off",
+  "postgres": {
+    "provider": "Neon",
+    "major": 18,
+    "tls": "verify-full",
+    "persistent_data_verified": true,
+    "queue_key_matches_runtime": true
+  },
+  "redeploy": {
+    "initial_live_deploy": "dep-dbl0l86c6qcc73bl7afg",
+    "persistence_deploy": "dep-dbl0n36c6qcc73blbi3g",
+    "session_preserved": true,
+    "encrypted_mail_payload_preserved": true,
+    "payload_authenticated": true,
+    "synthetic_delivery_attempts": 0,
+    "synthetic_mail_removed": true,
+    "synthetic_account_removed": true
+  },
+  "http_checks_passed": true,
+  "public_visual_checks_passed": true,
+  "navigation_race_regression_passed": true,
+  "gemini_real_cloud_response": true,
+  "ai_published_activity": false,
+  "mail_mode": "brevo",
+  "mail_received_end_to_end_verified": false,
+  "encrypted_backup_downloaded_to_private_local_storage": true,
+  "automatic_offsite_backup_configured": false,
+  "ci": [
+    {
+      "id": 41677774294,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41677774294",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "tests (windows-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "container",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "postgres",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    "render-http-qa.json",
+    "render-visual-qa.json",
+    "render-auth-qa.json",
+    "render-fast-navigation.json",
+    "neon-process-persistence.json"
+  ],
+  "private_values_in_report": false
+}

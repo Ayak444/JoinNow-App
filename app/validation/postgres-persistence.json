@@ -1,14 +1,14 @@
 {
   "date": "2026-11-03",
   "sqlite": {
-    "run": 127,
-    "passed": 125,
+    "run": 128,
+    "passed": 126,
     "postgres_only_skipped": 2
   },
   "postgres": {
     "version": 17,
-    "run": 124,
-    "passed": 124,
+    "run": 125,
+    "passed": 125,
     "sqlite_only_replaced": 3
   },
   "neon": {
@@ -38,28 +38,26 @@
   },
   "render": {
     "workspace": "JoinNow",
-    "live_verified": false,
+    "live_verified": true,
     "service_id": "srv-dbkulhp5efls73fnp6ag",
     "url": "https://joinnow-app.onrender.com",
     "region": "singapore",
     "plan": "free",
     "docker_build_passed": true,
-    "environment_import_pending": true,
+    "environment_import_pending": false,
     "http_health_path_pending": false,
     "initial_deploy_id": "dep-dbkuljh5efls73fnpa40",
     "initial_deploy_status": "update_failed_missing_private_environment",
     "http_health_path": "/readyz",
     "environment_import_user_reported": true,
-    "missing_runtime_keys": [
-      "DATABASE_URL",
-      "JOINNOW_QUEUE_KEY"
-    ],
-    "latest_deploy_id": "dep-dbl0iotbedkc73eot6og",
-    "latest_deploy_status": "update_failed"
+    "missing_runtime_keys": [],
+    "latest_deploy_id": "dep-dbl109rm8hqs738qqtjg",
+    "latest_deploy_status": "live",
+    "redeploy_persistence_verified": true
   },
   "ci": {
-    "commit": "eb65b441ed0516aacdc6a2e5851c92ec6f45a250",
-    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41672873839",
+    "commit": "b6165652fcf160b3cde3cb848af3282ab1ce4ffc",
+    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41677774294",
     "result": "success",
     "jobs": [
       "Windows",

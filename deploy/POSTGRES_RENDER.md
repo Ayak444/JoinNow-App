@@ -1,6 +1,8 @@
 # Neon PostgreSQL 與 Render Free 操作手冊
 
-更新：2026-11-03。專案使用 `Ayak444/JoinNow-App` 私有 GitHub 儲存庫、Render 的 **JoinNow** 工作區；地區採 Singapore，與這次 Neon 的 AWS ap-southeast-1 對齊。各供應商免費配額依帳號畫面為準，不開啟付費升級、disk、worker 或 cron。
+目前公開網址：**https://joinnow-app.onrender.com**。Live、`/readyz`、登入與加密佇列重新部署保留及兩種快速切頁競態已通過真實驗收；紀錄見 [部署結果](../app/validation/render-deployment.json)。
+
+專案使用 `Ayak444/JoinNow-App` 私有 GitHub 儲存庫、Render 的 **JoinNow** 工作區；地區採 Singapore，與這次 Neon 的 AWS ap-southeast-1 對齊。各供應商免費配額依帳號畫面為準，不開啟付費升級、disk、worker 或 cron。
 
 ## 1. Neon：建立專案
 

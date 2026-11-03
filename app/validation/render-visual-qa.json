@@ -1,0 +1,67 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "checks": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "explore": true,
+      "activities_loaded": true,
+      "login_dialog": true,
+      "private_pages_anonymous": true,
+      "horizontal_overflow": false,
+      "js_errors": []
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

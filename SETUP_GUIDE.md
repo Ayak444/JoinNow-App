@@ -115,7 +115,7 @@ JOINNOW_GEMINI_MODEL=gemini-3.1-flash-lite
 
 使用已確認的 **JoinNow** 工作區、私有庫 `Ayak444/JoinNow-App`、main、Docker、`deploy/Dockerfile`、Singapore、Free。雲端入口 `python cloud_start.py` 監聽 `0.0.0.0:$PORT`，使用 Neon 保存會員及加密郵件。
 
-**請依 [Neon／Render 完整手冊](deploy/POSTGRES_RENDER.md) 第 4–7 節逐欄設定 Environment、HTTPS、`/readyz` 與 CI 部署。**不建立付費 disk／worker／cron／Render Postgres，不加 `--seed`。公開網址可直接採平台 `RENDER_EXTERNAL_URL`，並強制 Secure Cookie。實際 Live 與重啟保存需另記錄驗收結果。
+**請依 [Neon／Render 完整手冊](deploy/POSTGRES_RENDER.md) 第 4–7 節逐欄設定 Environment、HTTPS、`/readyz` 與 CI 部署。**不建立付費 disk／worker／cron／Render Postgres，不加 `--seed`。公開網址可直接採平台 `RENDER_EXTERNAL_URL`，並強制 Secure Cookie。公開站已 Live，HTTPS、桌機／手機尺寸及重新部署後資料／登入／加密佇列保留均通過；紀錄見 app/validation/render-deployment.json。
 
 ## 9. 真實郵件三流程驗收
 

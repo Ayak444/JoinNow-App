@@ -210,3 +210,14 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - 本機 Linux Docker 使用同一 Neon 設定初始化通過；兩個獨立應用程序先後啟動，合成加密工作密文雜湊不變、可驗證解密、零投遞，2 位會員與 7 個活動保留；已清除合成工作。見 validation/neon-process-persistence.json。
 - Chrome／Edge 1440／390／320px：等待 Neon 活動及推薦查詢完成、再擷取畫面，探索／登入視窗／未登入私人頁面提示無溢出、無 JS 錯誤。見 validation/neon-local-visual-qa.json；PNG 保留本機。
 - Render /readyz 已確認設定；一次更新逾時後清除快取重建，新版已輸出安全診斷，明確缺 DATABASE_URL 與 JOINNOW_QUEUE_KEY。尚未 Live，公開 TLS／帳號功能／Render 重新部署持久化仍未算通過。
+
+
+### Render 公開部署最終驗收
+
+- 程式 b616565：Windows／Linux／PostgreSQL／Docker 四項 CI 全通過；SQLite 128 項（2 PG 專屬略過）、PG 125 項。
+- Render Free（Singapore）多次 Live，公開 HTTPS、/healthz、/readyz 200；7 個既有活動可查詢，私有檔案路徑 404、跨來源寫入 403。
+- 真實重新部署後測試登入 Session 仍有效，Cookie 為 Secure／HttpOnly／SameSite Strict；合成加密 payload 密文與認證解密不變，零投遞；合成帳號與工作已清除。
+- Chrome／Edge 1440／390／320px 公開探索及登入、登入後我的活動及通知無溢出或 JS 錯誤；等待實際資料完成後才擷取。
+- 快速導航原先可重現被探索頁覆寫；修正初始會員 refresh 與 places lookup 兩個來源。公開站分別延遲兩者 1.5 秒，仍留在我的活動。並非本機腳本覆寫結果。
+- Gemini 雲端真實回應 mode=gemini，沒有發布活動；最初回退後重試成功。Brevo 已啟用且有既有供應商接受紀錄，收件及三流程完整驗收不在本次通過項目。
+- Neon 初次與上線後加密離站備份均已下載本機私人目錄；尚非異地自動備份排程。見 validation/render-deployment.json 及各分項 JSON。

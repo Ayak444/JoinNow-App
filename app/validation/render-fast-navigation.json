@@ -1,0 +1,24 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "local_script_override": false,
+  "cases": [
+    {
+      "delayed": "notifications/summary",
+      "delay_ms": 1500,
+      "requested_view": "dashboard",
+      "workspace_visible": true,
+      "explore_visible": false,
+      "ok": true
+    },
+    {
+      "delayed": "places",
+      "delay_ms": 1500,
+      "requested_view": "dashboard",
+      "workspace_visible": true,
+      "explore_visible": false,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "reproduced_before_fix": true
+}

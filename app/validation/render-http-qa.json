@@ -1,0 +1,44 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "checks": {
+    "/": {
+      "status": 200
+    },
+    "/healthz": {
+      "status": 200
+    },
+    "/readyz": {
+      "status": 200
+    },
+    "/api/me": {
+      "status": 200
+    },
+    "/api/activities?page_size=12": {
+      "status": 200,
+      "activities": 7,
+      "total": 7
+    },
+    "/api/password-reset/config": {
+      "status": 200,
+      "configuration": {
+        "mode": "brevo",
+        "available": true,
+        "expires_minutes": 30
+      }
+    },
+    "/deploy/.env.render": {
+      "status": 404
+    },
+    "/data/joinnow.sqlite3": {
+      "status": 404
+    },
+    "/schema_postgres.sql": {
+      "status": 404
+    },
+    "cross_origin_write": {
+      "status": 403,
+      "blocked": true
+    }
+  },
+  "ok": true
+}
