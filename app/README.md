@@ -262,3 +262,10 @@ SMTP／OpenAI 從零設定、私有設定檔與無網域先驗收方式見 [SERV
 
 
 AI 支援 `JOINNOW_AI_PROVIDER=gemini|openai|local`；Gemini 的 Key 與模型分別是 GEMINI_API_KEY、JOINNOW_GEMINI_MODEL。指定 Gemini 不會轉用 OpenAI，失敗只退回本機規則。明確指定 `--env-file` 時，其宣告欄位優先於環境（含空白），避免混用憑證。設定與免費方案說明見 SERVICE_SETUP.md。
+
+
+## PostgreSQL／Neon 與 Render Free
+
+詳見 [部署手冊](../deploy/POSTGRES_RENDER.md)。明確設定 `JOINNOW_DATABASE_BACKEND=postgres`、`DATABASE_URL`、固定的 `JOINNOW_QUEUE_KEY`；PG schema 版本 11，SQLite 本機 schema 維持 10。PostgreSQL 16+、TLS verify-full、交易 advisory lock 保留現有並行名額與安全計數的原子性；SET LOCAL 適用 Neon transaction pooler。
+
+郵件工作及 AES-GCM 加密 payload 與帳號異動同一交易提交，寄送採 lease／逾時恢復／最多 6 次退避重試。雲端不依賴本機 spool。完成或終止後刪除加密 payload。加密匯出及只允許空目的端的搬移／還原工具為 `cloud_data.py`；雲端異地自動排程並未因工具存在而完成。

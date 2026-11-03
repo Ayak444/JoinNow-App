@@ -25,7 +25,7 @@ def save_settings(db, member_id, data):
 
 
 def summary(db, member_id):
-    row=db.execute('SELECT COUNT(*) total,COALESCE(SUM(read=0),0) unread,COALESCE(MAX(id),0) latest_id FROM notifications WHERE member_id=?',(member_id,)).fetchone()
+    row=db.execute('SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN read=0 THEN 1 ELSE 0 END),0) unread,COALESCE(MAX(id),0) latest_id FROM notifications WHERE member_id=?',(member_id,)).fetchone()
     return dict(row)
 
 

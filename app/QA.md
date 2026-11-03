@@ -193,3 +193,12 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 ## GitHub 發佈與雲端 CI（2026-11-03）
 
 專案推送至私有 Ayak444/JoinNow-App，main 的初次程式提交 cf79b52 已完成 Windows／Linux 回歸及 Docker 建置，三個 jobs 皆 success。掃描 177 個歷史 blob，沒有私有 runtime 路徑或目前設定的實際 Key，遠端 tree 也未含 DB／郵件／.env。GitHub run：https://github.com/Ayak444/JoinNow-App/actions/runs/41643695566 。證據見 validation/github-delivery.json；後續僅補記驗證文件的提交使用 skip ci，不重跑相同程式測試。
+
+
+### 2026-11-03 PostgreSQL／持久郵件佇列
+
+- SQLite：125 項測試，124 通過、2 項 PG 專屬略過；PostgreSQL 17：123 項全數通過（排除 3 項 SQLite 專屬升級／檔案備份案例，新增 PG 對應驗證）。
+- 覆蓋：HTTP 登入／註冊限流、查詢分頁、通知、帳號流程、單一名額併發、通知失敗的完整交易回滾。
+- 持久化：AES-GCM payload 不含明文、交易 rollback 不投遞、lease 重試／到期、初始化後續寄、錯 Key 拒絕啟動。
+- 搬移與復原：隔離 SQLite → 空 PG → 加密一致性匯出 → 新 PG schema 還原 → 待寄工作可處理；禁止覆蓋、拒絕竄改、序號銜接通過。
+- Docker Linux 映像建置通過；Neon 真實 PostgreSQL 18 verify-full 連線與建表通過。公開 Render 與實際收件需另記錄，不能用這些本機結果代替。

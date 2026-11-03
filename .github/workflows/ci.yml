@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: pip install -r requirements.txt
       - run: python -m unittest discover -s app -p "test_*.py"
       - name: Check ES module syntax
         run: python -c "from pathlib import Path; import subprocess; [subprocess.run(['node','--check',str(p)],check=True) for p in Path('app/static').glob('*.js')]"
@@ -24,3 +25,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f deploy/Dockerfile -t joinnow-ci .
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: joinnow_test
+          POSTGRES_PASSWORD: joinnow-local-qa-only
+          POSTGRES_DB: joinnow_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python app/run_postgres_tests.py
+        env:
+          JOINNOW_TEST_DATABASE_URL: postgresql://joinnow_test:joinnow-local-qa-only@127.0.0.1:5432/joinnow_test

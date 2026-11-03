@@ -10,7 +10,7 @@ def load(path,override=False):
         if not line or line.startswith('#'):continue
         if '=' not in line:raise ValueError(f'Invalid environment file line {number}')
         key,value=line.split('=',1);key=key.strip();value=value.strip()
-        if not re.fullmatch(r'(?:JOINNOW_[A-Z0-9_]+|OPENAI_API_KEY|GEMINI_API_KEY|BREVO_API_KEY)',key):raise ValueError(f'Unsupported environment variable on line {number}')
+        if not re.fullmatch(r'(?:JOINNOW_[A-Z0-9_]+|OPENAI_API_KEY|GEMINI_API_KEY|BREVO_API_KEY|DATABASE_URL)',key):raise ValueError(f'Unsupported environment variable on line {number}')
         if key in values:raise ValueError(f'Duplicate environment variable on line {number}')
         if value.startswith(('"',"'")):
             if len(value)<2 or value[-1]!=value[0]:raise ValueError(f'Unclosed quote on line {number}')

@@ -50,19 +50,11 @@
 5. 回 Render 重新整理儲存庫清單，搜尋 JoinNow-App。
 6. 選取 Ayak444/JoinNow-App，確認分支 main。
 
-**做到「可以選取專案」即完成本階段；先保存這個設定進度，持久資料庫適配完成後再完成部署。**若畫面沒有 Configure 項目，以 Render 的 Git Deployment Credentials 連線流程為準。
+**可以選取專案後，接著依 Neon／Render 手冊完成持久資料庫及部署。**若畫面沒有 Configure 項目，以 Render 的 Git Deployment Credentials 連線流程為準。
 
 ## 4. Neon：建立免費持久 PostgreSQL
 
-1. 到 https://console.neon.tech/ 註冊／登入，可用自己的 GitHub 或 Google 帳號。
-2. 選 Free，建立專案 JoinNow。不要選付費方案或自動升級。
-3. 雲端供應商及地區選擇與未來 Render 接近的選項；以兩邊帳號實際可選地區為準。
-4. 保留預設資料庫／角色即可。專案建立後按 Connect。
-5. 選正確 branch、database、role，查看 PostgreSQL connection string。若需要池化連線，選畫面提供的 pooled connection；管理／匯入與備份可能需要 direct connection，會在程式適配時確認。
-6. 連線字串包含資料庫密碼，只保存在私人密碼管理或自己的私有設定，不要貼聊天、README、GitHub Issue 或截圖。
-7. 告訴我「Neon 專案已建立」即可；待 PostgreSQL 相容版本完成，我再帶你把連線字串放入確定的設定欄位。
-
-目前程式不會因為你建立 Neon 就自動改用 PostgreSQL，也不能把 PostgreSQL URL 填進 JOINNOW_DB：JOINNOW_DB 現在是 SQLite 檔案路徑。需要完成 schema／SQL／交易／並行名額、資料匯入、外部 outbox payload 與備份還原適配後才可接雲端資料庫。Neon Free 亦有容量、運算、傳輸與復原保留限制，依官方與帳號畫面為準。
+PostgreSQL 與加密郵件佇列已實作並通過回歸。**逐項畫面、私有變數、建表、搬移、加密備份及還原指令請依 [Neon／Render 完整手冊](deploy/POSTGRES_RENDER.md) 第 1–3 節。**本次選用的 Neon 是 PostgreSQL 18、AWS Singapore；連線已以 verify-full 通過。填入 `deploy/.env.postgres` 的 `DATABASE_URL`，不是 `JOINNOW_DB`；Queue Key 必須固定保存，不能上 GitHub。
 
 ## 5. Brevo：註冊與啟用交易郵件
 
@@ -81,7 +73,7 @@
 3. 名稱填 JoinNow，設定適合的到期日。
 4. Access 選 Restricted，僅允許交易郵件寄送所需資源權限。不是 SMTP Key，也不轉成 MCP 專用 Key。
 5. 複製新 Key；它通常只顯示一次。
-6. 用記事本開啟本機 D:\Projects\JoinNow\deploy\.env.brevo。
+6. 用記事本開啟本機 D:\Projects\JoinNow\deploy\.env.postgres（雲端設定）。
 7. 找到 BREVO_API_KEY=''，在單引號之間貼入完整 Key。
 8. JOINNOW_MAIL_FROM 必須與 Brevo 已驗證寄件人一致；格式例如 JoinNow <你驗證的信箱>。
 9. Ctrl+S 儲存。不要覆蓋／刪除原本 Gemini 欄位。
@@ -119,41 +111,11 @@ JOINNOW_GEMINI_MODEL=gemini-3.1-flash-lite
 4. 在 AI Studio 檢查該專案／模型的免費額度；不是所有模型免費，也不保證每個帳號都有資格。不要開啟付費計費來跳過限制，除非你之後自行決定。
 5. Gemini 失敗只退回本機規則，不會自動用 OpenAI；回到本機解析不算 Gemini 真實驗收成功。
 
-## 8. Render Web Service：適配完成後才套用
+## 8. Render Web Service：完整設定
 
-以下供你辨識欄位；**目前資料層尚未完成，不要直接將本版當成持久雲端服務部署。**完成 PostgreSQL／outbox 適配後，我會核對並提供最後啟動與 migration 指令。
+使用已確認的 **JoinNow** 工作區、私有庫 `Ayak444/JoinNow-App`、main、Docker、`deploy/Dockerfile`、Singapore、Free。雲端入口 `python cloud_start.py` 監聽 `0.0.0.0:$PORT`，使用 Neon 保存會員及加密郵件。
 
-| Render 欄位 | 準備值／說明 |
-| --- | --- |
-| Repository | Ayak444/JoinNow-App |
-| Branch | main |
-| Service type | Web Service |
-| Runtime／Language | Docker |
-| Root Directory | 留空，使用儲存庫根目錄 |
-| Dockerfile Path | deploy/Dockerfile |
-| Instance type | Free；不要建立付費 disk／worker／cron |
-| Region | 與資料庫接近，依當時實際選項 |
-| Health Check Path | /readyz |
-| Auto-Deploy | 第一輪建議 Off／手動；驗收後可改 After CI Checks Pass |
-
-Docker runtime 不需另填 pip build command；目前 Dockerfile 以非 root 使用者啟動、監聽 0.0.0.0:8000。之後的雲端入口／PORT 會隨持久資料層適配一併確認，不能改用 python server.py --seed 自動放展示帳號到公開站。
-
-雲端部署時應在 Render 的 Environment 填入私人值，不能上傳本機 .env。準備欄位：
-
-| 名稱 | 值 |
-| --- | --- |
-| JOINNOW_AI_PROVIDER | gemini |
-| GEMINI_API_KEY | 自己的 Gemini Key |
-| JOINNOW_GEMINI_MODEL | gemini-3.1-flash-lite |
-| JOINNOW_MAIL_MODE | brevo |
-| BREVO_API_KEY | 自己的 Brevo API Key |
-| JOINNOW_MAIL_FROM | Brevo 已驗證寄件人 |
-| JOINNOW_SECURE_COOKIE | 1 |
-| JOINNOW_PUBLIC_URL | Render 最終 https://你的服務.onrender.com 根網址，不加路徑／query／fragment |
-| PostgreSQL／outbox 設定 | 待相容層與持久化實作完成後提供，不使用 JOINNOW_DB 代替連線字串 |
-| proxy／來源 IP 設定 | 待核對 Render 實際代理鏈後提供，不直接信任任意 X-Forwarded-For |
-
-Render 會提供 onrender.com 網址與 TLS。取得網址後須將 JOINNOW_PUBLIC_URL 設為相同 HTTPS 根網址並重新部署，否則郵件連結可能指到錯誤位置。
+**請依 [Neon／Render 完整手冊](deploy/POSTGRES_RENDER.md) 第 4–7 節逐欄設定 Environment、HTTPS、`/readyz` 與 CI 部署。**不建立付費 disk／worker／cron／Render Postgres，不加 `--seed`。公開網址可直接採平台 `RENDER_EXTERNAL_URL`，並強制 Secure Cookie。實際 Live 與重啟保存需另記錄驗收結果。
 
 ## 9. 真實郵件三流程驗收
 

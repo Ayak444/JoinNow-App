@@ -1,0 +1,90 @@
+import base64
+import os
+from pathlib import Path
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+import uuid
+import database
+import queue_crypto
+
+class CloudUnitTests(unittest.TestCase):
+    def test_queue_encryption_authenticates_payload_and_job(self):
+        with patch.dict(os.environ,{'JOINNOW_QUEUE_KEY':base64.urlsafe_b64encode(b'k'*32).decode()}):
+            encrypted=queue_crypto.encrypt({'url':'private-token','recipient':'private@example.com'},'id')
+            self.assertNotIn('private',encrypted)
+            self.assertEqual(queue_crypto.decrypt(encrypted,'id')['url'],'private-token')
+            with self.assertRaises(Exception):queue_crypto.decrypt(encrypted,'different-id')
+            with self.assertRaises(Exception):queue_crypto.decrypt(encrypted[:-6]+'aaaaaa','id')
+        with patch.dict(os.environ,{'JOINNOW_QUEUE_KEY':'invalid'}):
+            with self.assertRaises(ValueError):queue_crypto.key_bytes()
+    def test_sql_translation_preserves_literals_and_handles_upserts(self):
+        sql,returns=database.translate("INSERT OR IGNORE INTO notifications(text,read) VALUES('end: ? read',?)")
+        self.assertIn("'end: ? read'",sql);self.assertIn('"read"',sql);self.assertIn('ON CONFLICT DO NOTHING RETURNING id',sql);self.assertTrue(returns)
+        sql,_=database.translate('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)')
+        self.assertIn('ON CONFLICT (key) DO UPDATE',sql)
+    def test_cloud_refuses_ephemeral_sqlite_and_forces_secure_cookie(self):
+        import cloud_start
+        with patch.dict(os.environ,{'RENDER':'true','JOINNOW_DATABASE_BACKEND':'sqlite'}):
+            with self.assertRaises(ValueError):cloud_start.configure()
+        with patch.dict(os.environ,{'RENDER':'true','JOINNOW_DATABASE_BACKEND':'postgres','JOINNOW_PG_ALLOW_LOCAL':'0','JOINNOW_MAIL_MODE':'disabled','JOINNOW_PUBLIC_URL':'','RENDER_EXTERNAL_URL':'https://example.onrender.com','PORT':'10000'}):
+            self.assertEqual(cloud_start.configure(),10000);self.assertEqual(os.environ['JOINNOW_SECURE_COOKIE'],'1');self.assertEqual(os.environ['JOINNOW_PUBLIC_URL'],'https://example.onrender.com')
+
+@unittest.skipUnless(database.postgres(),'Requires the isolated PostgreSQL test runner')
+class PostgresPersistenceTests(unittest.TestCase):
+    def setUp(self):
+        self.old_schema=os.environ['JOINNOW_PG_SCHEMA']
+        self.schema='joinnow_persist_'+uuid.uuid4().hex;os.environ['JOINNOW_PG_SCHEMA']=self.schema
+        database.initialize();self.temp=tempfile.TemporaryDirectory()
+    def tearDown(self):
+        try:
+            with database.connect() as db:db.raw.execute('DROP SCHEMA "'+self.schema+'" CASCADE')
+        finally:os.environ['JOINNOW_PG_SCHEMA']=self.old_schema;self.temp.cleanup()
+    def test_encrypted_queue_commit_restart_rollback_and_key_mismatch(self):
+        import mail_queue,recovery
+        root=Path(self.temp.name);path=root/'cloud.sqlite3'
+        job=recovery.MailJob('private@example.com','https://example.com/#reset-password=secret','local',root/'reset-mail')
+        with database.connect() as db:staged=mail_queue.stage(db,job,path)
+        self.assertFalse((root/'mail-spool').exists());self.assertFalse(path.exists())
+        with database.connect() as db:
+            encrypted=db.execute('SELECT ciphertext FROM mail_payloads').fetchone()[0];self.assertNotIn('secret',encrypted)
+        database.initialize();sent=[]
+        self.assertTrue(mail_queue.run_once(path,lambda item:sent.append(item)));self.assertEqual(sent[0].url,job.url)
+        with database.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM mail_payloads').fetchone()[0],0)
+        with self.assertRaises(RuntimeError):
+            with database.connect() as db:mail_queue.stage(db,job,path);raise RuntimeError('rollback')
+        self.assertFalse(mail_queue.run_once(path,lambda item:self.fail('Rolled-back mail was sent')))
+        with database.connect() as db:mail_queue.stage(db,job,path)
+        with patch.dict(os.environ,{'JOINNOW_QUEUE_KEY':base64.urlsafe_b64encode(b'z'*32).decode()}):
+            with self.assertRaises(ValueError):database.initialize()
+    def test_sqlite_migration_encrypted_export_restore_and_empty_target_guard(self):
+        import cloud_data,server,mail_queue,recovery
+        path=Path(self.temp.name)/'legacy.sqlite3';original=server.DB_PATH
+        try:
+            with patch.dict(os.environ,{'JOINNOW_DATABASE_BACKEND':'sqlite'}):
+                server.DB_PATH=path;server.initialize()
+                with server.connect() as db:
+                    db.execute("INSERT INTO members(id,email,name,password) VALUES(30,'migration@example.com','Preserved','hash:placeholder')")
+                    mail_queue.stage(db,recovery.MailJob('private@example.com','https://example.com/#verify-email=token','local',path.parent/'reset-mail'),path)
+            snapshot=cloud_data.snapshot_sqlite(path);counts=cloud_data.import_snapshot(snapshot)
+            self.assertEqual(counts['members'],1)
+            with self.assertRaises(ValueError):cloud_data.import_snapshot(snapshot)
+            with database.connect() as db:
+                self.assertGreater(db.execute("INSERT INTO members(email,name,password) VALUES('next@example.com','Next','hash:placeholder')").lastrowid,30)
+            bundle=Path(self.temp.name)/'backup.encrypted';cloud_data.export(bundle)
+            self.assertNotIn('migration@example.com',bundle.read_text())
+            restored=cloud_data.read_export(bundle);second='joinnow_restore_'+uuid.uuid4().hex
+            os.environ['JOINNOW_PG_SCHEMA']=second
+            try:
+                database.initialize();cloud_data.import_snapshot(restored)
+                sent=[];self.assertTrue(mail_queue.run_once(path,lambda item:sent.append(item)));self.assertEqual(len(sent),1)
+                with database.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM members').fetchone()[0],2)
+            finally:
+                with database.connect() as db:db.raw.execute('DROP SCHEMA "'+second+'" CASCADE')
+                os.environ['JOINNOW_PG_SCHEMA']=self.schema
+            bundle.write_text(bundle.read_text()[:-8]+'aaaaaaaa')
+            with self.assertRaises(Exception):cloud_data.read_export(bundle)
+        finally:server.DB_PATH=original
+
+if __name__=='__main__':unittest.main()

@@ -7,24 +7,24 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import database as storage
 import threading
 import time
 import uuid
 
 @contextmanager
 def db(path):
-    connection=sqlite3.connect(path,timeout=15);connection.row_factory=sqlite3.Row
-    try:
-        with connection:yield connection
-    finally:connection.close()
+    with storage.connect(path) as connection:yield connection
+
 
 def table_counts(connection):
-    names=[r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+    names=storage.table_names(connection)
     return {name:connection.execute('SELECT COUNT(*) FROM "'+name+'"').fetchone()[0] for name in names}
 
 def checksum(file):return hashlib.sha256(file.read_bytes()).hexdigest()
 
 def backup(database,destination):
+    if storage.postgres():raise ValueError("Use cloud_data.py export for PostgreSQL backups")
     database=Path(database);destination=Path(destination)
     if destination.exists():raise ValueError('Backup destination already exists')
     destination.parent.mkdir(parents=True,exist_ok=True);temporary=destination.parent/('.partial-'+uuid.uuid4().hex);temporary.mkdir()
@@ -76,7 +76,7 @@ def tick(database,reminders,backup_interval=86400):
     with db(database) as connection:state={r['key']:r['value'] for r in connection.execute('SELECT * FROM maintenance_state')}
     if clock-float(state.get('reminders',0))>=60:reminders();record(database,'reminders',clock)
     mail_queue.run_once(database)
-    if clock-float(state.get('backup',0))>=backup_interval:
+    if not storage.postgres() and clock-float(state.get('backup',0))>=backup_interval:
         directory=Path(database).parent/'backups';target=directory/('auto-'+datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')+'-'+uuid.uuid4().hex[:6])
         backup(database,target);record(database,'backup',clock)
         for old in sorted(directory.glob('auto-*'))[:-7]:
@@ -97,4 +97,4 @@ def health(database):
     with db(database) as connection:
         connection.execute('SELECT 1');state={r['key']:r['value'] for r in connection.execute('SELECT * FROM maintenance_state')}
     fresh=time.time()-float(state.get('heartbeat',0))<90
-    return {'ok':fresh and not state.get('error'),'worker_fresh':fresh,'backup_age_seconds':round(time.time()-float(state.get('backup',0))) if state.get('backup') else None,'mail':mail_queue.counts(database)}
+    return {'ok':fresh and not state.get('error'),'worker_fresh':fresh,'backup_mode':'external_required' if storage.postgres() else 'local_bundle','backup_age_seconds':round(time.time()-float(state.get('backup',0))) if state.get('backup') else None,'mail':mail_queue.counts(database)}

@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import sqlite3
+import database
 import threading
 import time
 from contextlib import contextmanager
@@ -50,14 +51,7 @@ def stamp():
 
 @contextmanager
 def connect():
-    db = sqlite3.connect(DB_PATH, timeout=15)
-    db.row_factory = sqlite3.Row
-    db.execute('PRAGMA foreign_keys=ON')
-    try:
-        with db:
-            yield db
-    finally:
-        db.close()
+    with database.connect(DB_PATH) as db:yield db
 
 
 def password_hash(password):
@@ -95,6 +89,10 @@ def security_details(db,user,token):
 
 
 def initialize():
+    if database.postgres():
+        database.initialize()
+        with connect() as db:session_manager.initialize(db)
+        return
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with connect() as db:
         db.execute('PRAGMA journal_mode=WAL')
@@ -195,6 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         super().setup();self.connection.settimeout(15)
 
     def client_ip(self):
+        if os.environ.get('RENDER')=='true':return proxy_source.render_client(self.client_address[0],self.headers.get('CF-Connecting-IP'))
         return proxy_source.effective(self.client_address[0],self.headers.get('X-Real-IP'))
 
     def log_message(self, format, *args):
@@ -233,7 +232,13 @@ class Handler(BaseHTTPRequestHandler):
                     if path=='/readyz':healthy=operations.health(DB_PATH)['ok']
                 except Exception:healthy=False
                 self.send_json({'ok':healthy},200 if healthy else 503);return
+            if os.environ.get('RENDER')=='true':
+                expected=os.environ.get('JOINNOW_PUBLIC_URL','')
+                if self.headers.get('Host')!=urlsplit(expected).netloc:raise Problem('網站網址不正確',421)
+                origin=self.headers.get('Origin')
+                if origin and origin!=expected:raise Problem('請從 JoinNow 網站送出操作',403)
             if not path.startswith('/api/'):
+
                 if self.command != 'GET':
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),

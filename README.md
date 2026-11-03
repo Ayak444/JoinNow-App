@@ -9,13 +9,13 @@
 
 ## Render 部署狀態
 
-此儲存庫可在 Render 授權後選取，但**目前尚未完成 Render Free 的持久資料庫及郵件 payload 適配**。程式現在使用 SQLite 與本機 spool，直接放到 Render Free，會在休眠／重啟／重新部署時遺失這些本機檔案。請先按設定手冊完成帳號與來源授權，待持久化相容版本完成後再部署，不把目前版本當成長期保存資料的雲端服務。
+已完成明確選用的 PostgreSQL backend 與加密郵件佇列，支援 Neon＋Render Free。SQLite 仍供本機使用；Render 啟動會拒絕 SQLite，避免把資料存進 ephemeral filesystem。詳細步驟見 [Neon／Render 手冊](deploy/POSTGRES_RENDER.md)。
 
-規劃路線：Render Free Web＋外部持久 PostgreSQL（例如 Neon Free）＋Brevo HTTPS 寄信＋Gemini。沒有上傳使用者的 DB、郵件、備份或任何 Key；目前程式、前端、部署檔、測試、文件與本機 Git 歷史納入版本管理。
+部署路線：Render Free Web（Singapore）＋Neon PostgreSQL＋Brevo HTTPS 寄信＋Gemini。Queue Key 固定保存在私有設定／Render Environment；程式庫不含私有設定、會員資料、郵件或備份。Render Free 休眠期間背景工作停止，喚醒後續做；異地自動備份與真實郵件收件仍需個別驗收。
 
 ## 本機啟動
 
-需要 Python 3.12。首次建立展示資料：
+需要 Python 3.12；先執行 `python -m pip install -r requirements.txt`。首次建立展示資料：
 
 ```powershell
 cd app
@@ -30,6 +30,6 @@ python serve.py --port 8000 --seed --local-mail
 python -m unittest discover -s app -p "test_*.py"
 ```
 
-本機 120 項測試通過。已定義 GitHub Actions 的 Windows／Linux 回歸、JS 語法及 Docker 建置；雲端實際結果以 Actions 頁面為準。
+SQLite 126 項（其中 2 項 PostgreSQL 專屬略過）、PostgreSQL 123 項通過。PostgreSQL 使用 `python app/run_postgres_tests.py`，僅對 `JOINNOW_TEST_DATABASE_URL` 的隨機隔離 schema 執行。已定義 GitHub Actions 的 Windows／Linux 回歸、JS 語法及 Docker 建置；雲端實際結果以 Actions 頁面為準。
 
 Gemini 真實 CLI 與 Chrome／Edge 表單驗收已通過，Resend SMTP 單封測試信曾確認收件；Brevo 與公開 HTTPS 帳號郵件三流程尚待設定及真實驗收。原有課堂簡報、提案檔與私人執行資料保留本機，不在此庫。

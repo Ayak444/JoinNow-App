@@ -134,7 +134,10 @@ class JoinNowTests(unittest.TestCase):
     def test_approval_rolls_back_when_notification_fails(self):
         j = self.apply(self.member)
         with server.connect() as db:
-            db.execute("CREATE TRIGGER fail_notice BEFORE INSERT ON notifications BEGIN SELECT RAISE(ABORT,'injected failure'); END")
+            if __import__('database').postgres():
+                db.execute("CREATE FUNCTION fail_notice_fn() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected failure' USING ERRCODE='23514'; END $$")
+                db.execute('CREATE TRIGGER fail_notice BEFORE INSERT ON notifications FOR EACH ROW EXECUTE FUNCTION fail_notice_fn()')
+            else:db.execute("CREATE TRIGGER fail_notice BEFORE INSERT ON notifications BEGIN SELECT RAISE(ABORT,'injected failure'); END")
         try:
             self.assertEqual(self.review(j)[0], 409)
             a = self.host.call(f'/activities/{self.id}')[1]
@@ -142,7 +145,9 @@ class JoinNowTests(unittest.TestCase):
             self.assertEqual(a['applications'][0]['status'], 'PENDING')
         finally:
             with server.connect() as db:
-                db.execute('DROP TRIGGER fail_notice')
+                if __import__('database').postgres():
+                    db.execute('DROP TRIGGER fail_notice ON notifications');db.execute('DROP FUNCTION fail_notice_fn()')
+                else:db.execute('DROP TRIGGER fail_notice')
 
     def test_validation_capacity_search_profile(self):
         for patch in ({'capacity': 0}, {'capacity': 2.5}, {'end': self.payload['start']}, {'deadline': self.payload['end']}, {'urgency': 'invalid'}):

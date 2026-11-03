@@ -2,6 +2,8 @@
 !app/
 !app/*.py
 !app/schema.sql
+!app/schema_postgres.sql
+!requirements.txt
 !app/static/
 !app/static/**
 !deploy/
