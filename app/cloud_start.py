@@ -32,13 +32,16 @@ def failure_report(error):
         'queue_key_valid':valid_key}
 
 if __name__=='__main__':
+    print('JoinNow cloud boot: configuring environment',flush=True)
     try:port=configure()
     except Exception as error:
         print('Cloud configuration invalid: '+json.dumps(failure_report(error)),file=sys.stderr);raise SystemExit(1)
+    print('JoinNow cloud boot: importing application',flush=True)
     import server
     from serve import BoundedHTTPServer
     server.ThreadingHTTPServer=BoundedHTTPServer
     sys.argv=[sys.argv[0],'--host','0.0.0.0','--port',str(port)]
+    print('JoinNow cloud boot: initializing database and HTTP server',flush=True)
     try:server.run()
     except Exception as error:
         print('Application startup failed: '+json.dumps(failure_report(error)),file=sys.stderr);raise SystemExit(1)
