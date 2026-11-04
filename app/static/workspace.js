@@ -18,7 +18,7 @@ export function createWorkspace({state,api,esc,date,detail,activityForm,navigate
       if(owner!==uid){owner=uid;tab=next.suggested_tab;filter='';category='';keyword='';page=1;next=await api('/dashboard?'+new URLSearchParams({tab,page:'1'}));if(state.view!=='dashboard'||state.user?.id!==uid||version!==request)return;}
       next.items=append?[...data.items,...next.items.filter(a=>!data.items.some(old=>old.id===a.id))]:next.items;data=next;
       if(!document.querySelector('#workspace-list')||!append)render();else display();
-    }catch(e){if(state.view==='dashboard'&&state.user?.id===uid&&version===request){toast(e.message);page=Math.max(1,page-(append?1:0));if(!data){document.querySelector('#main').innerHTML=`<section class="wrap page"><h1>我的活動</h1><div class="empty"><b>暫時無法載入你的計畫。</b>${esc(e.message)}</div><button class="btn" id="workspace-retry">重新載入</button></section>`;document.querySelector('#workspace-retry').onclick=show;}}}
+    }catch(e){if(state.view==='dashboard'&&state.user?.id===uid&&version===request){toast(e.message);page=Math.max(1,page-(append?1:0));if(!data||!document.querySelector('#workspace-list')){document.querySelector('#main').innerHTML=`<section class="wrap page"><h1>我的活動</h1><div class="empty"><b>暫時無法載入你的計畫。</b>${esc(e.message)}</div><button class="btn" id="workspace-retry">重新載入</button></section>`;document.querySelector('#workspace-retry').onclick=show;}}}
     finally{if(version===request){document.querySelector('#workspace-list')?.removeAttribute('aria-busy');const b=document.querySelector('#workspace-more');if(b){b.disabled=false;b.textContent='載入更多紀錄';}}}
   }
   async function show(){page=1;return fetchPage();}

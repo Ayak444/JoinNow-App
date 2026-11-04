@@ -1,0 +1,3848 @@
+{
+  "scope": "Isolated local fixtures; no real accounts or external providers",
+  "screens": [
+    {
+      "channel": "chrome",
+      "name": "explore",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "distance",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.126708984375,
+        "y": 219.43927001953125,
+        "width": 689.74658203125,
+        "height": 561.8404541015625,
+        "top": 219.43927001953125,
+        "right": 1064.873291015625,
+        "bottom": 781.2797241210938,
+        "left": 375.126708984375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "recommendation-rules",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1413269042969,
+        "y": 96.63754272460938,
+        "width": 689.71728515625,
+        "height": 807.5284423828125,
+        "top": 96.63754272460938,
+        "right": 1064.8586120605469,
+        "bottom": 904.1659851074219,
+        "left": 375.1413269042969
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "detail",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.0586242675781,
+        "y": 50.246429443359375,
+        "width": 689.8828125,
+        "height": 899.8470458984375,
+        "top": 50.246429443359375,
+        "right": 1064.9414367675781,
+        "bottom": 950.0934753417969,
+        "left": 375.0586242675781
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "edit",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 50,
+        "width": 690,
+        "height": 900,
+        "top": 50,
+        "right": 1065,
+        "bottom": 950,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-joined",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-applications",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-participations",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "chrome",
+      "name": "create",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.14154052734375,
+        "y": 50.59490966796875,
+        "width": 689.7168579101562,
+        "height": 899.6307373046875,
+        "top": 50.59490966796875,
+        "right": 1064.8583984375,
+        "bottom": 950.2256469726562,
+        "left": 375.14154052734375
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "chrome",
+      "name": "inbox",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "chrome",
+      "name": "reminder",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1131286621094,
+        "y": 206.83041381835938,
+        "width": 689.773681640625,
+        "height": 586.9793701171875,
+        "top": 206.83041381835938,
+        "right": 1064.8868103027344,
+        "bottom": 793.8097839355469,
+        "left": 375.1131286621094
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "chrome",
+      "name": "profile",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "chrome",
+      "name": "security",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "chrome",
+      "name": "sessions",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "email",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "search-empty",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "anonymous-gate",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "login",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1746826171875,
+        "y": 265.15679931640625,
+        "width": 689.650634765625,
+        "height": 470.69903564453125,
+        "top": 265.15679931640625,
+        "right": 1064.8253173828125,
+        "bottom": 735.8558349609375,
+        "left": 375.1746826171875
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "register",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 242.234375,
+        "right": 1065,
+        "bottom": 757.75,
+        "left": 375
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "forgot",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "verify-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "change-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "reset-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "explore",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "distance",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.141326904296875,
+        "y": 141.4935302734375,
+        "width": 689.71728515625,
+        "height": 561.816650390625,
+        "top": 141.4935302734375,
+        "right": 728.8586120605469,
+        "bottom": 703.3101806640625,
+        "left": 39.141326904296875
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "recommendation-rules",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.113067626953125,
+        "y": 42.655303955078125,
+        "width": 689.77392578125,
+        "height": 759.3448486328125,
+        "top": 42.655303955078125,
+        "right": 728.8869934082031,
+        "bottom": 802.0001525878906,
+        "left": 39.113067626953125
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "detail",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.067901611328125,
+        "y": 42.474700927734375,
+        "width": 689.8642578125,
+        "height": 759.4442138671875,
+        "top": 42.474700927734375,
+        "right": 728.9321594238281,
+        "bottom": 801.9189147949219,
+        "left": 39.067901611328125
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "chrome",
+      "name": "edit",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 42.203125,
+        "width": 690,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 729,
+        "bottom": 801.796875,
+        "left": 39
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-joined",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-applications",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-participations",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "chrome",
+      "name": "create",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.112701416015625,
+        "y": 42.65380859375,
+        "width": 689.774658203125,
+        "height": 759.3456420898438,
+        "top": 42.65380859375,
+        "right": 728.8873596191406,
+        "bottom": 801.9994506835938,
+        "left": 39.112701416015625
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "chrome",
+      "name": "inbox",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "chrome",
+      "name": "reminder",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.1002197265625,
+        "y": 128.78195190429688,
+        "width": 689.799560546875,
+        "height": 587.0013427734375,
+        "top": 128.78195190429688,
+        "right": 728.8997802734375,
+        "bottom": 715.7832946777344,
+        "left": 39.1002197265625
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "chrome",
+      "name": "profile",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "chrome",
+      "name": "security",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "chrome",
+      "name": "sessions",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "email",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "search-empty",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "chrome",
+      "name": "anonymous-gate",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "login",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.157196044921875,
+        "y": 187.09423828125,
+        "width": 689.685546875,
+        "height": 470.722900390625,
+        "top": 187.09423828125,
+        "right": 728.8427429199219,
+        "bottom": 657.817138671875,
+        "left": 39.157196044921875
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "register",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 164.234375,
+        "right": 729,
+        "bottom": 679.75,
+        "left": 39
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "forgot",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "verify-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "change-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "reset-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "explore",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "distance",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.06500244140625,
+        "y": 76.5411376953125,
+        "width": 353.8699951171875,
+        "height": 691.6521606445312,
+        "top": 76.5411376953125,
+        "right": 371.93499755859375,
+        "bottom": 768.1932983398438,
+        "left": 18.06500244140625
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "recommendation-rules",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.065032958984375,
+        "y": 42.7100830078125,
+        "width": 353.86993408203125,
+        "height": 759.314697265625,
+        "top": 42.7100830078125,
+        "right": 371.9349670410156,
+        "bottom": 802.0247802734375,
+        "left": 18.065032958984375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "detail",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.02587890625,
+        "y": 42.404876708984375,
+        "width": 353.9482421875,
+        "height": 759.482666015625,
+        "top": 42.404876708984375,
+        "right": 371.97412109375,
+        "bottom": 801.8875427246094,
+        "left": 18.02587890625
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "edit",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.203125,
+        "width": 354,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 372,
+        "bottom": 801.796875,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-joined",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-applications",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-participations",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "create",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.057937622070312,
+        "y": 42.65478515625,
+        "width": 353.8841552734375,
+        "height": 759.3450927734375,
+        "top": 42.65478515625,
+        "right": 371.9420928955078,
+        "bottom": 801.9998779296875,
+        "left": 18.057937622070312
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "inbox",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "reminder",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.057891845703125,
+        "y": 104.86849975585938,
+        "width": 353.88421630859375,
+        "height": 634.917236328125,
+        "top": 104.86849975585938,
+        "right": 371.9421081542969,
+        "bottom": 739.7857360839844,
+        "left": 18.057891845703125
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "profile",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "chrome",
+      "name": "security",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "sessions",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "email",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "search-empty",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "anonymous-gate",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "login",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.080902099609375,
+        "y": 183.3321075439453,
+        "width": 353.83819580078125,
+        "height": 478.23443603515625,
+        "top": 183.3321075439453,
+        "right": 371.9190979003906,
+        "bottom": 661.5665435791016,
+        "left": 18.080902099609375
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "register",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 354,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 372,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "forgot",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "verify-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "change-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "reset-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "explore",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "distance",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.046417236328125,
+        "y": 47.7462158203125,
+        "width": 283.90716552734375,
+        "height": 749.1456909179688,
+        "top": 47.7462158203125,
+        "right": 301.9535827636719,
+        "bottom": 796.8919067382812,
+        "left": 18.046417236328125
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "recommendation-rules",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.058197021484375,
+        "y": 42.7686767578125,
+        "width": 283.88360595703125,
+        "height": 759.2824096679688,
+        "top": 42.7686767578125,
+        "right": 301.9418029785156,
+        "bottom": 802.0510864257812,
+        "left": 18.058197021484375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "detail",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.024124145507812,
+        "y": 42.43756103515625,
+        "width": 283.9517822265625,
+        "height": 759.4646606445312,
+        "top": 42.43756103515625,
+        "right": 301.9759063720703,
+        "bottom": 801.9022216796875,
+        "left": 18.024124145507812
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "edit",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.203125,
+        "width": 284,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 302,
+        "bottom": 801.796875,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-joined",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-applications",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "workspace-participations",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "create",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.046539306640625,
+        "y": 42.655364990234375,
+        "width": 283.90692138671875,
+        "height": 759.3447265625,
+        "top": 42.655364990234375,
+        "right": 301.9534606933594,
+        "bottom": 802.0000915527344,
+        "left": 18.046539306640625
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "inbox",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "reminder",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.046585083007812,
+        "y": 70.69345092773438,
+        "width": 283.9068603515625,
+        "height": 703.2691650390625,
+        "top": 70.69345092773438,
+        "right": 301.9534454345703,
+        "bottom": 773.9626159667969,
+        "left": 18.046585083007812
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "chrome",
+      "name": "profile",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "chrome",
+      "name": "security",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "sessions",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "email",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "search-empty",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "chrome",
+      "name": "anonymous-gate",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "login",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.064910888671875,
+        "y": 183.33206176757812,
+        "width": 283.87017822265625,
+        "height": 478.2344055175781,
+        "top": 183.33206176757812,
+        "right": 301.9350891113281,
+        "bottom": 661.5664672851562,
+        "left": 18.064910888671875
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "register",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 284,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 302,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "forgot",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "verify-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "change-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "chrome",
+      "name": "reset-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "explore",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "distance",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1265869140625,
+        "y": 219.43878173828125,
+        "width": 689.746826171875,
+        "height": 561.8406372070312,
+        "top": 219.43878173828125,
+        "right": 1064.8734130859375,
+        "bottom": 781.2794189453125,
+        "left": 375.1265869140625
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "recommendation-rules",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1576843261719,
+        "y": 96.70413208007812,
+        "width": 689.6845703125,
+        "height": 807.490234375,
+        "top": 96.70413208007812,
+        "right": 1064.8422546386719,
+        "bottom": 904.1943664550781,
+        "left": 375.1576843261719
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "detail",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.0887756347656,
+        "y": 50.37310791015625,
+        "width": 689.822509765625,
+        "height": 899.7684326171875,
+        "top": 50.37310791015625,
+        "right": 1064.9112854003906,
+        "bottom": 950.1415405273438,
+        "left": 375.0887756347656
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "edit",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 50,
+        "width": 690,
+        "height": 900,
+        "top": 50,
+        "right": 1065,
+        "bottom": 950,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-joined",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-applications",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-participations",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "msedge",
+      "name": "create",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.19281005859375,
+        "y": 50.8104248046875,
+        "width": 689.6143188476562,
+        "height": 899.4969482421875,
+        "top": 50.8104248046875,
+        "right": 1064.80712890625,
+        "bottom": 950.307373046875,
+        "left": 375.19281005859375
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "msedge",
+      "name": "inbox",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "msedge",
+      "name": "reminder",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1134033203125,
+        "y": 206.83148193359375,
+        "width": 689.773193359375,
+        "height": 586.9788818359375,
+        "top": 206.83148193359375,
+        "right": 1064.8865966796875,
+        "bottom": 793.8103637695312,
+        "left": 375.1134033203125
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "msedge",
+      "name": "profile",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "msedge",
+      "name": "security",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "msedge",
+      "name": "sessions",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "email",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "search-empty",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "anonymous-gate",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "login",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1748962402344,
+        "y": 265.15753173828125,
+        "width": 689.650146484375,
+        "height": 470.69879150390625,
+        "top": 265.15753173828125,
+        "right": 1064.8250427246094,
+        "bottom": 735.8563232421875,
+        "left": 375.1748962402344
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "register",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 242.234375,
+        "right": 1065,
+        "bottom": 757.75,
+        "left": 375
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "forgot",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "verify-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "change-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "reset-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "explore",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "distance",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.126617431640625,
+        "y": 141.4388427734375,
+        "width": 689.746826171875,
+        "height": 561.8406372070312,
+        "top": 141.4388427734375,
+        "right": 728.8734436035156,
+        "bottom": 703.2794799804688,
+        "left": 39.126617431640625
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "recommendation-rules",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.15771484375,
+        "y": 42.833953857421875,
+        "width": 689.6845703125,
+        "height": 759.2464599609375,
+        "top": 42.833953857421875,
+        "right": 728.84228515625,
+        "bottom": 802.0804138183594,
+        "left": 39.15771484375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "detail",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.077911376953125,
+        "y": 42.514739990234375,
+        "width": 689.84423828125,
+        "height": 759.422119140625,
+        "top": 42.514739990234375,
+        "right": 728.9221496582031,
+        "bottom": 801.9368591308594,
+        "left": 39.077911376953125
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "msedge",
+      "name": "edit",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 42.203125,
+        "width": 690,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 729,
+        "bottom": 801.796875,
+        "left": 39
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-joined",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-applications",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-participations",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "msedge",
+      "name": "create",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.193756103515625,
+        "y": 42.977996826171875,
+        "width": 689.612548828125,
+        "height": 759.1671142578125,
+        "top": 42.977996826171875,
+        "right": 728.8063049316406,
+        "bottom": 802.1451110839844,
+        "left": 39.193756103515625
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "msedge",
+      "name": "inbox",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "msedge",
+      "name": "reminder",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.100128173828125,
+        "y": 128.78167724609375,
+        "width": 689.7998046875,
+        "height": 587.00146484375,
+        "top": 128.78167724609375,
+        "right": 728.8999328613281,
+        "bottom": 715.7831420898438,
+        "left": 39.100128173828125
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "msedge",
+      "name": "profile",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "msedge",
+      "name": "security",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "msedge",
+      "name": "sessions",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "email",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "search-empty",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "msedge",
+      "name": "anonymous-gate",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "login",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.157806396484375,
+        "y": 187.0963592529297,
+        "width": 689.684326171875,
+        "height": 470.7220458984375,
+        "top": 187.0963592529297,
+        "right": 728.8421325683594,
+        "bottom": 657.8184051513672,
+        "left": 39.157806396484375
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "register",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 164.234375,
+        "right": 729,
+        "bottom": 679.75,
+        "left": 39
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "forgot",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "verify-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "change-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "reset-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "explore",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "distance",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.05810546875,
+        "y": 76.48867797851562,
+        "width": 353.8837890625,
+        "height": 691.67919921875,
+        "top": 76.48867797851562,
+        "right": 371.94189453125,
+        "bottom": 768.1678771972656,
+        "left": 18.05810546875
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "recommendation-rules",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.081008911132812,
+        "y": 42.8345947265625,
+        "width": 353.8380126953125,
+        "height": 759.2461547851562,
+        "top": 42.8345947265625,
+        "right": 371.9190216064453,
+        "bottom": 802.0807495117188,
+        "left": 18.081008911132812
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "detail",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.039886474609375,
+        "y": 42.51397705078125,
+        "width": 353.92022705078125,
+        "height": 759.422607421875,
+        "top": 42.51397705078125,
+        "right": 371.9601135253906,
+        "bottom": 801.9365844726562,
+        "left": 18.039886474609375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "edit",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.203125,
+        "width": 354,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 372,
+        "bottom": 801.796875,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-joined",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-applications",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-participations",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "create",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.099273681640625,
+        "y": 42.977020263671875,
+        "width": 353.80145263671875,
+        "height": 759.167724609375,
+        "top": 42.977020263671875,
+        "right": 371.9007263183594,
+        "bottom": 802.1447448730469,
+        "left": 18.099273681640625
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "inbox",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "reminder",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.058029174804688,
+        "y": 104.869384765625,
+        "width": 353.8839111328125,
+        "height": 634.9168090820312,
+        "top": 104.869384765625,
+        "right": 371.9419403076172,
+        "bottom": 739.7861938476562,
+        "left": 18.058029174804688
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "profile",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "msedge",
+      "name": "security",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "sessions",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "email",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "search-empty",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "anonymous-gate",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "login",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.0806884765625,
+        "y": 183.33050537109375,
+        "width": 353.838623046875,
+        "height": 478.23504638671875,
+        "top": 183.33050537109375,
+        "right": 371.9193115234375,
+        "bottom": 661.5655517578125,
+        "left": 18.0806884765625
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "register",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 354,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 372,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "forgot",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "verify-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "change-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "reset-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "explore",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "distance",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.052200317382812,
+        "y": 47.802276611328125,
+        "width": 283.8956298828125,
+        "height": 749.1151123046875,
+        "top": 47.802276611328125,
+        "right": 301.9478302001953,
+        "bottom": 796.9173889160156,
+        "left": 18.052200317382812
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "recommendation-rules",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.052093505859375,
+        "y": 42.709228515625,
+        "width": 283.89581298828125,
+        "height": 759.3151245117188,
+        "top": 42.709228515625,
+        "right": 301.9479064941406,
+        "bottom": 802.0243530273438,
+        "left": 18.052093505859375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "detail",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.032058715820312,
+        "y": 42.514556884765625,
+        "width": 283.9359130859375,
+        "height": 759.42236328125,
+        "top": 42.514556884765625,
+        "right": 301.9679718017578,
+        "bottom": 801.9369201660156,
+        "left": 18.032058715820312
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "edit",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.203125,
+        "width": 284,
+        "height": 759.59375,
+        "top": 42.203125,
+        "right": 302,
+        "bottom": 801.796875,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-joined",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-applications",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "workspace-participations",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "create",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.071975708007812,
+        "y": 42.90240478515625,
+        "width": 283.8560791015625,
+        "height": 759.2088012695312,
+        "top": 42.90240478515625,
+        "right": 301.9280548095703,
+        "bottom": 802.1112060546875,
+        "left": 18.071975708007812
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "inbox",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "reminder",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.046554565429688,
+        "y": 70.69317626953125,
+        "width": 283.9068603515625,
+        "height": 703.2693481445312,
+        "top": 70.69317626953125,
+        "right": 301.9534149169922,
+        "bottom": 773.9625244140625,
+        "left": 18.046554565429688
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "msedge",
+      "name": "profile",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "msedge",
+      "name": "security",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "sessions",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "email",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "search-empty",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "msedge",
+      "name": "anonymous-gate",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "login",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.064895629882812,
+        "y": 183.33192443847656,
+        "width": 283.8702392578125,
+        "height": 478.2344970703125,
+        "top": 183.33192443847656,
+        "right": 301.9351348876953,
+        "bottom": 661.5664215087891,
+        "left": 18.064895629882812
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "register",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 284,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 302,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "forgot",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "verify-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "change-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "msedge",
+      "name": "reset-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "explore",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "distance",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 219.9499969482422,
+        "width": 690,
+        "height": 560.0999755859375,
+        "top": 219.9499969482422,
+        "right": 1065,
+        "bottom": 780.0499725341797,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "recommendation-rules",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 93.55000305175781,
+        "width": 690,
+        "height": 812.9000244140625,
+        "top": 93.55000305175781,
+        "right": 1065,
+        "bottom": 906.4500274658203,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "detail",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 50,
+        "width": 690,
+        "height": 900,
+        "top": 50,
+        "right": 1065,
+        "bottom": 950,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "edit",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 50,
+        "width": 690,
+        "height": 900,
+        "top": 50,
+        "right": 1065,
+        "bottom": 950,
+        "left": 375
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-joined",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-applications",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-participations",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "firefox",
+      "name": "create",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1166687011719,
+        "y": 50.46665954589844,
+        "width": 689.7666625976562,
+        "height": 899.7000122070312,
+        "top": 50.46665954589844,
+        "right": 1064.8833312988281,
+        "bottom": 950.1666717529297,
+        "left": 375.1166687011719
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "firefox",
+      "name": "inbox",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "firefox",
+      "name": "reminder",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.04998779296875,
+        "y": 207.56666564941406,
+        "width": 689.9166259765625,
+        "height": 585.13330078125,
+        "top": 207.56666564941406,
+        "right": 1064.9666137695312,
+        "bottom": 792.6999664306641,
+        "left": 375.04998779296875
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "firefox",
+      "name": "profile",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "firefox",
+      "name": "security",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "firefox",
+      "name": "sessions",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "email",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "search-empty",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "anonymous-gate",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "login",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375.1000061035156,
+        "y": 264.8666687011719,
+        "width": 689.7999877929688,
+        "height": 470.8666687011719,
+        "top": 264.8666687011719,
+        "right": 1064.8999938964844,
+        "bottom": 735.7333374023438,
+        "left": 375.1000061035156
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "register",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.1999969482422,
+        "width": 690,
+        "height": 515.5999755859375,
+        "top": 242.1999969482422,
+        "right": 1065,
+        "bottom": 757.7999725341797,
+        "left": 375
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "forgot",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "verify-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "change-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "reset-invalid",
+      "width": 1440,
+      "viewport_width": 1440,
+      "viewport_height": 1000,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "explore",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "distance",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.116668701171875,
+        "y": 142.36666870117188,
+        "width": 689.7666625976562,
+        "height": 559.9166870117188,
+        "top": 142.36666870117188,
+        "right": 728.8833312988281,
+        "bottom": 702.2833557128906,
+        "left": 39.116668701171875
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "recommendation-rules",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.19999694824219,
+        "y": 42.96665954589844,
+        "width": 689.61669921875,
+        "height": 759.1666870117188,
+        "top": 42.96665954589844,
+        "right": 728.8166961669922,
+        "bottom": 802.1333465576172,
+        "left": 39.19999694824219
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "detail",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.116668701171875,
+        "y": 42.649993896484375,
+        "width": 689.7666625976562,
+        "height": 759.3499755859375,
+        "top": 42.649993896484375,
+        "right": 728.8833312988281,
+        "bottom": 801.9999694824219,
+        "left": 39.116668701171875
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 9
+    },
+    {
+      "channel": "firefox",
+      "name": "edit",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 42.19999694824219,
+        "width": 690,
+        "height": 759.5999755859375,
+        "top": 42.19999694824219,
+        "right": 729,
+        "bottom": 801.7999725341797,
+        "left": 39
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 10
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-joined",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-applications",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-participations",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 15
+    },
+    {
+      "channel": "firefox",
+      "name": "create",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.16667175292969,
+        "y": 42.899993896484375,
+        "width": 689.6500244140625,
+        "height": 759.2166748046875,
+        "top": 42.899993896484375,
+        "right": 728.8166961669922,
+        "bottom": 802.1166687011719,
+        "left": 39.16667175292969
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 19
+    },
+    {
+      "channel": "firefox",
+      "name": "inbox",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 17
+    },
+    {
+      "channel": "firefox",
+      "name": "reminder",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.08332824707031,
+        "y": 129.68333435058594,
+        "width": 689.8499755859375,
+        "height": 585.066650390625,
+        "top": 129.68333435058594,
+        "right": 728.9333038330078,
+        "bottom": 714.7499847412109,
+        "left": 39.08332824707031
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 19
+    },
+    {
+      "channel": "firefox",
+      "name": "profile",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 14
+    },
+    {
+      "channel": "firefox",
+      "name": "security",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 5
+    },
+    {
+      "channel": "firefox",
+      "name": "sessions",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "email",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "search-empty",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 3
+    },
+    {
+      "channel": "firefox",
+      "name": "anonymous-gate",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "login",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39.100006103515625,
+        "y": 186.86666870117188,
+        "width": 689.7999877929688,
+        "height": 470.8666687011719,
+        "top": 186.86666870117188,
+        "right": 728.8999938964844,
+        "bottom": 657.7333374023438,
+        "left": 39.100006103515625
+      },
+      "h1": "我的活動",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "register",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.1999969482422,
+        "width": 690,
+        "height": 515.5999755859375,
+        "top": 164.1999969482422,
+        "right": 729,
+        "bottom": 679.7999725341797,
+        "left": 39
+      },
+      "h1": "我的活動",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "forgot",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "verify-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "change-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "reset-invalid",
+      "width": 768,
+      "viewport_width": 768,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "explore",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "distance",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.066665649414062,
+        "y": 77.5,
+        "width": 353.8666687011719,
+        "height": 689.75,
+        "top": 77.5,
+        "right": 371.93333435058594,
+        "bottom": 767.25,
+        "left": 18.066665649414062
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "recommendation-rules",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.050003051757812,
+        "y": 42.600006103515625,
+        "width": 353.8999938964844,
+        "height": 759.38330078125,
+        "top": 42.600006103515625,
+        "right": 371.9499969482422,
+        "bottom": 801.9833068847656,
+        "left": 18.050003051757812
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "detail",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 42.43333435058594,
+        "width": 353.9333190917969,
+        "height": 759.4666748046875,
+        "top": 42.43333435058594,
+        "right": 371.96665954589844,
+        "bottom": 801.9000091552734,
+        "left": 18.033340454101562
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "edit",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.19999694824219,
+        "width": 354,
+        "height": 759.5999755859375,
+        "top": 42.19999694824219,
+        "right": 372,
+        "bottom": 801.7999725341797,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-joined",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-applications",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-participations",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "create",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.050003051757812,
+        "y": 42.649993896484375,
+        "width": 353.8833312988281,
+        "height": 759.3499755859375,
+        "top": 42.649993896484375,
+        "right": 371.93333435058594,
+        "bottom": 801.9999694824219,
+        "left": 18.050003051757812
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "inbox",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "reminder",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 105.61666870117188,
+        "width": 353.9333190917969,
+        "height": 633.0999755859375,
+        "top": 105.61666870117188,
+        "right": 371.96665954589844,
+        "bottom": 738.7166442871094,
+        "left": 18.033340454101562
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "profile",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "firefox",
+      "name": "security",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "sessions",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "email",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "search-empty",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "anonymous-gate",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "login",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.066665649414062,
+        "y": 183.1999969482422,
+        "width": 353.8666687011719,
+        "height": 478.316650390625,
+        "top": 183.1999969482422,
+        "right": 371.93333435058594,
+        "bottom": 661.5166473388672,
+        "left": 18.066665649414062
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "register",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.85000610351562,
+        "width": 354,
+        "height": 510.29998779296875,
+        "top": 166.85000610351562,
+        "right": 372,
+        "bottom": 677.1499938964844,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "forgot",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "verify-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "change-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "reset-invalid",
+      "width": 390,
+      "viewport_width": 390,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "explore",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "distance",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 48.649993896484375,
+        "width": 283.9166564941406,
+        "height": 747.2833251953125,
+        "top": 48.649993896484375,
+        "right": 301.9499969482422,
+        "bottom": 795.9333190917969,
+        "left": 18.033340454101562
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "recommendation-rules",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 42.55000305175781,
+        "width": 283.9333190917969,
+        "height": 759.4000244140625,
+        "top": 42.55000305175781,
+        "right": 301.96665954589844,
+        "bottom": 801.9500274658203,
+        "left": 18.033340454101562
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "detail",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.01666259765625,
+        "y": 42.43333435058594,
+        "width": 283.95001220703125,
+        "height": 759.4666748046875,
+        "top": 42.43333435058594,
+        "right": 301.9666748046875,
+        "bottom": 801.9000091552734,
+        "left": 18.01666259765625
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "edit",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 42.19999694824219,
+        "width": 284,
+        "height": 759.5999755859375,
+        "top": 42.19999694824219,
+        "right": 302,
+        "bottom": 801.7999725341797,
+        "left": 18
+      },
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-joined",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-applications",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "workspace-participations",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "create",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.050003051757812,
+        "y": 42.649993896484375,
+        "width": 283.8999938964844,
+        "height": 759.3499755859375,
+        "top": 42.649993896484375,
+        "right": 301.9499969482422,
+        "bottom": 801.9999694824219,
+        "left": 18.050003051757812
+      },
+      "h1": "每一個「一起」，都有進展。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "inbox",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "reminder",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 71.5,
+        "width": 283.9333190917969,
+        "height": 701.4500122070312,
+        "top": 71.5,
+        "right": 301.96665954589844,
+        "bottom": 772.9500122070312,
+        "left": 18.033340454101562
+      },
+      "h1": "把每次相約，放在心上。",
+      "smallControls": 2
+    },
+    {
+      "channel": "firefox",
+      "name": "profile",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次相遇，更像你。",
+      "smallControls": 6
+    },
+    {
+      "channel": "firefox",
+      "name": "security",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "安心出發，從帳號開始。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "sessions",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每一次登入，都有跡可循。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "email",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "讓每次聯繫，都能找到你。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "search-empty",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "離你更近，也更對頻。",
+      "smallControls": 1
+    },
+    {
+      "channel": "firefox",
+      "name": "anonymous-gate",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "login",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18.033340454101562,
+        "y": 183.03334045410156,
+        "width": 283.9333190917969,
+        "height": 478.3999938964844,
+        "top": 183.03334045410156,
+        "right": 301.96665954589844,
+        "bottom": 661.4333343505859,
+        "left": 18.033340454101562
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "register",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.85000610351562,
+        "width": 284,
+        "height": 510.29998779296875,
+        "top": 166.85000610351562,
+        "right": 302,
+        "bottom": 677.1499938964844,
+        "left": 18
+      },
+      "h1": "我的活動",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "forgot",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "找回登入，重新出發。",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "verify-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "change-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "這個確認連結無法使用",
+      "smallControls": 0
+    },
+    {
+      "channel": "firefox",
+      "name": "reset-invalid",
+      "width": 320,
+      "viewport_width": 320,
+      "viewport_height": 844,
+      "overflow": false,
+      "h1": "重新取得，一樣能接續。",
+      "smallControls": 0
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "checked_at_utc": "2026-11-04T17:14:38.704956+00:00"
+}

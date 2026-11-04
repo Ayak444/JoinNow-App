@@ -1,0 +1,42 @@
+{
+  "scope": "Selected normal-text color pairs; not a full accessibility certification",
+  "prior_sidebar_contrast": 4.4,
+  "pairs": [
+    {
+      "role": "primary",
+      "foreground": "#174f42",
+      "background": "#fffef9",
+      "contrast": 9.31
+    },
+    {
+      "role": "muted",
+      "foreground": "#64736b",
+      "background": "#f6f7ef",
+      "contrast": 4.63
+    },
+    {
+      "role": "placeholder",
+      "foreground": "#64736b",
+      "background": "#fffef9",
+      "contrast": 4.94
+    },
+    {
+      "role": "sidebar_body",
+      "foreground": "#58694e",
+      "background": "#eaf0dd",
+      "contrast": 5.08
+    },
+    {
+      "role": "form_section_number",
+      "foreground": "#52684b",
+      "background": "#eff3e7",
+      "contrast": 5.42
+    },
+    {
+      "role": "danger_button",
+      "foreground": "#fffaf3",
+      "background": "#864634",
+      "contrast": 6.88
+    }
+  ]
+}

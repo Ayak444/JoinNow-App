@@ -98,18 +98,22 @@ export function createDiscovery(ctx) {
       const {activities,meta,pagination:paging}=results[0].value;loaded=activities;total=paging.total;nextPage=paging.next_page;document.querySelector('#activities-more').hidden=!nextPage;
       document.querySelector('#result-count').textContent=`${total} 個活動${loaded.length<total?' · 已顯示 '+loaded.length+' 筆':''}${state.from||state.to?' · 符合搜尋時段':''}${state.origin?' · 從 '+state.origin.name+' 出發':''}`;
       cards.innerHTML=activities.length?activities.map((a,i)=>card(a,i)).join(''):empty('還差一點，就找到交集。','試著放寬時段或距離、變更日期或清除篩選，也可以發布自己的需求。');
+      if(!activities.length){
+        cards.insertAdjacentHTML('beforeend','<div class="state-inline-action empty-next-actions"><button type="button" class="btn outline" id="empty-reset">清除篩選，重新探索</button><button type="button" class="btn primary" id="empty-create">發布自己的需求 ↗</button></div>');
+        document.querySelector('#empty-reset').onclick=()=>document.querySelector('#reset').click();document.querySelector('#empty-create').onclick=()=>activityForm();
+      }
       document.querySelector('#distance-feedback').textContent=meta.unknown_coordinates_excluded?`已略過 ${meta.unknown_coordinates_excluded} 個未提供座標的實體活動；清除距離範圍即可查看。`:state.radius?`顯示 ${state.radius} 公里內的實體活動${state.include_online?'與線上活動':''}。距離為直線估算，非導航路程。`:'';
       document.querySelector('#map-count').textContent=state.origin?`${total} 個計畫，與你相遇。`:'好計畫，就在下一步。';
       bindDetails(cards);
     }else{
-      cards.innerHTML=empty('暫時無法載入活動',results[0].reason.message);document.querySelector('#result-count').textContent='搜尋未完成，請重試';
+      cards.innerHTML=empty('暫時無法載入活動',results[0].reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="activities-retry">重新搜尋 ↗</button></div>';document.querySelector('#activities-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};document.querySelector('#result-count').textContent='搜尋未完成，請重試';
     }
     if(results[1].status==='fulfilled'){
       const {recommendations,meta}=results[1].value;
       reco.innerHTML=recommendations.length?recommendations.map((a,i)=>card(a,i,true)).join(''):empty('先留點空間給下一次相遇。','目前沒有符合條件的新推薦；已加入、待審與時間衝突的活動不會重複推薦。');
       document.querySelector('#recommendation-context').textContent=state.user?(meta.personalized?'依你的偏好挑選，並避開已加入、待審與時間衝突的活動。':'先探索開放中的活動，設定興趣與空閒時段後，推薦會更貼近你。'):'先依距離、時程探索；登入並設定偏好，找到更適合你的活動。';
       bindDetails(reco);
-    }else reco.innerHTML=empty('推薦暫時無法載入',results[1].reason.message);
+    }else{reco.innerHTML=empty('推薦暫時無法載入',results[1].reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="recommendations-retry">重新尋找推薦 ↗</button></div>';document.querySelector('#recommendations-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};}
   }
 
   async function loadMore(){

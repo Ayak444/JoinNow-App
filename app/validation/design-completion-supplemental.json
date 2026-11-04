@@ -1,0 +1,117 @@
+{
+  "auth": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "reveal_and_mask": true,
+      "field_limits": true,
+      "no_overflow": true
+    }
+  ],
+  "management": [
+    {
+      "channel": "chrome",
+      "width": 320,
+      "reject_cancel_and_commit": true,
+      "review_busy_and_single_request": true,
+      "remove_cancel_and_commit": true,
+      "leave_cancel_and_commit": true
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "reject_cancel_and_commit": true,
+      "review_busy_and_single_request": true,
+      "remove_cancel_and_commit": true,
+      "leave_cancel_and_commit": true
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "reject_cancel_and_commit": true,
+      "review_busy_and_single_request": true,
+      "remove_cancel_and_commit": true,
+      "leave_cancel_and_commit": true
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "checked_at_utc": "2026-11-04T17:18:37.871695+00:00"
+}

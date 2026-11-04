@@ -2,7 +2,7 @@ import {icon} from './discovery.js';
 const kinds={all:'全部消息',application:'申請與審核',activity:'活動異動',reminder:'活動提醒',general:'其他消息'};
 const symbols={application:'people',activity:'compass',reminder:'clock',general:'spark'};
 
-export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread}) {
+export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect}) {
   let filter='all',kind='all',items=[],cursor=null,latest=0,generation=0,loading=false,owner=null;
   const current=id=>state.view==='notifications'&&state.user?.id===id;
   const query=before=>new URLSearchParams({read:filter,kind,...(before?{before}:{}),limit:20});
@@ -72,12 +72,12 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
       const p=await api('/notifications/settings');
       if(state.user?.id!==memberId||state.view!=='notifications')return;
       modal('讓提醒，剛好就好。',`<p class="dialog-lead">留下重要的消息，把出發前的空間留給自己。</p><form id="notification-settings"><div class="reminder-setting"><div>${icon('clock')}<b>活動開始前提醒</b><p>只提醒仍在活動中的成員。活動改期後，會依新的時間重新判斷。</p></div><label class="check"><input type="checkbox" name="start_reminders" ${p.start_reminders?'checked':''}>開啟</label></div><label class="field reminder-lead">提前多久提醒<select name="lead_minutes">${[[30,'30 分鐘'],[60,'1 小時'],[120,'2 小時'],[1440,'24 小時']].map(([v,label])=>`<option value="${v}" ${p.lead_minutes===v?'selected':''}>${label}</option>`).join('')}</select></label><div class="reminder-setting"><div>${icon('people')}<b>招募截止前提醒</b><p>由你發起的活動在兩小時內截止且仍缺人時提醒，同時告知待審申請數。</p></div><label class="check"><input type="checkbox" name="recruitment_reminders" ${p.recruitment_reminders?'checked':''}>開啟</label></div><p class="help">設定只影響之後產生的站內提醒。申請結果與活動異動仍會通知，既有提醒不會刪除；已開始的活動不追補。</p><p class="form-error" role="alert"></p><div class="form-actions"><button class="btn primary" type="submit">儲存提醒設定 ${icon('arrow')}</button></div></form>`);
-      const form=document.querySelector('#notification-settings');
+      const form=document.querySelector('#notification-settings');protect(form,{title:'提醒設定尚未儲存',message:'你的調整還沒有儲存。離開後，原本的提醒設定會保持不變。'});
       form.elements.start_reminders.setAttribute('aria-label','活動開始前提醒');
       form.elements.recruitment_reminders.setAttribute('aria-label','招募截止前提醒');
       form.elements.lead_minutes.disabled=!form.elements.start_reminders.checked;
       form.elements.start_reminders.onchange=()=>{form.elements.lead_minutes.disabled=!form.elements.start_reminders.checked;};
-      form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('[type=submit]');button.disabled=true;try{await api('/notifications/settings','PATCH',{start_reminders:form.elements.start_reminders.checked,lead_minutes:Number(form.elements.lead_minutes.value),recruitment_reminders:form.elements.recruitment_reminders.checked});if(form.isConnected&&state.user?.id===memberId){document.querySelector('#dialog').close();toast('提醒設定已儲存');}}catch(e){if(form.isConnected)form.querySelector('.form-error').textContent=e.message;}finally{button.disabled=false;}};
+      form.onsubmit=async e=>{e.preventDefault();if(form.dataset.submitting==='true')return;form.dataset.submitting='true';const button=form.querySelector('[type=submit]');button.disabled=true;try{await api('/notifications/settings','PATCH',{start_reminders:form.elements.start_reminders.checked,lead_minutes:Number(form.elements.lead_minutes.value),recruitment_reminders:form.elements.recruitment_reminders.checked});if(form.isConnected&&state.user?.id===memberId){document.querySelector('#dialog').close();toast('提醒設定已儲存');}}catch(e){if(form.isConnected)form.querySelector('.form-error').textContent=e.message;}finally{delete form.dataset.submitting;button.disabled=false;}};
     }catch(e){toast(e.message);}
   }
   return {show,notice,disconnected};
