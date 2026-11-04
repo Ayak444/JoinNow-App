@@ -1,7 +1,7 @@
 {
   "url": "https://joinnow-app.onrender.com",
   "cause": "HTTP HEAD unsupported (501), GET supported",
-  "uptimerobot_dashboard_recovery": "awaiting_user_confirmation",
+  "uptimerobot_dashboard_recovery": "user_confirmed_up",
   "before": {
     "checked_at_utc": "2026-11-04T05:35:08.295674+00:00",
     "checks": [
@@ -123,5 +123,6 @@
     "start_utc": "2026-11-04T05:36:49Z",
     "end_utc": "2026-11-04T05:38:25Z",
     "count": 0
-  }
+  },
+  "user_confirmation_recorded_at_utc": "2026-11-04T05:41:58.115301+00:00"
 }

@@ -238,3 +238,6 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - test_http_monitor.py 的三項真實 HTTP 回歸涵蓋上述成功、失敗與無副作用；本機完整 131 項（2 項 PG 專屬略過），Windows／Linux／PG／Docker CI 全通過。
 - 07a8065 已在 Render 部署為 Live。公開首頁、/readyz、favicon.svg 的 GET／HEAD 200，不存在路徑 GET／HEAD 404，HEAD 本文均為空。部署後查詢期間無 error 級 app log。證據：validation/uptime-monitor-qa.json。UptimeRobot 後台恢復及告警實際收件仍待使用者確認，不以我們的 HTTP 探測替代。
 - 獨立測試帳號已由使用者確認收到驗證信並完成確認；Neon email_verified_at 非空、verify token 已消耗。重開驗證連結、忘記密碼、新舊密碼、信箱變更／舊信箱通知的真實操作結果仍待核對。證據：validation/email-live-acceptance.json；真實地址只留本機忽略目錄。
+
+
+2026-11-04 使用者後續確認：UptimeRobot 已恢復 Up；測試帳號收到重設信、成功改密碼並用新密碼登入。Neon password_changed_at 已更新、重設 token 為零。使用者按指引先登出後才重設，本次歷史紀錄中 password_reset 結束的活躍 session 為零，不能將其宣稱為真實跨裝置強制登出驗收。重設連結重用／舊密碼拒絕與信箱變更／舊信箱通知仍待操作。

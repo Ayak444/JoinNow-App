@@ -8,19 +8,27 @@
     "replayed_link_rejected": "pending"
   },
   "password_reset": {
-    "status": "awaiting_user_execution"
+    "recipient_confirmed_receipt": true,
+    "recipient_confirmed_password_changed": true,
+    "recipient_confirmed_new_password_login": true,
+    "database_password_changed_at": "2026-11-04T13:40:07+08:00",
+    "remaining_reset_tokens": 0,
+    "sessions_ended_for_password_reset": 0,
+    "replayed_link_rejected": "pending_user_confirmation",
+    "old_password_login_rejected": "pending_user_confirmation",
+    "status": "core_flow_confirmed_negative_checks_pending"
   },
   "email_change": {
     "status": "pending"
   },
   "complete": false,
-  "checked_at_utc": "2026-11-04T05:37:07.977710+00:00",
+  "checked_at_utc": "2026-11-04T05:41:58.115301+00:00",
   "database_evidence": {
     "A": {
       "registered": true,
       "verified": true,
       "verified_at": "2026-11-04T13:35:54+08:00",
-      "password_changed_at": null,
+      "password_changed_at": "2026-11-04T13:40:07+08:00",
       "active_sessions": 1,
       "pending_verify": 0,
       "pending_change": 0,
