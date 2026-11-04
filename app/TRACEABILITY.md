@@ -55,3 +55,11 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 | --- | --- | --- |
 | NFR-05 外部 HTTP 監控相容 | server.Handler.do_HEAD、無本文回應、API HEAD 拒絕交易 | test_http_monitor.py；validation/uptime-monitor-qa.json：公開修正前 501／修正後 200，真正失敗保留 404／503；後台 Up 與告警收件另待確認 |
 | NFR-02 公開真實帳號郵件 | email_account.py、recovery.py、Brevo 持久佇列 | validation/email-live-acceptance.json：使用者收信確認與 Neon 狀態分別記錄，未完成流程不算通過 |
+
+
+| 本輪完成項目（2026-11-04） | 實作／操作 | 驗收證據 |
+| --- | --- | --- |
+| 公開帳號郵件 E2E | Brevo、email_account、recovery、人工真實收信 | validation/email-live-acceptance.json：三流程、新舊憑證與重用拒絕；Windows Chrome／Edge |
+| 郵件頁響應式與視覺品質 | 既有 CSS／插圖／品牌、鍵盤與 reduced motion | validation/mail-public-ui-qa.json：3 瀏覽器 × 3 尺寸 × 4 畫面；validation/mail-design-review.json 八項自檢，實體手機另待驗 |
+| NFR-03 公網暖機效能 | database.py 交易設定合併與雲端有上限連線池；server.py 斷線處理 | test_cloud 的池重用／回滾／斷線恢復／SET LOCAL 隔離；test_http_monitor 斷線不重複回應；validation/public-read-load-qa.json |
+| NFR-05 Neon 真實還原 | cloud_data.py、獨立空 schema、無外寄回呼 | validation/neon-restore-acceptance.json：15 表內容、Session、序號、HTTP、非空拒絕、跨程序佇列；非完整 RTO 或持續 RPO |

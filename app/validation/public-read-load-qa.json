@@ -1,0 +1,139 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "checked_at_utc": "2026-11-04T06:04:59.667247+00:00",
+  "scope": "Read-only public search, existing production data, warm instance, Taiwan test client; no data insertion or cold-start claim",
+  "stages": [
+    {
+      "clients": 5,
+      "requests": 15,
+      "successful_requests": 15,
+      "error_types": [],
+      "p95_seconds": 0.3288,
+      "max_seconds": 0.4375,
+      "mean_seconds": 0.2247,
+      "existing_activity_total": 7,
+      "target_seconds": 3,
+      "latency_target_passed": true,
+      "complete": true
+    },
+    {
+      "clients": 20,
+      "requests": 60,
+      "successful_requests": 60,
+      "error_types": [],
+      "p95_seconds": 0.8821,
+      "max_seconds": 0.905,
+      "mean_seconds": 0.6498,
+      "existing_activity_total": 7,
+      "target_seconds": 3,
+      "latency_target_passed": true,
+      "complete": true
+    }
+  ],
+  "baseline": {
+    "url": "https://joinnow-app.onrender.com",
+    "checked_at_utc": "2026-11-04T05:57:13.043949+00:00",
+    "scope": "Read-only public search, existing production data, warm instance, Taiwan test client; no data insertion or cold-start claim",
+    "stages": [
+      {
+        "clients": 5,
+        "requests": 15,
+        "successful_requests": 15,
+        "error_types": [],
+        "p95_seconds": 0.9002,
+        "max_seconds": 0.9879,
+        "mean_seconds": 0.741,
+        "existing_activity_total": 7,
+        "target_seconds": 3,
+        "latency_target_passed": true,
+        "complete": true
+      },
+      {
+        "clients": 20,
+        "requests": 60,
+        "successful_requests": 60,
+        "error_types": [],
+        "p95_seconds": 4.7014,
+        "max_seconds": 5.403,
+        "mean_seconds": 3.2598,
+        "existing_activity_total": 7,
+        "target_seconds": 3,
+        "latency_target_passed": false,
+        "complete": true
+      }
+    ],
+    "baseline": {
+      "url": "https://joinnow-app.onrender.com",
+      "checked_at_utc": "2026-11-04T05:50:31.461086+00:00",
+      "scope": "Read-only public search, existing production data, warm instance, Taiwan test client; no data insertion or cold-start claim",
+      "stages": [
+        {
+          "clients": 5,
+          "requests": 15,
+          "successful_requests": 15,
+          "error_types": [],
+          "p95_seconds": 1.2026,
+          "max_seconds": 1.4107,
+          "mean_seconds": 0.9149,
+          "existing_activity_total": 7,
+          "target_seconds": 3,
+          "latency_target_passed": true,
+          "complete": true
+        },
+        {
+          "clients": 20,
+          "requests": 60,
+          "successful_requests": 60,
+          "error_types": [],
+          "p95_seconds": 4.7021,
+          "max_seconds": 5.3059,
+          "mean_seconds": 3.505,
+          "existing_activity_total": 7,
+          "target_seconds": 3,
+          "latency_target_passed": false,
+          "complete": true
+        }
+      ],
+      "transport_checks_passed": true
+    },
+    "transport_checks_passed": true
+  },
+  "transport_checks_passed": true,
+  "commit": "fdcded35f10b69e0b6a650a151f20808b6cf1e0d",
+  "deploy_id": "dep-dblclmegekts7381cl8g",
+  "deploy_status": "live",
+  "ci_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41782804824",
+  "post_deploy_checks": [
+    {
+      "path": "/",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/readyz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/password-reset/config",
+      "method": "GET",
+      "status": 200,
+      "real_mail_available": true
+    }
+  ],
+  "error_logs_after_deploy": {
+    "start_utc": "2026-11-04T06:04:09Z",
+    "checked_until_utc": "2026-11-04T06:07:37.803868568Z",
+    "count": 0
+  },
+  "scope_limits": [
+    "Only 7 existing public activities",
+    "Warm service; cold start not tested",
+    "500-activity isolated public load remains pending"
+  ]
+}

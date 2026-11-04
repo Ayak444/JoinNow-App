@@ -1,15 +1,15 @@
 # JoinNow 目前尚未完成
 
-Render Free 公開 HTTPS、Neon PostgreSQL、加密持久郵件佇列、真實重新部署後資料及登入保留、Gemini 雲端解析、桌機／手機尺寸及 GitHub CI 均已完成，不再列為待實作。
+公開 HTTPS／Neon／持久郵件佇列／Gemini／GitHub CI 已完成。公開真實信箱驗證、忘記密碼與信箱變更三流程，以及獨立 Neon 分支的完整還原演練，也已驗收；不再列為待實作。
 
-| 優先 | 尚待完成／驗收 | 目前已有 |
+| 優先 | 尚待完成／驗收 | 目前已有與界限 |
 | --- | --- | --- |
-| 1 | 公開 HTTPS 真實郵件三流程 | Brevo HTTPS 已啟用，驗證信實際收件與帳號已驗證已核對；仍需驗證連結重用拒絕、忘記密碼／重設、信箱變更與舊信箱通知，以及新舊憑證與單次連結核對 |
-| 2 | 異地自動備份、外部告警與持續 RPO | 有公開健康探針、Render 預設失敗通知、加密匯出／空目的端還原與兩份本機離站備份；UptimeRobot HEAD 501 已修正上線，後台恢復及告警收件待核對；仍缺固定異地保存目的地、獨立備份排程與持續 RPO |
-| 2 | Neon 真實分支完整還原演練 | 隔離 PostgreSQL 的搬移→加密匯出→新 schema 還原→佇列處理已通過；仍需在獨立 Neon 空 branch／資料庫做一次完整雲端復原 |
-| 2 | 公網負載、冷啟動與容量邊界 | 本機 500 活動／20 客戶曾通過，公開功能與重新部署已驗；尚未對 Render 做等量隔離負載與休眠喚醒計時 |
-| 2 | 實體手機與其他瀏覽器 | Chrome／Edge 1440／390／320px 已驗；實體手機郵件跳轉及 Safari／Firefox 的完整活動流程待驗 |
+| 1 | 異地自動備份、備份失敗告警與持續 RPO | 有一致性加密備份、本機認證解密、獨立 Neon 分支逐表還原；UptimeRobot 已恢復 Up。仍需指定異地保存目的地、獨立自動排程及真正的告警收件驗收；網站 Up 不等於備份正常 |
+| 2 | 500 活動隔離公網負載與休眠冷啟動 | 現有 7 活動的 Render 暖機唯讀測試：5／20 客戶共 75 次全成功，20 客戶 P95 約 0.8821 秒；500 活動／20 客戶本機測試曾通過，仍未在隔離公開 Render 上驗同等資料量；冷啟動另待適當驗收時段 |
+| 2 | 實體手機、Safari 與完整跨瀏覽器活動流程 | 真實郵件三流程由使用者在 Windows Chrome／Edge 完成；公開郵件頁 Chrome／Edge／Firefox × 1440／390／320px 共 36 案例無溢出及 JS 錯誤。實體手機郵件跳轉、Safari、Firefox 完整發布→申請→核准仍待驗；密碼重設的實體跨裝置登出另待補驗 |
 
-免費方案休眠期間不保證準時執行排程；資料持久化與寄信佇列不代表已完成異地自動備份或實際收件。OpenAI 舊 quota 問題已由 Gemini 取代，不需為目前方案加值 OpenAI。聊天、金流與模型訓練屬原先排除範圍。
+免費方案休眠期間不保證準時執行排程。UptimeRobot HTTP 健康監控不替代資料備份與 RPO 監測；不靠保活流量驗證冷啟動。OpenAI 已依使用者選擇由 Gemini 取代，聊天、金流與模型訓練屬原先排除範圍。
 
-設定步驟：[Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)；驗收證據：[render-deployment.json](validation/render-deployment.json)。
+獨立還原分支暫留供檢閱，可在 Neon Console 確認名稱後刪除 `restore-qa-20261104`；正式分支與 Render DATABASE_URL 均保留。
+
+設定：[Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)、[還原驗收步驟](../deploy/RESTORE_ACCEPTANCE.md)。證據：[真實郵件](validation/email-live-acceptance.json)、[公網效能](validation/public-read-load-qa.json)、[Neon 還原](validation/neon-restore-acceptance.json)、[視覺自檢](validation/mail-design-review.json)。

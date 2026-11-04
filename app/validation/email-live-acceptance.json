@@ -5,7 +5,7 @@
   "verification": {
     "recipient_confirmed_receipt": true,
     "recipient_confirmed_verification": true,
-    "replayed_link_rejected": "pending"
+    "replayed_link_rejected": "user_confirmed"
   },
   "password_reset": {
     "recipient_confirmed_receipt": true,
@@ -14,29 +14,42 @@
     "database_password_changed_at": "2026-11-04T13:40:07+08:00",
     "remaining_reset_tokens": 0,
     "sessions_ended_for_password_reset": 0,
-    "replayed_link_rejected": "pending_user_confirmation",
-    "old_password_login_rejected": "pending_user_confirmation",
-    "status": "core_flow_confirmed_negative_checks_pending"
+    "replayed_link_rejected": "user_confirmed",
+    "old_password_login_rejected": "user_confirmed",
+    "status": "passed"
   },
   "email_change": {
-    "status": "pending"
+    "status": "passed",
+    "recipient_confirmed_new_email_login": true,
+    "recipient_confirmed_old_email_notification": true,
+    "replayed_link_rejected": "user_confirmed",
+    "old_email_login_rejected": "user_confirmed",
+    "same_member_preserved": true,
+    "new_email_verified": true,
+    "all_account_tokens_consumed": true,
+    "sessions_ended_for_email_change": 1
   },
-  "complete": false,
-  "checked_at_utc": "2026-11-04T05:41:58.115301+00:00",
+  "complete": true,
+  "checked_at_utc": "2026-11-04T05:55:53.209529+00:00",
   "database_evidence": {
     "A": {
+      "registered": false
+    },
+    "B": {
       "registered": true,
       "verified": true,
-      "verified_at": "2026-11-04T13:35:54+08:00",
+      "verified_at": "2026-11-04T13:45:01+08:00",
       "password_changed_at": "2026-11-04T13:40:07+08:00",
       "active_sessions": 1,
       "pending_verify": 0,
       "pending_change": 0,
       "pending_password_reset": 0,
       "same_test_member": true
-    },
-    "B": {
-      "registered": false
     }
-  }
+  },
+  "scope": "Public HTTPS mail verification, password reset, email change and replay/old-credential rejection; human execution on Windows Chrome/Edge, independently checked in Neon",
+  "limitations": [
+    "Physical phone and Safari are not covered",
+    "Password-reset cross-device logout was not manually observed; no active test session existed when resetting"
+  ]
 }

@@ -1,0 +1,793 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "checked_at_utc": "2026-11-04T05:50:31.311Z",
+  "scope": "Public anonymous mail screens; synthetic invalid links; no mail requests, no login credentials",
+  "checks": [
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 772,
+          "height": 48.390625
+        },
+        {
+          "tag": "BUTTON",
+          "width": 772,
+          "height": 48
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 179,
+          "height": 47
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 306,
+          "height": 51.59375
+        },
+        {
+          "tag": "BUTTON",
+          "width": 306,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 246,
+          "height": 51.59375
+        },
+        {
+          "tag": "BUTTON",
+          "width": 246,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 772,
+          "height": 48.390625
+        },
+        {
+          "tag": "BUTTON",
+          "width": 772,
+          "height": 48
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 179,
+          "height": 47
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 306,
+          "height": 51.59375
+        },
+        {
+          "tag": "BUTTON",
+          "width": 306,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 246,
+          "height": 51.59375
+        },
+        {
+          "tag": "BUTTON",
+          "width": 246,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64.296875,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 772,
+          "height": 48.399993896484375
+        },
+        {
+          "tag": "BUTTON",
+          "width": 772,
+          "height": 48
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 179,
+          "height": 47
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 127,
+          "height": 47
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 306,
+          "height": 51.600006103515625
+        },
+        {
+          "tag": "BUTTON",
+          "width": 306,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "forgot",
+      "horizontal_overflow": false,
+      "headings": [
+        "找回登入，重新出發。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "INPUT",
+          "width": 246,
+          "height": 51.600006103515625
+        },
+        {
+          "tag": "BUTTON",
+          "width": 246,
+          "height": 44
+        },
+        {
+          "tag": "BUTTON",
+          "width": 68,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "reset-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "重新取得，一樣能接續。"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 161,
+          "height": 45
+        },
+        {
+          "tag": "BUTTON",
+          "width": 64,
+          "height": 32
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "verify-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "change-invalid",
+      "horizontal_overflow": false,
+      "headings": [
+        "這個確認連結無法使用"
+      ],
+      "reduced_motion": true,
+      "visible_controls": [
+        {
+          "tag": "BUTTON",
+          "width": 113,
+          "height": 45
+        }
+      ],
+      "js_errors": []
+    }
+  ],
+  "errors": [],
+  "unavailable": [],
+  "ok": true
+}

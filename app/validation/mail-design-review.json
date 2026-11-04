@@ -1,0 +1,29 @@
+{
+  "checked_at_utc": "2026-11-04T06:03:51.061470+00:00",
+  "scope": "Existing public anonymous forgot-password and invalid reset/verification/email-change screens; no redesign or claim of award certification",
+  "browser_evidence": "mail-public-ui-qa.json",
+  "automated_cases": 36,
+  "screenshots_manually_reviewed": [
+    "mail-ui-chrome-1440-forgot.png",
+    "mail-ui-chrome-320-forgot.png",
+    "mail-ui-msedge-390-change-invalid.png",
+    "mail-ui-firefox-1440-forgot.png",
+    "mail-ui-firefox-390-verify-invalid.png"
+  ],
+  "criteria": {
+    "layout": "Desktop two-column recovery composition becomes one column on phone widths; sampled text and controls do not overlap.",
+    "spacing": "Existing panel padding and section gaps remain consistent across 1440/390/320 widths.",
+    "hierarchy": "Page heading, card heading, field labels, primary action and recovery links retain distinct scale and emphasis.",
+    "color": "Existing deep green, cream and pale lime palette remains consistent; no palette replacement. No quantified WCAG contrast certification in this run.",
+    "motion": "Source retains short interface transitions and global reduced-motion override; every browser/width case ran with prefers-reduced-motion enabled.",
+    "microinteractions": "Forgot-password keyboard focus and Tab navigation checked without submitting; visible focus indicator retained; invalid-link heading receives focus.",
+    "responsive": "All 36 cases have no horizontal overflow and no JavaScript page errors; phone-sized browser emulation is not physical-phone testing.",
+    "identity": "Retained existing j. identity and key/envelope illustrations; no generic replacement template introduced."
+  },
+  "result": "No obvious clipping, overlap or broken controls found in the tested scope; no visual source changes required",
+  "pending": [
+    "Physical phone mail handoff",
+    "Safari",
+    "Full authenticated activity workflows in Firefox"
+  ]
+}

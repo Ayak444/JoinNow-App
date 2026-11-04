@@ -241,3 +241,13 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 
 
 2026-11-04 使用者後續確認：UptimeRobot 已恢復 Up；測試帳號收到重設信、成功改密碼並用新密碼登入。Neon password_changed_at 已更新、重設 token 為零。使用者按指引先登出後才重設，本次歷史紀錄中 password_reset 結束的活躍 session 為零，不能將其宣稱為真實跨裝置強制登出驗收。重設連結重用／舊密碼拒絕與信箱變更／舊信箱通知仍待操作。
+
+
+### 公開郵件完成、視覺自檢、公網效能與 Neon 真實還原（2026-11-04）
+
+- 使用者確認三流程實際收信、重用驗證／重設／變更連結失效、舊地址／舊密碼登入拒絕；Neon 新信箱屬同會員、已驗證、所有帳號 token 清空，email_changed 結束 1 個舊登入。人工操作 Windows Chrome／Edge；未拿取密碼／連結。
+- Chrome／Edge／Playwright Firefox：公開忘記密碼、失效重設／驗證／信箱變更，1440／390／320px 共 36 案例；沒有水平溢出及 JS 錯誤，鍵盤與 reduced-motion 設定已檢查。五張代表性截圖人工看過，排版、留白、層級、配色、動效、微互動、響應式及既有品牌識別結果記入 mail-design-review.json；截圖只留本機。不宣稱獎項認證或實體手機通過。
+- 公網唯讀基準 20 客戶 P95 4.7021s。先合併 SET LOCAL 往返，5 客戶改善、20 客戶仍 4.7014s；再加入雲端專用 8 連線上限的官方 Psycopg pool、回滾歸還、閒置斷線檢查與連線中斷處理。fdcded3 四項 CI 通過並 Live，最後 20 客戶 P95 0.8821s／最慢 0.905s，本輪 75 次全成功；部署後 error 級 app log 查詢為零。7 活動／暖機結果不可代替 500 活動及冷啟動。
+- 使用者提供新 Neon 分支連線後，先核對 endpoint 相異、TLS verify-full、獨立空 restore_qa_20261104 schema。備份認證解密與 15 表內容全數核對，預期移除還原 Session 並標記 restored；序號接續、非空目標拒絕、隔離 HTTP 健康／活動／匿名狀態、合成佇列跨新程序回呼與清理通過，零真實外寄，正式 /readyz 200。
+- 還原腳本首輪誤將內部 job_id 當成重建 MailJob 的欄位驗證，已改查持久工作狀態；未重新匯入，重新核對全部資料後接續驗收並移除前後合成工作。elapsed_seconds 僅為接續驗證耗時，不宣稱完整 RTO。正式資料未寫入；演練分支暫留供檢閱。
+- 證據：email-live-acceptance.json、mail-public-ui-qa.json、mail-design-review.json、public-read-load-qa.json、neon-post-mail-backup.json、neon-restore-acceptance.json；均在 validation，無私密地址、token、連線字串或密碼。

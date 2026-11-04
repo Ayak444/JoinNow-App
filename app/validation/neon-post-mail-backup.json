@@ -1,0 +1,27 @@
+{
+  "created_at_utc": "2026-11-04T05:57:02.297932+00:00",
+  "encrypted": true,
+  "consistent_read_only_snapshot": true,
+  "local_authenticated_decryption_verified": true,
+  "table_counts": {
+    "members": 4,
+    "sessions": 1,
+    "session_records": 8,
+    "mail_jobs": 5,
+    "auth_limits": 4,
+    "password_attempts": 0,
+    "password_reset_tokens": 0,
+    "password_reset_limits": 6,
+    "email_tokens": 0,
+    "activities": 7,
+    "applications": 2,
+    "participations": 8,
+    "notifications": 11,
+    "notification_settings": 1,
+    "mail_payloads": 0
+  },
+  "location": "ignored local cloud-backups directory",
+  "offsite_automatic": false,
+  "restore_completed": true,
+  "restore_evidence": "neon-restore-acceptance.json"
+}

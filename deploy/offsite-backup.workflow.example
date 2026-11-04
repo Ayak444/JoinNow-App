@@ -1,0 +1,58 @@
+# DRAFT ONLY: this file is outside .github/workflows and does not run.
+# Activate only after the owner chooses this offsite destination and configures secrets.
+name: JoinNow encrypted backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * *' # Taipei 02:17 the following day; scheduling can be delayed.
+permissions:
+  contents: read
+concurrency:
+  group: joinnow-encrypted-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Export and authenticate encrypted snapshot
+        env:
+          JOINNOW_DATABASE_BACKEND: postgres
+          DATABASE_URL: ${{ secrets.JOINNOW_BACKUP_DATABASE_URL }}
+          JOINNOW_QUEUE_KEY: ${{ secrets.JOINNOW_BACKUP_QUEUE_KEY }}
+          JOINNOW_PG_SCHEMA: public
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os, sys, json
+          sys.path.insert(0, 'app')
+          import cloud_data
+          try:
+              event = json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+              if not event.get('repository', {}).get('private'):
+                  raise ValueError('A private repository is required')
+              if not os.environ.get('DATABASE_URL') or not os.environ.get('JOINNOW_QUEUE_KEY'):
+                  raise ValueError('Backup secrets are not configured')
+              folder = Path(os.environ['RUNNER_TEMP']) / 'joinnow-backup'
+              folder.mkdir(mode=0o700)
+              destination = folder / 'snapshot.encrypted'
+              counts = cloud_data.export(destination) # Read-only; no database.initialize().
+              restored = cloud_data.read_export(destination)
+              assert counts == {key: len(rows) for key, rows in restored['tables'].items()}
+              print('Encrypted backup authenticated; no private values printed.')
+          except Exception as error:
+              print('Backup failed: ' + type(error).__name__, file=sys.stderr)
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: joinnow-encrypted-${{ github.run_id }}
+          path: ${{ runner.temp }}/joinnow-backup/snapshot.encrypted
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
