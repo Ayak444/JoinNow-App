@@ -1,0 +1,51 @@
+"""Real HTTP regression coverage for external HEAD monitoring."""
+import unittest
+import urllib.request
+import urllib.error
+from unittest.mock import patch
+import server
+import test_server as fixtures
+
+
+class MonitorTests(unittest.TestCase):
+    setUpClass=classmethod(fixtures.JoinNowTests.setUpClass.__func__)
+    tearDownClass=classmethod(fixtures.JoinNowTests.tearDownClass.__func__)
+
+    def request(self,path,method):
+        req=urllib.request.Request(self.base+path,method=method,headers={'User-Agent':'Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)'})
+        try:response=urllib.request.urlopen(req,timeout=10)
+        except urllib.error.HTTPError as error:response=error
+        with response:return response.status,response.headers,response.read()
+
+    def test_head_serves_same_static_headers_without_body(self):
+        for path in ('/','/style.css','/favicon.ico','/favicon.svg'):
+            with self.subTest(path=path):
+                code,headers,body=self.request(path,'GET')
+                head_code,head_headers,head_body=self.request(path,'HEAD')
+                self.assertEqual((code,head_code),(200,200))
+                self.assertEqual(head_body,b'')
+                self.assertEqual(int(head_headers['Content-Length']),len(body))
+                for name in ('Content-Type','Content-Security-Policy','Cache-Control','Referrer-Policy'):
+                    self.assertEqual(head_headers[name],headers[name])
+
+    def test_head_health_preserves_success_and_failure(self):
+        # The unit-test HTTP server does not run the production mail worker.
+        with patch('server.operations.health',return_value={'ok':True}):
+            for path in ('/healthz','/readyz'):
+                self.assertEqual(self.request(path,'HEAD')[0],200)
+                self.assertEqual(self.request(path,'HEAD')[2],b'')
+        with patch('server.operations.health',return_value={'ok':False}):
+            self.assertEqual(self.request('/readyz','HEAD')[0],503)
+        with patch('server.connect',side_effect=OSError('offline')):
+            self.assertEqual(self.request('/healthz','HEAD')[0],503)
+
+    def test_head_errors_have_no_body_and_do_not_enter_api(self):
+        code,headers,body=self.request('/not-a-page','HEAD')
+        self.assertEqual((code,body),(404,b''))
+        with patch('server.connect',side_effect=AssertionError('HEAD must not enter API transactions')):
+            for path in ('/api/me','/api/logout','/api/email/confirm','/api/password-reset/confirm'):
+                self.assertEqual(self.request(path,'HEAD')[0],405)
+                self.assertEqual(self.request(path,'HEAD')[2],b'')
+
+
+if __name__=='__main__':unittest.main()

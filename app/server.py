@@ -211,7 +211,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Set-Cookie', cookie)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != 'HEAD':self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.dispatch()
 
     def do_GET(self):
         self.dispatch()
@@ -225,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self):
         try:
             path = urlsplit(self.path).path
-            if path in ('/healthz','/readyz') and self.command=='GET':
+            if path in ('/healthz','/readyz') and self.command in ('GET','HEAD'):
                 healthy=True
                 try:
                     with connect() as health_db:health_db.execute('SELECT 1 FROM members LIMIT 1')
@@ -239,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                 if origin and origin!=expected:raise Problem('請從 JoinNow 網站送出操作',403)
             if not path.startswith('/api/'):
 
-                if self.command != 'GET':
+                if self.command not in ('GET','HEAD'):
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
                          '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
@@ -255,8 +258,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Cache-Control','no-store')
                 self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
                 self.end_headers()
-                self.wfile.write(body)
+                if self.command != 'HEAD':self.wfile.write(body)
                 return
+            # HEAD probes must never enter account/API transactions.
+            if self.command == 'HEAD':raise Problem('不支援此操作',405)
             data = {}
             if self.command != 'GET':
                 # Custom header + same-origin validation prevent cross-site form requests.
