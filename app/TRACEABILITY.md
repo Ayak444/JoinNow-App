@@ -70,3 +70,18 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 | 異地定時加密保存 | .github/workflows/offsite-backup.yml；cloud_data.export 唯讀快照，專用 Secrets，7 日私有 artifact | validation/offsite-backup-setup.json：首次手動備份、下載摘要、認證解密；首次定時觸發另待觀察 |
 | 真正從異地成品復原 | 下載 GitHub ZIP → 認證解密 → 獨立 Neon 分支新空 schema | validation/offsite-backup-restore.json：15 表、Session、安全差異、序號、HTTP、非空拒絕、跨程序佇列 |
 | 備份新鮮度與失敗通知 | backup-watchdog.yml、backup_watchdog.py、test_backup_watchdog.py | 正常／受控失敗／恢復 run 均已驗，使用者確認實際通知；同 GitHub 平台的界限與持續 RPO 明記待驗 |
+
+
+## 2026-11-05 介面補齊與公開驗收
+
+目前需求內主要頁面與共用互動狀態已補齊；詳見 [設計盤點](DESIGN_STATUS.md)。完成草稿離開保護、品牌確認框、單次提交與忙碌狀態、載入骨架、失敗重試、未登入引導、空結果操作、密碼顯示及手機尺寸修正。同分頁開啟新的郵件連結會正確進入既有驗證流程並清除 fragment。
+
+- 本機 Chrome／Edge／Firefox × 1440、768、390、320px × 24 狀態，共 288 個畫面案例；另有 6 組核心互動、12 組登入控制項與 3 組管理操作驗證。沒有頁面 JavaScript 錯誤或橫向溢出。
+- 公開網站同三瀏覽器、四寬度，共 108 個匿名畫面案例通過；直接使用上線程式，未覆寫回應內容，未建立帳號、修改活動或寄信。
+- 本機 Python 共執行 138 案例，134 通過、4 個 PG 專用案例因隔離環境未提供 PostgreSQL 而跳過；前端 ES module 語法檢查通過。
+- Render 版本 `1282f317fda9e864d7e5f07e8864057e321eac2e` 已 Live，部署 `dep-dblmp9ijnfac73a5ff70`。9 份公開前端檔案內容核對一致；首頁與兩個健康端點 GET／HEAD 均 200；私有 QA 路徑回 404。
+- GitHub CI run [41877164298](https://github.com/Ayak444/JoinNow-App/actions/runs/41877164298) 的最終狀態以 GitHub／github-delivery.json 為準。本次部署依本機驗證手動觸發，未把排隊當作通過，未調高付費額度。
+
+證據：`validation/design-completion-matrix.json`、`design-completion-interactions.json`、`design-completion-supplemental.json`、`design-completion-colors.json`、`design-completion-public.json`、`design-completion-deployment.json`。
+
+這些是目前需求與可測環境的設計驗證，不是獎項、全站 WCAG 或實體手機認證。仍需使用者實體手機／Safari 的完整操作確認；500 活動公開負載／冷啟動、首次自動備份排程與獨立平台告警屬營運驗收，維持 REMAINING.md 的未完成狀態。

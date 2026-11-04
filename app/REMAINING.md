@@ -15,3 +15,6 @@
 設定：[Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)、[還原驗收步驟](../deploy/RESTORE_ACCEPTANCE.md)。證據：[真實郵件](validation/email-live-acceptance.json)、[公網效能](validation/public-read-load-qa.json)、[Neon 還原](validation/neon-restore-acceptance.json)、[視覺自檢](validation/mail-design-review.json)。
 
 備份設定、手動執行與還原步驟：[私有加密備份](../deploy/OFFSITE_BACKUP_PLAN.md)。
+
+
+2026-11-05 設計盤點：目前需求內主要頁面與例外狀態已補齊，本機 288 個畫面案例與公開 108 個匿名畫面案例通過，詳見 [DESIGN_STATUS.md](DESIGN_STATUS.md)。實體手機／Safari、跨平台備份監控及公開大量資料效能仍維持上表未完成狀態；自動瀏覽器尺寸測試不替代實機。

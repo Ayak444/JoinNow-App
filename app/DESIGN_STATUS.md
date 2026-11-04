@@ -46,3 +46,20 @@
 3. PowerShell 設 `$env:PLAYWRIGHT_BROWSERS_PATH='0'`，執行 `node app/validation/node_modules/playwright/cli.js install firefox`。
 4. 依序執行 `node app/validation/check-design-matrix.cjs`、`node app/validation/check-design-interactions.cjs`、`node app/validation/check-design-supplemental.cjs`。測試只用本機合成帳號；不要改成公開網站或真實帳號。
 5. 結果與截圖在系統暫存目錄 joinnow-design-review；結束後 Ctrl+C 停止 QA 服務。截圖不進 Git，追溯 JSON 在 validation/design-completion-*.json。
+
+
+## 2026-11-05 介面補齊與公開驗收
+
+目前需求內主要頁面與共用互動狀態已補齊；詳見 [設計盤點](DESIGN_STATUS.md)。完成草稿離開保護、品牌確認框、單次提交與忙碌狀態、載入骨架、失敗重試、未登入引導、空結果操作、密碼顯示及手機尺寸修正。同分頁開啟新的郵件連結會正確進入既有驗證流程並清除 fragment。
+
+- 本機 Chrome／Edge／Firefox × 1440、768、390、320px × 24 狀態，共 288 個畫面案例；另有 6 組核心互動、12 組登入控制項與 3 組管理操作驗證。沒有頁面 JavaScript 錯誤或橫向溢出。
+- 公開網站同三瀏覽器、四寬度，共 108 個匿名畫面案例通過；直接使用上線程式，未覆寫回應內容，未建立帳號、修改活動或寄信。
+- 本機 Python 共執行 138 案例，134 通過、4 個 PG 專用案例因隔離環境未提供 PostgreSQL 而跳過；前端 ES module 語法檢查通過。
+- Render 版本 `1282f317fda9e864d7e5f07e8864057e321eac2e` 已 Live，部署 `dep-dblmp9ijnfac73a5ff70`。9 份公開前端檔案內容核對一致；首頁與兩個健康端點 GET／HEAD 均 200；私有 QA 路徑回 404。
+- GitHub CI run [41877164298](https://github.com/Ayak444/JoinNow-App/actions/runs/41877164298) 的最終狀態以 GitHub／github-delivery.json 為準。本次部署依本機驗證手動觸發，未把排隊當作通過，未調高付費額度。
+
+證據：`validation/design-completion-matrix.json`、`design-completion-interactions.json`、`design-completion-supplemental.json`、`design-completion-colors.json`、`design-completion-public.json`、`design-completion-deployment.json`。
+
+這些是目前需求與可測環境的設計驗證，不是獎項、全站 WCAG 或實體手機認證。仍需使用者實體手機／Safari 的完整操作確認；500 活動公開負載／冷啟動、首次自動備份排程與獨立平台告警屬營運驗收，維持 REMAINING.md 的未完成狀態。
+
+公開匿名檢查可執行 `node app/validation/check-design-public.cjs`。它固定檢查正式 JoinNow 網址、只允許讀取與無效格式 token 驗證，阻擋其他寫入；結果存入系統暫存目錄。腳本會等待同分頁重載清除 fragment，避免誤讀前一個驗證頁的共同返回按鈕。
