@@ -48,6 +48,26 @@ class PostgresPersistenceTests(unittest.TestCase):
         try:
             with database.connect() as db:db.raw.execute('DROP SCHEMA "'+self.schema+'" CASCADE')
         finally:os.environ['JOINNOW_PG_SCHEMA']=self.old_schema;self.temp.cleanup()
+    def test_cloud_pool_reuses_connections_rolls_back_and_recovers_disconnect(self):
+        try:
+            with patch.dict(os.environ,{'RENDER':'true'}):
+                with database.connect() as db:
+                    raw=db.raw
+                    self.assertEqual(db.execute('SELECT current_schema()').fetchone()[0],self.schema)
+                with self.assertRaises(RuntimeError):
+                    with database.connect() as db:
+                        self.assertIs(db.raw,raw)
+                        db.execute("INSERT INTO members(email,name,password) VALUES('pool@example.invalid','Pool','placeholder')")
+                        raise RuntimeError('rollback')
+                with database.connect() as db:
+                    self.assertIs(db.raw,raw)
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM members').fetchone()[0],0)
+                raw.close()  # Simulate a connection closed while it was idle.
+                with database.connect() as db:
+                    self.assertFalse(db.raw.closed)
+                    self.assertEqual(db.execute('SELECT current_schema()').fetchone()[0],self.schema)
+        finally:database.close_pool()
+
     def test_transaction_settings_are_local_and_reapplied(self):
         with database.connect() as db:
             baseline=db.raw.execute("SELECT current_setting('statement_timeout')").fetchone()[0]

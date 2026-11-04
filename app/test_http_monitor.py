@@ -2,7 +2,7 @@
 import unittest
 import urllib.request
 import urllib.error
-from unittest.mock import patch
+from unittest.mock import patch,Mock
 import server
 import test_server as fixtures
 
@@ -16,6 +16,16 @@ class MonitorTests(unittest.TestCase):
         try:response=urllib.request.urlopen(req,timeout=10)
         except urllib.error.HTTPError as error:response=error
         with response:return response.status,response.headers,response.read()
+
+    def test_disconnected_client_does_not_trigger_second_response(self):
+        for error in (BrokenPipeError,ConnectionResetError,TimeoutError):
+            with self.subTest(error=error.__name__):
+                handler=server.Handler.__new__(server.Handler)
+                handler.path='/healthz';handler.command='GET';handler.close_connection=False
+                handler.send_json=Mock(side_effect=error())
+                handler.dispatch()
+                self.assertTrue(handler.close_connection)
+                handler.send_json.assert_called_once()
 
     def test_head_serves_same_static_headers_without_body(self):
         for path in ('/','/style.css','/favicon.ico','/favicon.svg'):

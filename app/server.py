@@ -297,6 +297,9 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(result[0], cookie=result[1])
                 else:
                     self.send_json(result)
+        except (BrokenPipeError,ConnectionResetError,TimeoutError):
+            # A disconnected client cannot receive a second error response.
+            self.close_connection=True
         except auth_guard.Blocked as error:
             self.send_json({'error':error.message,'code':'auth_rate_limited','action':error.action,'scope':error.scope,'retry_after':error.retry_after},429,retry_after=error.retry_after)
         except Problem as error:

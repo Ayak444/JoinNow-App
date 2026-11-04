@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import threading
+import atexit
 
 WRITE_LOCK=728178143
 SERIAL_TABLES={'members','activities','applications','participations','notifications','session_records'}
@@ -24,6 +26,32 @@ class Row(dict):
 def row_factory(cursor):
     names=[item.name for item in (cursor.description or [])]
     return lambda values:Row(zip(names,values))
+
+_pool=None
+_pool_signature=None
+_pool_lock=threading.Lock()
+
+def close_pool():
+    global _pool,_pool_signature
+    with _pool_lock:
+        if _pool is not None:_pool.close()
+        _pool=None;_pool_signature=None
+
+atexit.register(close_pool)
+
+def cloud_pool(url,kwargs):
+    """Bound cloud connections; transaction-local settings isolate borrowers."""
+    global _pool,_pool_signature
+    from psycopg_pool import ConnectionPool
+    signature=(url,tuple(kwargs.items()))
+    with _pool_lock:
+        if _pool is None or _pool_signature!=signature:
+            if _pool is not None:_pool.close()
+            _pool=ConnectionPool(url,kwargs=kwargs,min_size=0,max_size=8,
+                max_waiting=32,timeout=10,max_idle=60,max_lifetime=300,
+                check=ConnectionPool.check_connection,name='joinnow',open=True)
+            _pool_signature=signature
+        return _pool
 
 def translate(statement):
     ignore=bool(re.match(r'\s*INSERT OR IGNORE\b',statement,re.I))
@@ -76,7 +104,9 @@ class PostgresConnection:
         tls={'sslmode':'disable'} if local else {'sslmode':'verify-full','sslrootcert':certifi.where()}
         self.schema=schema or os.environ.get('JOINNOW_PG_SCHEMA','public')
         if not re.fullmatch(r'[a-z][a-z0-9_]{0,62}',self.schema):raise ValueError('Invalid database schema')
-        self.raw=psycopg.connect(url,connect_timeout=10,prepare_threshold=None,autocommit=False,row_factory=row_factory,**tls)
+        kwargs=dict(connect_timeout=10,prepare_threshold=None,autocommit=False,row_factory=row_factory,**tls)
+        self.pool=cloud_pool(url,kwargs) if os.environ.get('RENDER')=='true' else None
+        self.raw=self.pool.getconn() if self.pool is not None else psycopg.connect(url,**kwargs)
         self.locked=False
     def configure(self):
         # SET LOCAL keeps transaction-pooler connections isolated between requests.
@@ -109,7 +139,9 @@ class PostgresConnection:
         self.lock();self.raw.execute(script,prepare=False)
     def commit(self):self.raw.commit();self.locked=False
     def rollback(self):self.raw.rollback();self.locked=False
-    def close(self):self.raw.close()
+    def close(self):
+        if self.pool is not None:self.pool.putconn(self.raw)
+        else:self.raw.close()
     def __enter__(self):return self
     def __exit__(self,kind,value,trace):
         if kind:self.rollback()
