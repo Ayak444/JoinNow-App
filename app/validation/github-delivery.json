@@ -1,34 +1,34 @@
 {
   "repository": "https://github.com/Ayak444/JoinNow-App",
   "private": true,
-  "commit": "aca3c4b4504e58c5e42ab298868bb201a8efdaab",
-  "files": 159,
+  "commit": "07a8065f8e8cd185dbea54a9a2231aace624d9c8",
+  "files": 161,
   "setup_guide_present": true,
   "private_runtime_files_uploaded": false,
   "runs": [
     {
-      "id": 41680230941,
-      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41680230941",
+      "id": 41780020377,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41780020377",
       "status": "completed",
       "conclusion": "success",
       "jobs": [
-        {
-          "name": "postgres",
-          "status": "completed",
-          "conclusion": "success"
-        },
         {
           "name": "tests (windows-latest)",
           "status": "completed",
           "conclusion": "success"
         },
         {
-          "name": "tests (ubuntu-latest)",
+          "name": "container",
           "status": "completed",
           "conclusion": "success"
         },
         {
-          "name": "container",
+          "name": "postgres",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "tests (ubuntu-latest)",
           "status": "completed",
           "conclusion": "success"
         }

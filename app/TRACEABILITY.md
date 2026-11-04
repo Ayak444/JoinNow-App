@@ -49,3 +49,9 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 | 雲端私有郵件 payload | mail_queue.py、queue_crypto.py | test_cloud.PostgresPersistenceTests；test_release 的重試／lease／rollback |
 | 搬移、加密備份與空目的端復原 | cloud_data.py | test_sqlite_migration_encrypted_export_restore_and_empty_target_guard |
 | Render 防止 ephemeral SQLite | cloud_start.py、deploy/Dockerfile | test_cloud_refuses_ephemeral_sqlite_and_forces_secure_cookie；Docker 建置 |
+
+
+| 增補需求（2026-11-04） | 實作 | 驗證／界限 |
+| --- | --- | --- |
+| NFR-05 外部 HTTP 監控相容 | server.Handler.do_HEAD、無本文回應、API HEAD 拒絕交易 | test_http_monitor.py；validation/uptime-monitor-qa.json：公開修正前 501／修正後 200，真正失敗保留 404／503；後台 Up 與告警收件另待確認 |
+| NFR-02 公開真實帳號郵件 | email_account.py、recovery.py、Brevo 持久佇列 | validation/email-live-acceptance.json：使用者收信確認與 Neon 狀態分別記錄，未完成流程不算通過 |

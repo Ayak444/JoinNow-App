@@ -229,3 +229,12 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - 以獨立暫存資料庫檢查四種靜態路徑、HTTP MIME、位元組長度、PNG 尺寸與 ICO 格式；不觸碰正式資料。
 - Render aca3c4b 已 Live，Chrome／Edge 均驗證四種圖示宣告與圖片解碼，/readyz 200。既有頁面排版與導覽 Logo 保留。
 - Windows／Linux／PostgreSQL／Docker CI 全通過。證據：validation/favicon-qa.json。
+
+
+### UptimeRobot HEAD 501 修正與公開郵件驗收進度（2026-11-04）
+
+- 以 UptimeRobot User-Agent 重現公開首頁及 /readyz：GET 200、HEAD 501。原因為 BaseHTTPRequestHandler 尚無 do_HEAD。
+- 加入首頁、靜態資產及健康探針 HEAD 回應，保留 GET 的狀態／標頭而不傳本文；API HEAD 405 且不進入帳號交易；不存在路徑仍為 404，健康異常仍為 503。
+- test_http_monitor.py 的三項真實 HTTP 回歸涵蓋上述成功、失敗與無副作用；本機完整 131 項（2 項 PG 專屬略過），Windows／Linux／PG／Docker CI 全通過。
+- 07a8065 已在 Render 部署為 Live。公開首頁、/readyz、favicon.svg 的 GET／HEAD 200，不存在路徑 GET／HEAD 404，HEAD 本文均為空。部署後查詢期間無 error 級 app log。證據：validation/uptime-monitor-qa.json。UptimeRobot 後台恢復及告警實際收件仍待使用者確認，不以我們的 HTTP 探測替代。
+- 獨立測試帳號已由使用者確認收到驗證信並完成確認；Neon email_verified_at 非空、verify token 已消耗。重開驗證連結、忘記密碼、新舊密碼、信箱變更／舊信箱通知的真實操作結果仍待核對。證據：validation/email-live-acceptance.json；真實地址只留本機忽略目錄。

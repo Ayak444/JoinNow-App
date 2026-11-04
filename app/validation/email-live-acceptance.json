@@ -1,0 +1,34 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "provider": "brevo",
+  "test_identity": "dedicated test account; addresses retained only in ignored private data",
+  "verification": {
+    "recipient_confirmed_receipt": true,
+    "recipient_confirmed_verification": true,
+    "replayed_link_rejected": "pending"
+  },
+  "password_reset": {
+    "status": "awaiting_user_execution"
+  },
+  "email_change": {
+    "status": "pending"
+  },
+  "complete": false,
+  "checked_at_utc": "2026-11-04T05:37:07.977710+00:00",
+  "database_evidence": {
+    "A": {
+      "registered": true,
+      "verified": true,
+      "verified_at": "2026-11-04T13:35:54+08:00",
+      "password_changed_at": null,
+      "active_sessions": 1,
+      "pending_verify": 0,
+      "pending_change": 0,
+      "pending_password_reset": 0,
+      "same_test_member": true
+    },
+    "B": {
+      "registered": false
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "cause": "HTTP HEAD unsupported (501), GET supported",
+  "uptimerobot_dashboard_recovery": "awaiting_user_confirmation",
+  "before": {
+    "checked_at_utc": "2026-11-04T05:35:08.295674+00:00",
+    "checks": [
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "body_bytes": 2261,
+        "content_length": null,
+        "content_type": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/",
+        "method": "HEAD",
+        "status": 501,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "text/html;charset=utf-8"
+      },
+      {
+        "path": "/readyz",
+        "method": "GET",
+        "status": 200,
+        "body_bytes": 12,
+        "content_length": null,
+        "content_type": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/readyz",
+        "method": "HEAD",
+        "status": 501,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "text/html;charset=utf-8"
+      }
+    ]
+  },
+  "after": {
+    "checked_at_utc": "2026-11-04T05:37:47.364177+00:00",
+    "checks": [
+      {
+        "path": "/",
+        "method": "GET",
+        "status": 200,
+        "body_bytes": 2261,
+        "content_length": null,
+        "content_type": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/",
+        "method": "HEAD",
+        "status": 200,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/readyz",
+        "method": "GET",
+        "status": 200,
+        "body_bytes": 12,
+        "content_length": null,
+        "content_type": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/readyz",
+        "method": "HEAD",
+        "status": 200,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/favicon.svg",
+        "method": "GET",
+        "status": 200,
+        "body_bytes": 796,
+        "content_length": null,
+        "content_type": "image/svg+xml; charset=utf-8"
+      },
+      {
+        "path": "/favicon.svg",
+        "method": "HEAD",
+        "status": 200,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "image/svg+xml; charset=utf-8"
+      },
+      {
+        "path": "/missing-monitor-page",
+        "method": "GET",
+        "status": 404,
+        "body_bytes": 28,
+        "content_length": null,
+        "content_type": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/missing-monitor-page",
+        "method": "HEAD",
+        "status": 404,
+        "body_bytes": 0,
+        "content_length": null,
+        "content_type": "application/json; charset=utf-8"
+      }
+    ]
+  },
+  "public_head_regression_passed": true,
+  "commit": "07a8065f8e8cd185dbea54a9a2231aace624d9c8",
+  "deploy_id": "dep-dblc8s8n74is739ndqng",
+  "deploy_status": "live",
+  "ci_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41780020377",
+  "ci_jobs": "Windows, Linux, PostgreSQL, Docker: success",
+  "local_tests": {
+    "run": 131,
+    "skipped": 2,
+    "failures": 0
+  },
+  "runtime_error_logs": {
+    "start_utc": "2026-11-04T05:36:49Z",
+    "end_utc": "2026-11-04T05:38:25Z",
+    "count": 0
+  }
+}
