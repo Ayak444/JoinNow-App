@@ -48,6 +48,18 @@ class PostgresPersistenceTests(unittest.TestCase):
         try:
             with database.connect() as db:db.raw.execute('DROP SCHEMA "'+self.schema+'" CASCADE')
         finally:os.environ['JOINNOW_PG_SCHEMA']=self.old_schema;self.temp.cleanup()
+    def test_transaction_settings_are_local_and_reapplied(self):
+        with database.connect() as db:
+            baseline=db.raw.execute("SELECT current_setting('statement_timeout')").fetchone()[0]
+            db.raw.commit()
+            for finish in (db.commit,db.rollback):
+                row=db.execute("SELECT current_setting('statement_timeout') AS statement_timeout,current_setting('lock_timeout') AS lock_timeout,current_setting('idle_in_transaction_session_timeout') AS idle_timeout,current_setting('TimeZone') AS timezone,current_schema() AS schema_name").fetchone()
+                self.assertEqual(tuple(row.values()),('15s','15s','30s','UTC',self.schema))
+                db.raw.execute("SET LOCAL statement_timeout='42s'")
+                finish()
+                self.assertEqual(db.raw.execute("SELECT current_setting('statement_timeout')").fetchone()[0],baseline)
+                db.raw.commit()
+
     def test_encrypted_queue_commit_restart_rollback_and_key_mismatch(self):
         import mail_queue,recovery
         root=Path(self.temp.name);path=root/'cloud.sqlite3'

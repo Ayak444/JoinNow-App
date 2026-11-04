@@ -80,11 +80,13 @@ class PostgresConnection:
         self.locked=False
     def configure(self):
         # SET LOCAL keeps transaction-pooler connections isolated between requests.
-        self.raw.execute('SET LOCAL statement_timeout=15000')
-        self.raw.execute('SET LOCAL lock_timeout=15000')
-        self.raw.execute('SET LOCAL idle_in_transaction_session_timeout=30000')
-        self.raw.execute("SET LOCAL TIME ZONE 'UTC'")
-        self.raw.execute('SET LOCAL search_path TO "'+self.schema+'",public')
+        # One round trip instead of five for every transaction. The schema is
+        # validated in __init__; keep every setting transaction-local for Neon.
+        self.raw.execute("SET LOCAL statement_timeout=15000;"
+            "SET LOCAL lock_timeout=15000;"
+            "SET LOCAL idle_in_transaction_session_timeout=30000;"
+            "SET LOCAL TIME ZONE 'UTC';"
+            'SET LOCAL search_path TO "'+self.schema+'",public',prepare=False)
     def prepare(self):
         from psycopg.pq import TransactionStatus
         if self.raw.info.transaction_status==TransactionStatus.IDLE:self.configure()
