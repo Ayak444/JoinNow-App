@@ -63,3 +63,10 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 | 郵件頁響應式與視覺品質 | 既有 CSS／插圖／品牌、鍵盤與 reduced motion | validation/mail-public-ui-qa.json：3 瀏覽器 × 3 尺寸 × 4 畫面；validation/mail-design-review.json 八項自檢，實體手機另待驗 |
 | NFR-03 公網暖機效能 | database.py 交易設定合併與雲端有上限連線池；server.py 斷線處理 | test_cloud 的池重用／回滾／斷線恢復／SET LOCAL 隔離；test_http_monitor 斷線不重複回應；validation/public-read-load-qa.json |
 | NFR-05 Neon 真實還原 | cloud_data.py、獨立空 schema、無外寄回呼 | validation/neon-restore-acceptance.json：15 表內容、Session、序號、HTTP、非空拒絕、跨程序佇列；非完整 RTO 或持續 RPO |
+
+
+| 本輪備份需求 | 實作 | 真實驗收 |
+| --- | --- | --- |
+| 異地定時加密保存 | .github/workflows/offsite-backup.yml；cloud_data.export 唯讀快照，專用 Secrets，7 日私有 artifact | validation/offsite-backup-setup.json：首次手動備份、下載摘要、認證解密；首次定時觸發另待觀察 |
+| 真正從異地成品復原 | 下載 GitHub ZIP → 認證解密 → 獨立 Neon 分支新空 schema | validation/offsite-backup-restore.json：15 表、Session、安全差異、序號、HTTP、非空拒絕、跨程序佇列 |
+| 備份新鮮度與失敗通知 | backup-watchdog.yml、backup_watchdog.py、test_backup_watchdog.py | 正常／受控失敗／恢復 run 均已驗，使用者確認實際通知；同 GitHub 平台的界限與持續 RPO 明記待驗 |

@@ -251,3 +251,13 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 - 使用者提供新 Neon 分支連線後，先核對 endpoint 相異、TLS verify-full、獨立空 restore_qa_20261104 schema。備份認證解密與 15 表內容全數核對，預期移除還原 Session 並標記 restored；序號接續、非空目標拒絕、隔離 HTTP 健康／活動／匿名狀態、合成佇列跨新程序回呼與清理通過，零真實外寄，正式 /readyz 200。
 - 還原腳本首輪誤將內部 job_id 當成重建 MailJob 的欄位驗證，已改查持久工作狀態；未重新匯入，重新核對全部資料後接續驗收並移除前後合成工作。elapsed_seconds 僅為接續驗證耗時，不宣稱完整 RTO。正式資料未寫入；演練分支暫留供檢閱。
 - 證據：email-live-acceptance.json、mail-public-ui-qa.json、mail-design-review.json、public-read-load-qa.json、neon-post-mail-backup.json、neon-restore-acceptance.json；均在 validation，無私密地址、token、連線字串或密碼。
+
+
+### GitHub 私有定時備份與真實告警（2026-11-04）
+
+- 使用者選定私有 Actions artifact，現有管理權限確認；兩個 Secrets 以 LibSodium sealed box 寫入，實際值不輸出／提交。Actions 0 元停止超額由使用者確認，本月 API 驗收前後淨計費皆 0；未變更原有方案。
+- 正式庫唯讀一致性匯出，認證解密後僅上傳加密成品，保留 7 天；真實備份 run 41784671571 success。下載 ZIP SHA-256 核對與認證解密成功，在獨立分支新空 schema 對此成品完成 15 表還原驗收、Session 清除、序號、HTTP 與跨程序零外寄佇列測試。合成工作已移除，正式 /readyz 200。
+- 每日臺北時間 02:17 排程、獨立 workflow 每六小時以 30 小時門檻檢查成品；4 項離線稽核測試涵蓋新鮮／過期／空或缺失成品、最新失敗、下一輪尚在跑、錯誤／公開 repo 及未來時間戳。Windows／Linux／PG／Docker 四項 CI 全通過。
+- 正常稽核 41785432024 success；經使用者同意的受控通知 41785560709 僅最後一步刻意 failure，正常稽核步驟均 success，使用者確認實際收信；之後正常稽核 41785795315 success，一次性測試許可已消耗。
+- 手動備份、下載、還原與通知完成；首次排程尚未實際發生。兩份 workflow 都在 GitHub，跨平台獨立監控與持續 RPO 仍待驗，不把此結果當成保證 RPO。網站 HTML／CSS／互動未修改，無需重跑相同畫面驗收或部署。
+- 證據：validation/offsite-backup-setup.json、offsite-backup-restore.json；使用者手冊 deploy/OFFSITE_BACKUP_PLAN.md。私有成品與所有 .env 均未入 Git。

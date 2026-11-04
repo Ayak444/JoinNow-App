@@ -4,7 +4,7 @@
 
 | 優先 | 尚待完成／驗收 | 目前已有與界限 |
 | --- | --- | --- |
-| 1 | 異地自動備份、備份失敗告警與持續 RPO | 有一致性加密備份、本機認證解密、獨立 Neon 分支逐表還原；UptimeRobot 已恢復 Up。仍需指定異地保存目的地、獨立自動排程及真正的告警收件驗收；網站 Up 不等於備份正常 |
+| 1 | 首次定時備份、跨平台獨立告警與持續 RPO 觀察 | GitHub 私有加密備份每日 02:17／保留 7 天已啟用，首次手動成品下載、認證解密及獨立 Neon 還原已驗；每六小時新鮮度檢查與真實失敗通知收件已驗。首個定時觸發尚待發生；兩份 workflow 同在 GitHub，跨平台獨立故障偵測仍待設定 |
 | 2 | 500 活動隔離公網負載與休眠冷啟動 | 現有 7 活動的 Render 暖機唯讀測試：5／20 客戶共 75 次全成功，20 客戶 P95 約 0.8821 秒；500 活動／20 客戶本機測試曾通過，仍未在隔離公開 Render 上驗同等資料量；冷啟動另待適當驗收時段 |
 | 2 | 實體手機、Safari 與完整跨瀏覽器活動流程 | 真實郵件三流程由使用者在 Windows Chrome／Edge 完成；公開郵件頁 Chrome／Edge／Firefox × 1440／390／320px 共 36 案例無溢出及 JS 錯誤。實體手機郵件跳轉、Safari、Firefox 完整發布→申請→核准仍待驗；密碼重設的實體跨裝置登出另待補驗 |
 
@@ -13,3 +13,5 @@
 獨立還原分支暫留供檢閱，可在 Neon Console 確認名稱後刪除 `restore-qa-20261104`；正式分支與 Render DATABASE_URL 均保留。
 
 設定：[Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)、[還原驗收步驟](../deploy/RESTORE_ACCEPTANCE.md)。證據：[真實郵件](validation/email-live-acceptance.json)、[公網效能](validation/public-read-load-qa.json)、[Neon 還原](validation/neon-restore-acceptance.json)、[視覺自檢](validation/mail-design-review.json)。
+
+備份設定、手動執行與還原步驟：[私有加密備份](../deploy/OFFSITE_BACKUP_PLAN.md)。
