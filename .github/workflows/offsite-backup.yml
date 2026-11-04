@@ -1,7 +1,9 @@
-# Owner selected private GitHub encrypted backups. Schedule awaits zero-overage confirmation.
+# Owner selected private encrypted backup; confirmed Actions $0 stop-usage budget.
 name: JoinNow encrypted backup
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * *' # Taipei 02:17, subject to GitHub scheduling delay.
 permissions:
   contents: read
 concurrency:

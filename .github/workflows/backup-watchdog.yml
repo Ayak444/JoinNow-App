@@ -1,0 +1,33 @@
+name: JoinNow backup freshness
+on:
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Controlled notification acceptance only; does not touch data'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '47 0,6,12,18 * * *'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test artifact audit rules
+        run: python -m unittest discover -s app -p test_backup_watchdog.py
+      - name: Verify latest successful encrypted artifact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python app/backup_watchdog.py --max-age-hours 30
+      - name: Controlled alert acceptance
+        if: ${{ inputs.test_alert }}
+        run: |
+          echo "Controlled alert acceptance; backup and production data unchanged."
+          exit 1
