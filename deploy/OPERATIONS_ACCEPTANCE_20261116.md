@@ -1,16 +1,18 @@
 # 2026-11-16 CI 與自動備份驗收
 
-## 已核對結果
+## 已核對結果（本輪完成時）
 
 | 項目 | 結果 |
 | --- | --- |
 | 上輪設計版本 CI | [41877164298](https://github.com/Ayak444/JoinNow-App/actions/runs/41877164298) 已 success；Windows、Linux、PostgreSQL、Docker 四項通過 |
-| 定時備份 | 11 月 5～15 日共 11 次 schedule，全成功；最新 [43648289712](https://github.com/Ayak444/JoinNow-App/actions/runs/43648289712) |
-| 定時新鮮度監控 | 共 27 次 schedule，全成功；最新 [43750598009](https://github.com/Ayak444/JoinNow-App/actions/runs/43750598009)；歷史紅色 41785560709 是已獲同意且已收信的受控測試 |
-| 最新定時成品 | 臺北時間 11/15 06:28:56 建立、11/22 06:28:56 到期；下載 ZIP SHA-256 與 GitHub digest 相符；記憶體認證解密成功，15 表完整，沒有輸出明文或連正式資料庫 |
-| 新鮮度 | 本次核對時約 20.73 小時，在既有 30 小時門檻內；不是即時保證 |
+| 本輪備份補強 CI | [43826199100](https://github.com/Ayak444/JoinNow-App/actions/runs/43826199100) 四項均 success；來源 e8886352caaec31581f246fb98521c5bc0c84c0b |
+| 定時備份 | 11 月 5～16 日共 12 次 schedule，全成功；最新 [43771659719](https://github.com/Ayak444/JoinNow-App/actions/runs/43771659719) |
+| 定時新鮮度監控 | 共 28 次 schedule，全成功；最新 [43822989421](https://github.com/Ayak444/JoinNow-App/actions/runs/43822989421)；歷史紅色 41785560709 是已獲同意且已收信的受控測試 |
+| 最新定時成品 | 臺北時間 2026-11-16T06:52:22+08:00 建立、2026-11-23T06:52:21+08:00 到期；下載 SHA-256 與 GitHub digest 相符，記憶體認證解密成功，15 表完整，沒有輸出明文或連正式資料庫 |
+| 新程式真實備份 | [43826198465](https://github.com/Ayak444/JoinNow-App/actions/runs/43826198465) 手動驗收 success；快照認證、成品上傳、缺少心跳 Secret 的明確狀態均通過；不拿這次手動備份冒充定時備份 |
+| 新鮮度 | 最新已解密定時快照於驗收時約 8.932 小時；之後的手動成品也通過 live freshness audit；皆在既有 30 小時門檻內 |
 | 排程延遲 | 設定每天 02:17，但觀察到的執行落在 05:54～09:35；最長兩備份間隔 27.426 小時；六小時監控最長實際間隔 15.5 小時 |
-| 網站版本 | Render 1282f31 仍 Live，Free、/readyz、自動部署 Off；此次只有備份工具與文件調整，不需重新部署網站 |
+| 網站 | 既有設計來源 1282f31 仍 Live，Free、/readyz、自動部署 Off；首頁、/readyz、/healthz 的 GET／HEAD 六項均 200。這次只調整備份工具與文件，不需部署網站 |
 
 GitHub 官方說明 schedule 可能延遲，繁忙時也可能丟棄工作，不能靠 cron 字面時間保證 RPO。這次不將延遲誤寫為程式執行失敗，也不調高 30 小時門檻掩蓋風險。
 

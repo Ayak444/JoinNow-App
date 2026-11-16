@@ -1,36 +1,49 @@
 {
   "repository": "https://github.com/Ayak444/JoinNow-App",
   "private": true,
-  "commit": "1282f317fda9e864d7e5f07e8864057e321eac2e",
-  "files": 187,
+  "commit": "e8886352caaec31581f246fb98521c5bc0c84c0b",
+  "files": 195,
   "setup_guide_present": true,
   "private_runtime_files_uploaded": false,
   "runs": [
     {
-      "id": 41877164298,
-      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/41877164298",
-      "status": "queued",
-      "conclusion": null,
+      "id": 43826198465,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/43826198465",
+      "status": "completed",
+      "conclusion": "success",
       "jobs": [
         {
-          "name": "postgres",
-          "status": "queued",
-          "conclusion": null
+          "name": "backup",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 43826199100,
+      "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/43826199100",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "name": "tests (ubuntu-latest)",
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "container",
-          "status": "queued",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
-          "name": "tests (ubuntu-latest)",
-          "status": "queued",
-          "conclusion": null
+          "name": "postgres",
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "tests (windows-latest)",
-          "status": "queued",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         }
       ]
     }
