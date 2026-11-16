@@ -55,3 +55,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+      # Only a completed, authenticated, uploaded artifact can refresh this timer.
+      # Missing secret is explicitly reported as not configured, never as enabled.
+      - name: Notify independent backup monitor when configured
+        env:
+          JOINNOW_BACKUP_PING_URL: ${{ secrets.JOINNOW_BACKUP_PING_URL }}
+        run: python app/backup_heartbeat.py
