@@ -88,3 +88,27 @@ CREATE OR REPLACE FUNCTION julianday(value TEXT) RETURNS DOUBLE PRECISION
 LANGUAGE SQL STABLE AS $$ SELECT EXTRACT(EPOCH FROM value::timestamptz)::double precision / 86400.0 + 2440587.5 $$;
 CREATE OR REPLACE FUNCTION instr(haystack TEXT, needle TEXT) RETURNS INTEGER
 LANGUAGE SQL IMMUTABLE AS $$ SELECT strpos(haystack,needle) $$;
+
+CREATE TABLE IF NOT EXISTS favorites (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ created TEXT NOT NULL, PRIMARY KEY(member_id,activity_id)
+);
+CREATE TABLE IF NOT EXISTS category_follows (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ category TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(member_id,category)
+);
+CREATE TABLE IF NOT EXISTS waitlist_entries (
+ id SERIAL PRIMARY KEY, activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ message TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, updated TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'WAITING' CHECK(status IN ('WAITING','APPROVED','OFFERED','JOINED','REJECTED','CANCELLED','EXPIRED')),
+ offer_expires TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_waitlist ON waitlist_entries(activity_id,member_id) WHERE status IN ('WAITING','APPROVED','OFFERED');
+CREATE INDEX IF NOT EXISTS waitlist_activity ON waitlist_entries(activity_id,status,id);
+CREATE TABLE IF NOT EXISTS attendance (
+ participation_id INTEGER PRIMARY KEY REFERENCES participations(id) ON DELETE CASCADE,
+ status TEXT NOT NULL CHECK(status IN ('PRESENT','ABSENT')),
+ updated TEXT NOT NULL, updated_by INTEGER NOT NULL REFERENCES members(id)
+);

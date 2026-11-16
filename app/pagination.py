@@ -3,10 +3,10 @@ from matching import MatchingError
 from datetime import datetime
 
 def catalog(db,current):
-    rows=db.execute("SELECT a.*,m.name host_name,(SELECT COUNT(*) FROM participations p WHERE p.activity_id=a.id AND p.status='ACTIVE') confirmed FROM activities a JOIN members m ON m.id=a.host_id ORDER BY a.start,a.id").fetchall()
+    rows=db.execute("SELECT a.*,m.name host_name,(SELECT COUNT(*) FROM waitlist_entries w WHERE w.activity_id=a.id AND w.status='OFFERED' AND w.offer_expires>?) reserved,(SELECT COUNT(*) FROM participations p WHERE p.activity_id=a.id AND p.status='ACTIVE') confirmed FROM activities a JOIN members m ON m.id=a.host_id ORDER BY a.start,a.id",(current.isoformat(timespec='seconds'),)).fetchall()
     items=[]
     for row in rows:
-        a=dict(row);a['remaining']=a['capacity']-a['confirmed'];a['joinable']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']>0;items.append(a)
+        a=dict(row);a['remaining']=max(0,a['capacity']-a['confirmed']-a['reserved']);a['joinable']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']>0;a['waitlist_available']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']==0;items.append(a)
     return items
 
 def bounds(q):
@@ -28,14 +28,17 @@ def workspace(db,uid,current,q):
     cte="""WITH activity AS (SELECT a.*,
       (SELECT COUNT(*) FROM participations WHERE activity_id=a.id AND status='ACTIVE') confirmed,
       (SELECT COUNT(*) FROM applications WHERE activity_id=a.id AND status='PENDING') pending_count,
+      (SELECT COUNT(*) FROM waitlist_entries WHERE activity_id=a.id AND status='OFFERED' AND offer_expires>:clock) reserved,
       CASE WHEN a.status='COMPLETED' THEN 'completed' WHEN julianday(a.end)<=julianday(:clock) THEN 'ended' WHEN julianday(a.start)<=julianday(:clock) THEN 'ongoing' ELSE 'upcoming' END phase
       FROM activities a)
     """
     sources={
-      'hosted':"SELECT a.*,m.name host_name,a.capacity-a.confirmed remaining,(a.status='OPEN' AND julianday(a.deadline)>julianday(:clock) AND a.confirmed<a.capacity) joinable FROM activity a JOIN members m ON m.id=a.host_id WHERE a.host_id=:uid",
+      'hosted':"SELECT a.*,m.name host_name,a.capacity-a.confirmed-a.reserved remaining,(a.status='OPEN' AND julianday(a.deadline)>julianday(:clock) AND a.confirmed+a.reserved<a.capacity) joinable FROM activity a JOIN members m ON m.id=a.host_id WHERE a.host_id=:uid",
       'joined':"SELECT p.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid AND p.role<>'HOST' AND p.status='ACTIVE' AND a.phase IN ('upcoming','ongoing')",
-      'participations':"SELECT p.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid",
-      'applications':"SELECT j.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase,p.status participation_status,(j.status='PENDING' AND (a.status<>'OPEN' OR julianday(a.deadline)<=julianday(:clock) OR a.confirmed>=a.capacity)) review_blocked FROM applications j JOIN activity a ON a.id=j.activity_id LEFT JOIN participations p ON p.application_id=j.id WHERE j.member_id=:uid"}
+      'participations':"SELECT p.*,(SELECT status FROM attendance WHERE participation_id=p.id) attendance_status,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid",
+      'applications':"SELECT j.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase,p.status participation_status,(j.status='PENDING' AND (a.status<>'OPEN' OR julianday(a.deadline)<=julianday(:clock) OR a.confirmed+a.reserved>=a.capacity)) review_blocked FROM applications j JOIN activity a ON a.id=j.activity_id LEFT JOIN participations p ON p.application_id=j.id WHERE j.member_id=:uid"}
+    sources['favorites']="SELECT a.*,a.id activity_id,f.created FROM favorites f JOIN activity a ON a.id=f.activity_id WHERE f.member_id=:uid"
+    sources['waitlist']="SELECT w.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM waitlist_entries w JOIN activity a ON a.id=w.activity_id WHERE w.member_id=:uid"
     params={'uid':uid,'clock':clock}
     counts={key:db.execute(cte+'SELECT COUNT(*) FROM ('+sql+')',params).fetchone()[0] for key,sql in sources.items()}
     summary={'hosted':counts['hosted'],
@@ -52,9 +55,9 @@ def workspace(db,uid,current,q):
             if category:where.append('category=:category');p['category']=category
             if keyword:where.append('instr(lower(title||\' \'||location),lower(:keyword))>0');p['keyword']=keyword
             if status:
-                allowed=('PENDING','ACCEPTED','REJECTED') if tab=='applications' else ('upcoming','ongoing','ended','completed','LEFT','REMOVED') if tab=='participations' else ('upcoming','ongoing','ended','completed')
+                allowed=('WAITING','APPROVED','OFFERED','JOINED','REJECTED','CANCELLED','EXPIRED') if tab=='waitlist' else ('PENDING','ACCEPTED','REJECTED') if tab=='applications' else ('upcoming','ongoing','ended','completed','LEFT','REMOVED') if tab=='participations' else ('upcoming','ongoing','ended','completed')
                 if status not in allowed:raise MatchingError('活動狀態篩選無效')
-                where.append('status=:status' if tab=='applications' or status in ('LEFT','REMOVED') else "phase=:status"+(" AND status='ACTIVE'" if tab=='participations' else ''));p['status']=status
+                where.append('status=:status' if tab in ('applications','waitlist') or status in ('LEFT','REMOVED') else "phase=:status"+(" AND status='ACTIVE'" if tab=='participations' else ''));p['status']=status
         base=cte+'SELECT * FROM ('+sql+')'+(' WHERE '+' AND '.join(where) if where else '')
         total=db.execute('SELECT COUNT(*) FROM ('+base+')',p).fetchone()[0]
         order="CASE WHEN phase IN ('completed','ended') THEN 1 ELSE 0 END,start,id" if tab in ('hosted','joined') else 'id DESC'

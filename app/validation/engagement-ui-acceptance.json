@@ -1,0 +1,1064 @@
+{
+  "scope": "Isolated local SQLite and synthetic members; no production writes, mail or AI",
+  "checked_at_utc": "2026-11-16T08:17:57.376Z",
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "waitlist-form",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "waitlist-pending",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "host-waitlist",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "waitlist-offer",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "favorites",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "follows",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "waitlist-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "attendance",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "attendance-own",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "attendance-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "waitlist-form",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "waitlist-pending",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "host-waitlist",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "waitlist-offer",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "joined-calendar",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "favorites",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "follows",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "waitlist-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "attendance",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "attendance-own",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "attendance-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "waitlist-form",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "waitlist-pending",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "host-waitlist",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "waitlist-offer",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "joined-calendar",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "favorites",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "follows",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "waitlist-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "attendance",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "attendance-own",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "attendance-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "waitlist-form",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "waitlist-pending",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "host-waitlist",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "waitlist-offer",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "joined-calendar",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "favorites",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "follows",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "waitlist-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "attendance",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "attendance-own",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "attendance-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "waitlist-form",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "waitlist-pending",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "host-waitlist",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "waitlist-offer",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "favorites",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "follows",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "waitlist-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "attendance",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "attendance-own",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "attendance-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "waitlist-form",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "waitlist-pending",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "host-waitlist",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "waitlist-offer",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "joined-calendar",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "favorites",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "follows",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "waitlist-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "attendance",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "attendance-own",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "attendance-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "waitlist-form",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "waitlist-pending",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "host-waitlist",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "waitlist-offer",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "joined-calendar",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "favorites",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "follows",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "waitlist-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "attendance",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "attendance-own",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "attendance-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "waitlist-form",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "waitlist-pending",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "host-waitlist",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "waitlist-offer",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "joined-calendar",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "favorites",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "follows",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "waitlist-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "attendance",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "attendance-own",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "attendance-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "waitlist-form",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "waitlist-pending",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "host-waitlist",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "waitlist-offer",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "favorites",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "follows",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "waitlist-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "attendance",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "attendance-own",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "attendance-history",
+      "viewport": 1440,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "waitlist-form",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "waitlist-pending",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "host-waitlist",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "waitlist-offer",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "joined-calendar",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "favorites",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "follows",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "waitlist-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "attendance",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "attendance-own",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "attendance-history",
+      "viewport": 768,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "waitlist-form",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "waitlist-pending",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "host-waitlist",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "waitlist-offer",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "joined-calendar",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "favorites",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "follows",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "waitlist-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "attendance",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "attendance-own",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "attendance-history",
+      "viewport": 390,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "waitlist-form",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "waitlist-pending",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "host-waitlist",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "waitlist-offer",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "joined-calendar",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "favorites",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "follows",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "waitlist-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "attendance",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "attendance-own",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "attendance-history",
+      "viewport": 320,
+      "overflow": false,
+      "dialogOverflow": false
+    }
+  ],
+  "errors": [],
+  "ok": true
+}

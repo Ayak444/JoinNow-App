@@ -15,7 +15,9 @@ import queue_crypto
 
 TABLES=('members','sessions','session_records','mail_jobs','auth_limits','password_attempts',
  'password_reset_tokens','password_reset_limits','email_tokens','activities','applications',
- 'participations','notifications','notification_settings','mail_payloads')
+ 'participations','waitlist_entries','favorites','category_follows','attendance','notifications','notification_settings','mail_payloads')
+NEW_TABLES={'waitlist_entries','favorites','category_follows','attendance'}
+LEGACY_TABLES=set(TABLES)-NEW_TABLES
 FORMAT='joinnow-postgres-backup-v1'
 
 def snapshot_sqlite(path):
@@ -24,9 +26,11 @@ def snapshot_sqlite(path):
     source=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True);source.row_factory=sqlite3.Row
     try:
         source.execute('BEGIN')
-        if source.execute('PRAGMA user_version').fetchone()[0]!=10:raise ValueError('Upgrade SQLite source to version 10 first')
+        if source.execute('PRAGMA user_version').fetchone()[0] not in (10,11):raise ValueError('Upgrade SQLite source to version 10 first')
         if source.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or source.execute('PRAGMA foreign_key_check').fetchall():raise ValueError('Source integrity check failed')
-        tables={name:[dict(row) for row in source.execute('SELECT * FROM "'+name+'"')] for name in TABLES if name!='mail_payloads'}
+        existing=set(database.table_names(source))
+        tables={name:([dict(row) for row in source.execute('SELECT * FROM "'+name+'"')] if name in existing else []) for name in TABLES if name!='mail_payloads'}
+        if not (LEGACY_TABLES-{'mail_payloads'})<=existing:raise ValueError('Missing source tables')
         payloads=[]
         for row in tables['mail_jobs']:
             if row['status'] not in ('queued','sending'):continue
@@ -43,7 +47,9 @@ def snapshot_postgres():
         # Establish one consistent snapshot before any reads or advisory lock.
         db.raw.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
         db.configure()
-        tables={name:[dict(row) for row in db.execute('SELECT * FROM "'+name+'"')] for name in TABLES}
+        existing=set(database.table_names(db))
+        if not LEGACY_TABLES<=existing:raise ValueError('Missing source tables')
+        tables={name:([dict(row) for row in db.execute('SELECT * FROM "'+name+'"')] if name in existing else []) for name in TABLES}
     return {'format':FORMAT,'created':time.time(),'queue_key_id':queue_crypto.key_id(),'tables':tables}
 
 def export(destination):
@@ -60,7 +66,8 @@ def read_export(path):
 
 def import_snapshot(payload,revoke_sessions=True,disable_demo_logins=False):
     if payload.get('format')!=FORMAT or payload.get('queue_key_id')!=queue_crypto.key_id():raise ValueError('Wrong backup format or encryption key')
-    tables=payload.get('tables',{})
+    tables=dict(payload.get('tables',{}))
+    if set(tables)==LEGACY_TABLES:tables.update({name:[] for name in NEW_TABLES})
     if set(tables)!=set(TABLES) or any(not isinstance(rows,list) for rows in tables.values()):raise ValueError('Invalid backup tables')
     # Validate payload authentication before any target writes.
     payload_ids=set()

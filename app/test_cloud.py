@@ -126,4 +126,32 @@ class PostgresPersistenceTests(unittest.TestCase):
             with self.assertRaises(Exception):cloud_data.read_export(bundle)
         finally:server.DB_PATH=original
 
+    def test_feature_tables_backup_restore_and_legacy_backup_compatibility(self):
+        import cloud_data, copy, time
+        with database.connect() as db:
+            host=db.execute("INSERT INTO members(email,name,password) VALUES('feature-backup@example.invalid','Host','placeholder')").lastrowid
+            member=db.execute("INSERT INTO members(email,name,password) VALUES('feature-wait@example.invalid','Member','placeholder')").lastrowid
+            aid=db.execute("INSERT INTO activities(host_id,title,description,category,start,end,deadline,location,capacity,urgency) VALUES(?,?,?,?,?,?,?,?,?,?)",(host,'Backup','Fixture','運動健身','2027-01-01T12:00:00+08:00','2027-01-01T14:00:00+08:00','2027-01-01T11:00:00+08:00','Entrance',2,'soon')).lastrowid
+            pid=db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')",(aid,host)).lastrowid
+            db.execute('INSERT INTO favorites VALUES(?,?,?)',(member,aid,'2026-11-16T12:00:00+08:00'))
+            db.execute('INSERT INTO category_follows VALUES(?,?,?)',(member,'運動健身','2026-11-16T12:00:00+08:00'))
+            db.execute("INSERT INTO waitlist_entries(activity_id,member_id,created,updated,status) VALUES(?,?,?,?,'APPROVED')",(aid,member,'2026-11-16T12:00:00+08:00','2026-11-16T12:00:00+08:00'))
+            db.execute("INSERT INTO attendance VALUES(?,'PRESENT',?,?)",(pid,'2026-11-16T12:00:00+08:00',host))
+        bundle=Path(self.temp.name)/'feature-backup.encrypted'
+        counts=cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
+        self.assertTrue(all(counts[name]==1 for name in cloud_data.NEW_TABLES))
+        for legacy in (False,True):
+            target='joinnow_feature_restore_'+uuid.uuid4().hex
+            snapshot=copy.deepcopy(payload)
+            if legacy:
+                for name in cloud_data.NEW_TABLES:snapshot['tables'].pop(name)
+            os.environ['JOINNOW_PG_SCHEMA']=target
+            try:
+                database.initialize();actual=cloud_data.import_snapshot(snapshot)
+                self.assertTrue(all(actual[name]==(0 if legacy else 1) for name in cloud_data.NEW_TABLES))
+                with self.assertRaises(ValueError):cloud_data.import_snapshot(snapshot)
+            finally:
+                with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
+                os.environ['JOINNOW_PG_SCHEMA']=self.schema
+
 if __name__=='__main__':unittest.main()

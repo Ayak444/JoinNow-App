@@ -24,6 +24,7 @@ import email_account
 import session_manager
 import auth_guard
 import pagination
+import engagement
 import mail_queue
 import operations
 import proxy_source
@@ -113,7 +114,7 @@ def initialize():
         if 'email_verified_at' not in {r['name'] for r in db.execute('PRAGMA table_info(members)')}:
             db.execute('ALTER TABLE members ADD COLUMN email_verified_at TEXT')
         session_manager.initialize(db)
-        db.execute('PRAGMA user_version=10')
+        db.execute('PRAGMA user_version=11')
 
 
 def required(data, key, limit=200):
@@ -165,7 +166,8 @@ def activity(db, activity_id):
     if row is None:
         raise Problem('找不到活動', 404)
     result = dict(row)
-    result['remaining'] = result['capacity'] - result['confirmed']
+    result['reserved'] = engagement.reserved(db, activity_id, now())
+    result['remaining'] = max(0,result['capacity'] - result['confirmed'] - result['reserved'])
     result['joinable'] = result['status'] == 'OPEN' and date_value(result['deadline']) > now() and result['remaining'] > 0
     return result
 
@@ -183,6 +185,7 @@ def ensure_host(a, user):
 def reminder_tick():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
+        engagement.maintain(db,now(),notify)
         inbox.generate_reminders(db,now(),activity,notify)
 
 
@@ -245,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.command not in ('GET','HEAD'):
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
-                         '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
+                         '/engagement.js': ('engagement.js','text/javascript'), '/engagement.css': ('engagement.css','text/css'), '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
                 files.update({'/favicon.svg':('favicon.svg','image/svg+xml'),'/favicon.ico':('favicon.ico','image/x-icon'),'/favicon-32.png':('favicon-32.png','image/png'),'/apple-touch-icon.png':('apple-touch-icon.png','image/png')})
                 if path not in files:
                     raise Problem('找不到頁面', 404)
@@ -293,6 +296,15 @@ class Handler(BaseHTTPRequestHandler):
                     try:recovery.enqueue(result.job)
                     except RuntimeError:logging.warning('Account mail delivery unavailable.')
                     self.send_json(result.response or {'ok':True,'message':recovery.MESSAGE},cookie=session_cookie('',0) if result.clear_session else None)
+                elif isinstance(result,engagement.CalendarFile):
+                    self.send_response(200)
+                    self.send_header('Content-Type','text/calendar; charset=utf-8')
+                    self.send_header('Content-Disposition','attachment; filename="'+result.filename+'"')
+                    self.send_header('Cache-Control','no-store')
+                    self.send_header('X-Content-Type-Options','nosniff')
+                    self.send_header('Referrer-Policy','no-referrer')
+                    self.send_header('Content-Length',str(len(result.body)))
+                    self.end_headers();self.wfile.write(result.body)
                 elif isinstance(result, tuple):
                     self.send_json(result[0], cookie=result[1])
                 else:
@@ -302,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection=True
         except auth_guard.Blocked as error:
             self.send_json({'error':error.message,'code':'auth_rate_limited','action':error.action,'scope':error.scope,'retry_after':error.retry_after},429,retry_after=error.retry_after)
-        except Problem as error:
+        except (Problem,engagement.EngagementError) as error:
             self.send_json({'error': error.message}, error.status)
         except (recovery.RecoveryError,session_manager.SessionError) as error:
             self.send_json({'error':error.message},error.status)
@@ -398,7 +410,7 @@ class Handler(BaseHTTPRequestHandler):
             if upper is not None:
                 items = [a for a in items if date_value(a['start']) < upper]
             if q.get('open') == '1':
-                items = [a for a in items if a['joinable']]
+                items = [a for a in items if a['joinable'] or a.get('waitlist_available')]
             origin = coordinates(q.get('latitude'), q.get('longitude'))
             radius = number(q['radius_km'], 0.1, 500, '搜尋半徑') if q.get('radius_km') else None
             sort = 'recommended' if path.endswith('recommendations') else q.get('sort', 'time')
@@ -430,6 +442,8 @@ class Handler(BaseHTTPRequestHandler):
                             missing_signals=([ '設定興趣讓推薦更貼近你' ] if not preferences.get('categories') else []) +
                             ([ '設定空閒時段以配對活動時間' ] if not preferences.get('from') else []) +
                             ([ '設定探索起點以計算附近活動' ] if not origin else []))
+                favorites={r[0] for r in db.execute('SELECT activity_id FROM favorites WHERE member_id=?',(user['id'],))} if user else set()
+                for item in items:item['saved']=item['id'] in favorites
                 if path.endswith('recommendations'):
                     limit = int(number(q.get('limit', 3), 1, 20, '推薦筆數'))
                     return {'recommendations': items[:limit], 'total': len(items), 'meta': meta}
@@ -437,6 +451,8 @@ class Handler(BaseHTTPRequestHandler):
                 items.sort(key=lambda a: (a['distance_km'] is None, a['distance_km'] or 0, a['start'], a['id']))
             elif sort == 'remaining':
                 items.sort(key=lambda a: (-a['remaining'], a['start'], a['id']))
+            saved_ids={r[0] for r in db.execute('SELECT activity_id FROM favorites WHERE member_id=?',(user['id'],))} if user else set()
+            for item in items:item['saved']=item['id'] in saved_ids
             page,paging=pagination.cut(items,q)
             return {'activities':page,'meta':meta,'pagination':paging}
         match = re.fullmatch(r'/api/activities/(\d+)', path)
@@ -450,6 +466,7 @@ class Handler(BaseHTTPRequestHandler):
             if user and a['host_id'] == user['id']:
                 a['applications'] = [dict(r) for r in db.execute('SELECT j.*,m.name FROM applications j JOIN members m ON m.id=j.member_id WHERE activity_id=? ORDER BY j.id DESC', (a['id'],))]
                 a['participations'] = [dict(r) for r in db.execute('SELECT p.*,m.name FROM participations p JOIN members m ON m.id=p.member_id WHERE activity_id=?', (a['id'],))]
+            engagement.decorate(db,a,user,now())
             return a
         # Logout also clears an already expired/revoked browser credential.
         if path == '/api/logout' and method == 'POST':
@@ -458,6 +475,8 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}, session_cookie('',0)
         if not user:
             raise Problem('請先登入', 401)
+        feature_result=engagement.route(db,path,method,data,user,now(),os.environ.get('JOINNOW_PUBLIC_URL') or f'http://127.0.0.1:{self.server.server_port}',activity,notify,CATEGORIES)
+        if feature_result is not engagement.UNHANDLED:return feature_result
         if path in ('/api/email/status','/api/email/verify/request','/api/email/change/request','/api/email/change/cancel'):
             bound=self.server.server_address
             cfg=recovery.configuration(f'http://127.0.0.1:{bound[1]}',recovery.loopback(bound[0]) and recovery.loopback(self.client_ip()))
@@ -535,6 +554,8 @@ class Handler(BaseHTTPRequestHandler):
             keys = list(a)
             cursor = db.execute(f'INSERT INTO activities(host_id,{",".join(keys)}) VALUES({",".join("?" for _ in range(len(keys)+1))})', [user['id']] + [a[k] for k in keys])
             db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')", (cursor.lastrowid, user['id']))
+            for follower in db.execute('SELECT member_id FROM category_follows WHERE category=? AND member_id<>?',(a['category'],user['id'])).fetchall():
+                notify(db,follower['member_id'],cursor.lastrowid,f'你追蹤的「{a["category"]}」有新活動：{a["title"]}',event_key=f'follow:{cursor.lastrowid}:{follower["member_id"]}',kind='activity')
             return activity(db, cursor.lastrowid)
         if match and method == 'PATCH':
             a = activity(db, int(match[1]))
@@ -544,7 +565,7 @@ class Handler(BaseHTTPRequestHandler):
             if 'status' in data:
                 if data['status'] not in ('OPEN', 'CLOSED', 'COMPLETED'):
                     raise Problem('活動狀態無效')
-                if data['status'] == 'OPEN' and (a['remaining'] <= 0 or date_value(a['deadline']) <= now()):
+                if data['status'] == 'OPEN' and (date_value(a['deadline']) <= now()):
                     raise Problem('額滿或逾期活動不能恢復招募', 409)
                 if data['status']==a['status']:
                     return a
@@ -554,8 +575,8 @@ class Handler(BaseHTTPRequestHandler):
                     notify(db, p['member_id'], a['id'], f'「{a["title"]}」已{label}。',kind='activity')
             else:
                 fields = validate_activity(data)
-                if fields['capacity'] < a['confirmed']:
-                    raise Problem('總名額不得少於已確認人數', 409)
+                if fields['capacity'] < a['confirmed'] + a['reserved']:
+                    raise Problem('總名額不得少於已確認與遞補保留人數', 409)
                 changed=[k for k in fields if fields[k]!=a[k]]
                 if not changed:
                     return a
@@ -564,11 +585,15 @@ class Handler(BaseHTTPRequestHandler):
                 for p in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING'", (a['id'],a['id'])).fetchall():
                     if p['member_id']!=user['id']:
                         notify(db,p['member_id'],a['id'],f'「{fields["title"]}」{reason}。',kind='activity')
+            engagement.sync(db,a['id'],now(),notify)
             return activity(db, a['id'])
         match = re.fullmatch(r'/api/activities/(\d+)/apply', path)
         if match and method == 'POST':
             a = activity(db, int(match[1]))
+            engagement.sync(db,a['id'],now(),notify)
+            a=activity(db,a['id'])
             ensure_joinable(a)
+            if db.execute("SELECT 1 FROM waitlist_entries WHERE activity_id=? AND member_id=? AND status IN ('WAITING','APPROVED','OFFERED')",(a['id'],user['id'])).fetchone():raise Problem('已有候補紀錄，請先確認或取消候補',409)
             if db.execute("SELECT 1 FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'", (a['id'], user['id'])).fetchone():
                 raise Problem('你已是此活動的成員', 409)
             db.execute('INSERT INTO applications(activity_id,member_id,message,created) VALUES(?,?,?,?)', (a['id'], user['id'], str(data.get('message', ''))[:1000], stamp()))
@@ -587,6 +612,8 @@ class Handler(BaseHTTPRequestHandler):
             if decision not in ('ACCEPTED', 'REJECTED'):
                 raise Problem('審核結果無效')
             if decision == 'ACCEPTED':
+                engagement.sync(db,a['id'],now(),notify)
+                a=activity(db,a['id'])
                 ensure_joinable(a)
                 db.execute('INSERT INTO participations(activity_id,member_id,application_id) VALUES(?,?,?)', (a['id'], j['member_id'], j['id']))
             db.execute('UPDATE applications SET status=? WHERE id=?', (decision, j['id']))
@@ -605,6 +632,7 @@ class Handler(BaseHTTPRequestHandler):
             status = 'LEFT' if user['id'] == p['member_id'] else 'REMOVED'
             db.execute('UPDATE participations SET status=? WHERE id=?', (status, p['id']))
             notify(db, a['host_id'] if status == 'LEFT' else p['member_id'], a['id'], f'{user["name"]} 已退出「{a["title"]}」。' if status=='LEFT' else f'你已被移出「{a["title"]}」，參與紀錄仍保留。',kind='activity')
+            engagement.sync(db,a['id'],now(),notify)
             return {'ok': True}
         if path == '/api/dashboard' and method == 'GET':
             return pagination.workspace(db,user['id'],now(),{k:v[0] for k,v in parse_qs(urlsplit(self.path).query).items()})

@@ -1,3 +1,4 @@
+import {createEngagement} from './engagement.js';
 import {createInterface} from './interface.js';
 import {createAuthProtection} from './auth_guard.js';
 import {createSessions} from './sessions.js';
@@ -37,7 +38,7 @@ const interfaceUI=createInterface({esc,icon,toast});
 function modal(title,body){return interfaceUI.modal(title,body);}
 function field(label, name, type='text', value='', extra=''){return `<label class="field ${extra}">${label}<input type="${type}" name="${name}" value="${esc(value)}" required></label>`}
 function options(values, selected='', label='全部'){return `${label===null?'':`<option value="">${label}</option>`}`+values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('')}
-function bindDetails(root=document){root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>detail(Number(el.dataset.detail)).catch(e=>toast(e.message)))}
+function bindDetails(root=document){root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>detail(Number(el.dataset.detail)).catch(e=>toast(e.message)));engagementUI.bindFavorites(root);}
 function submit(form,callback){form.onsubmit=async event=>{
   event.preventDefault();if(form.dataset.submitting==='true')return;
   const data=Object.fromEntries(new FormData(form)),button=form.querySelector('[type=submit]'),label=button.innerHTML,error=$('.form-error',form);
@@ -87,6 +88,7 @@ async function detail(id){const ticket=modal('活動詳情',`<div class="detail-
     $('#management').insertAdjacentHTML('afterbegin','<p class="help">此活動已額滿、截止或停止招募，暫時無法核准。待審申請仍保留，你可以查看內容或婉拒。</p>');
     document.querySelectorAll('[data-decision="ACCEPTED"]').forEach(b=>{b.disabled=true;});
   }
+  engagementUI.mountDetail(a,host);
 }
 function renderManagement(a){$('#management').innerHTML=`<div class="detail-section"><h3>申請審核</h3>${a.applications.length?a.applications.map(j=>`<div class="review-row"><p><b>${esc(j.name)}</b> · ${statusText[j.status]}<br>${esc(j.message||'尚未留下訊息')}</p>${j.status==='PENDING'?`<button class="btn" data-review="${j.id}" data-decision="REJECTED">婉拒</button><button class="btn primary" data-review="${j.id}" data-decision="ACCEPTED">核准</button>`:''}</div>`).join(''):'<p class="help">還沒有加入申請。</p>'}<h3>成員與歷程</h3>${a.participations.map(p=>`<div class="review-row"><p>${esc(p.name)} · ${p.role==='HOST'?'發起人':statusText[p.status]}</p>${p.role!=='HOST'&&p.status==='ACTIVE'&&a.status!=='COMPLETED'?`<button class="btn danger" data-remove="${p.id}">移除成員</button>`:''}</div>`).join('')}</div>`;document.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{if(b.dataset.decision==='REJECTED'&&!await interfaceUI.confirm({title:'這次先婉拒申請嗎？',message:'這筆申請會標示為未通過，並通知申請的夥伴。請先確認這是你要做的決定。',confirmLabel:'確認婉拒',cancelLabel:'回到申請',danger:true}))return;mutate(`/applications/${b.dataset.review}/review`,{decision:b.dataset.decision},()=>detail(a.id),b);});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{if(await interfaceUI.confirm({title:'確認調整這次的成員？',message:'移除後會釋出名額，這位夥伴的參與歷程仍會保留。請先確認這是你要做的調整。',confirmLabel:'確認移除成員',cancelLabel:'先保留成員',danger:true}))mutate(`/participations/${b.dataset.remove}/leave`,{},()=>detail(a.id),b)})}
 const pendingActions=new Set();
@@ -146,7 +148,8 @@ const emailUI=createEmail({state,api,esc,navigate,auth,modal,refreshAccount,toas
 const recoveryUI=createRecovery({state,api,esc,modal,auth,navigate,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const securityUI=createSecurity({state,api,esc,navigate,toast,modal,recover:async()=>{if(await securityUI.canLeave())await recoveryUI.forgot(state.user?.email||'');}});
 const profileUI=createProfile({state,api,esc,localDate,refreshAccount,navigate,toast,modal});
-const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast});
+const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows:()=>engagementUI.follows()});
+const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,refreshWorkspace:()=>state.view==='dashboard'?workspaceUI.show():Promise.resolve()});
 const inboxUI=createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect:interfaceUI.protect});
 const pollUnread=()=>{if(state.user&&!document.hidden)refreshUnread().catch(()=>inboxUI.disconnected());};
 setInterval(pollUnread,30000);
@@ -159,4 +162,4 @@ window.addEventListener('hashchange',()=>{
 
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view).catch(e=>toast(e.message)));
 document.querySelectorAll('a[href="#explore"]').forEach(a=>a.onclick=e=>{e.preventDefault();navigate('explore').catch(e=>toast(e.message))});
-refreshAccount().then(async()=>{if(navigationRequested)return;if(!await emailUI.start()&&!await recoveryUI.start()&&!navigationRequested)await navigate('explore');}).catch(e=>{if(state.view!=='explore')return;interfaceUI.failure('暫時沒有接上好計畫。',e.message,()=>location.reload())});
+refreshAccount().then(async()=>{if(navigationRequested)return;if(!await emailUI.start()&&!await recoveryUI.start()&&!navigationRequested){await navigate('explore');const linked=new URLSearchParams(location.search).get('activity');if(linked&&/^\d{1,10}$/.test(linked))await detail(Number(linked));}}).catch(e=>{if(state.view!=='explore')return;interfaceUI.failure('暫時沒有接上好計畫。',e.message,()=>location.reload())});

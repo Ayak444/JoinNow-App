@@ -6,6 +6,9 @@ const shapes = {
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   spark:'<path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8Z"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',
+  bookmark:'<path d="M6 3h12v19l-6-4-6 4V3Z"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-13 5h.01m4 0h.01"/>',
+  check:'<path d="m5 12 4 4L19 6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',
   people:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
   globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/>',
@@ -30,13 +33,13 @@ export function createDiscovery(ctx) {
   function card(a, index=0, recommended=false) {
     const kind=categoryIcons[a.category]||'spark';
     return `<article class="card category-${kind} ${recommended?'recommended-card':''}">
-      <div class="card-art"><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='COMPLETED'?'活動完成':a.remaining===0?'已額滿':'已停止招募'}</span>
+      <div class="card-art"><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募'}</span>
       ${icon(kind,'category-art')}<span class="art-index">${String(index+1).padStart(2,'0')}</span><span class="art-caption">${esc(a.category)} / TOGETHER</span></div>
       <div class="card-body"><div class="card-top"><span class="category-label">${esc(a.category)}</span><span class="distance-pill">${icon(a.is_online?'globe':'pin')}${esc(distanceLabel(a))}</span></div>
       <h3><button class="title-link" data-detail="${a.id}">${esc(a.title)}</button></h3>
       <div class="card-meta"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon(a.is_online?'globe':'pin')}${esc(a.location)}</span></div>
       ${recommended||a.recommendation_reasons?`<div class="match-reasons"><span class="match-score">${icon('spark')}推薦分 ${a.recommendation_score}</span><ul>${(a.recommendation_reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
-      <div class="card-bottom"><div class="capacity"><span class="member-marks" aria-hidden="true"><i></i><i></i><i class="unfilled"></i></span><span><strong>${a.confirmed}</strong><span class="muted"> / ${a.capacity}</span> 人</span></div><button class="card-link" data-detail="${a.id}" aria-label="查看${esc(a.title)}">${a.remaining>0?'還缺 '+a.remaining+' 人':'已額滿'} ${icon('arrow')}</button></div></div></article>`;
+      <div class="card-bottom"><div class="capacity"><span class="member-marks" aria-hidden="true"><i></i><i></i><i class="unfilled"></i></span><span><strong>${a.confirmed}</strong><span class="muted"> / ${a.capacity}</span> 人</span></div><button class="card-link" data-detail="${a.id}" aria-label="查看${esc(a.title)}">${a.remaining>0?'還缺 '+a.remaining+' 人':a.waitlist_available?'查看候補':'已額滿'} ${icon('arrow')}</button></div><div class="card-save-row"><button type="button" class="btn outline save-activity" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}">${icon('bookmark')}<span>${a.saved?'已收藏':'收藏活動'}</span></button></div></div></article>`;
   }
 
   function mapArt() {

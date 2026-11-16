@@ -14,6 +14,7 @@ def main():
             os.environ.pop(key,None)
     with tempfile.TemporaryDirectory(prefix='joinnow-design-qa-') as folder:
         os.environ.update(JOINNOW_DATABASE_BACKEND='sqlite',JOINNOW_DB=str(Path(folder)/'design.sqlite3'))
+        print('QA database: '+os.environ['JOINNOW_DB'],flush=True)
         import server
         sys.argv=['design_qa_server.py','--host','127.0.0.1','--port',str(args.port),'--seed','--local-mail']
         server.run()
