@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "checked_at_utc": "2026-11-16T08:31:37.356234+00:00",
+  "source_commit": "b7c4a5e368ab9240fdd858fb78163bf172030fb9",
+  "run_id": 43831691112,
+  "run_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/43831691112",
+  "artifact_id": 14208717927,
+  "zip_sha256_matches": true,
+  "authenticated_decryption": true,
+  "tables": 19,
+  "new_feature_tables_present": [
+    "attendance",
+    "category_follows",
+    "favorites",
+    "waitlist_entries"
+  ],
+  "plaintext_written": false,
+  "production_database_written": false,
+  "scope": "Post-deployment Actions artifact download and in-memory authentication; feature-data restore is separately covered by PostgreSQL CI"
+}

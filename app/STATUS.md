@@ -13,7 +13,7 @@
 | Gemini | 公開 Render 真實回應為 gemini，非本機回退；沒有發布活動。首次暫時回退後重試成功，保留透明回退提示與安全診斷 |
 | Brevo／公開郵件 | 信箱驗證、密碼重設、信箱變更與舊信箱通知均已真實收件；新登入成功、舊憑證及重用連結拒絕；Neon 核對同會員與 token 消耗。人工平台為 Windows Chrome／Edge |
 | 備份／還原 | 驗收後一致性加密備份與認證解密完成；獨立 Neon 分支空 schema 還原、15 表內容核對、Session 清除、序號、隔離 HTTP、跨程序合成佇列與非空拒絕均通過；GitHub 私有每日加密備份及六小時新鮮度檢查已啟用，實際 GitHub 成品下載／獨立 Neon 還原及告警收件通過；首個定時觸發與跨平台監控另待觀察 |
-| 測試／Git | 來源版本 1282f31 已推送且 Render Live；本機回歸與三瀏覽器設計驗證通過。此版本 GitHub 四項 CI 仍須按實際 run 狀態核對，不沿用先前版本的成功結論。 |
+| 測試／Git | 新功能來源 b7c4a5e 已推送且 Render Live；Windows、Linux、PostgreSQL、容器四項 CI success，公開 API 與跨瀏覽器新功能驗收通過。 |
 
 驗收紀錄見 [render-deployment.json](validation/render-deployment.json)，完整步驟見 [Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)，剩餘事項見 [REMAINING.md](REMAINING.md)。合成帳號、合成工作與私有測試 Session 檔均已清除，沒有修改其他會員的帳號。
 
@@ -56,3 +56,20 @@ UptimeRobot HEAD 501 已修正並部署為 Live（07a8065）；首頁及 /readyz
 ## 四項活動功能增量
 
 新增核准後私有行事曆、候補與遞補、收藏與主題追蹤、私人出席紀錄。詳見 [功能與驗收](ENGAGEMENT_FEATURES.md)。132 個畫面及隔離 HTTP 案例通過；CI／部署結論另行補記，不能沿用前版成功狀態。
+
+
+## 本輪最終驗收與上線
+
+來源 `b7c4a5e368ab9240fdd858fb78163bf172030fb9` 已推送，Render 部署 `dep-dbtbs7hsrm7s73ar4kog` 已 Live。首頁與健康端點 GET／HEAD 均正常；11 份前端資產內容核對一致，Python 與驗收腳本私有路徑回 404。上線後觀察期間沒有應用程式 error 日誌。
+
+- [四項 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/43830810553) 全 success：Linux／Windows 各執行 156 案例，其中 151 通過、5 個 PG 專用跳過；獨立臨時 PostgreSQL 執行 153 案例全通過，涵蓋四個新表的加密備份還原與舊 15 表備份相容；容器建置成功。
+- 本機三瀏覽器 × 四寬度 × 11 新狀態 = 132 畫面通過；公開站同樣三瀏覽器、四寬度的 108 匿名畫面通過，沒有頁面 JS 錯誤或橫向溢出。
+- 公開 HTTPS／Neon 的 20 項真實 API 檢查通過：核准前／退出後下載拒絕、私有 .ics、實際候補遞補與席位保留、重複確認拒絕、收藏與追蹤通知、主辦出席登記與個人紀錄。使用 3 個 .invalid 合成帳號及 2 個專用活動；均已精確清除，未呼叫寄信或 AI、未修改既有會員資料。
+- [部署後備份](https://github.com/Ayak444/JoinNow-App/actions/runs/43831691112) success；下載成品 SHA-256 與 GitHub 相符、記憶體認證解密成功，全部 19 表包含新四表，沒有輸出明文或還原到正式庫。
+- 本機 8000 原本未啟動，已先備份既有 SQLite、確認沒有待寄郵件，載入原本私有設定啟動新版。專用 8013 設計驗收服務於完成後關閉。
+
+證據：`validation/engagement-release.json`、`engagement-ui-acceptance.json`、`engagement-public-ui.json`、`engagement-public-acceptance.json`、`engagement-deployment.json`、`engagement-backup-acceptance.json`。
+
+使用入口：核准活動詳情 → 加入行事曆；我的活動 → 我的收藏／候補進度／追蹤主題；發起人活動詳情下方 → 候補審核／出席紀錄。
+
+仍未宣稱完成：實體手機／Safari、Apple／Google／Outlook 的實際檔案匯入、私人 iCal 訂閱、QR 掃描。原 Neon 還原分支的憑證需更新才能重做該分支演練；本輪 PostgreSQL CI 不冒充該分支驗收。

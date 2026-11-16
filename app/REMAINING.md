@@ -21,3 +21,6 @@
 
 
 本輪最終結果：備份補強 CI [43826199100](https://github.com/Ayak444/JoinNow-App/actions/runs/43826199100) 的四項工作均 success；新 workflow 的真實手動備份 [43826198465](https://github.com/Ayak444/JoinNow-App/actions/runs/43826198465) success 並有未過期加密成品。最新統計為 12 次定時備份、28 次定時 freshness 全成功；最新定時成品再次下載／SHA-256／認證解密通過。外部監控 Secret 尚未設定，維持待使用者操作。
+
+
+四項新功能已於本輪上線，參見 [功能規則與驗收](ENGAGEMENT_FEATURES.md)。實體手機行事曆匯入仍需使用者以自己的 Apple／Google／Outlook 檢查；這不等於需要新增私人 iCal 訂閱或 QR 掃描。舊 Neon 演練分支憑證失效，後續若需再演練請更新私有 deploy/.env.restore，勿改 Render 正式 DATABASE_URL。

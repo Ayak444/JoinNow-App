@@ -1,0 +1,413 @@
+{
+  "checked_at_utc": "2026-11-16T08:33:34.066906+00:00",
+  "source_commit": "b7c4a5e368ab9240fdd858fb78163bf172030fb9",
+  "ci": {
+    "id": 43830810553,
+    "name": "JoinNow regression",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-16T08:23:26Z",
+    "updated_at": "2026-11-16T08:25:28Z",
+    "run_started_at": "2026-11-16T08:23:26Z",
+    "head_sha": "b7c4a5e368ab9240fdd858fb78163bf172030fb9",
+    "html_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/43830810553",
+    "run_attempt": 1,
+    "jobs": [
+      {
+        "id": 133175431214,
+        "name": "container",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-16T08:23:30Z",
+            "completed_at": "2026-11-16T08:23:30Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-16T08:23:30Z",
+            "completed_at": "2026-11-16T08:23:32Z"
+          },
+          {
+            "name": "Run docker build -f deploy/Dockerfile -t joinnow-ci .",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-16T08:23:32Z",
+            "completed_at": "2026-11-16T08:23:44Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-16T08:23:44Z",
+            "completed_at": "2026-11-16T08:23:44Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-16T08:23:44Z",
+            "completed_at": "2026-11-16T08:23:44Z"
+          }
+        ]
+      },
+      {
+        "id": 133175431407,
+        "name": "postgres",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-16T08:23:29Z",
+            "completed_at": "2026-11-16T08:23:30Z"
+          },
+          {
+            "name": "Initialize containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-16T08:23:30Z",
+            "completed_at": "2026-11-16T08:23:51Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-16T08:23:51Z",
+            "completed_at": "2026-11-16T08:23:53Z"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-16T08:23:53Z",
+            "completed_at": "2026-11-16T08:23:53Z"
+          },
+          {
+            "name": "Run pip install -r requirements.txt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-16T08:23:53Z",
+            "completed_at": "2026-11-16T08:23:55Z"
+          },
+          {
+            "name": "Run python app/run_postgres_tests.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-16T08:23:55Z",
+            "completed_at": "2026-11-16T08:24:53Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-11-16T08:24:53Z",
+            "completed_at": "2026-11-16T08:24:53Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-11-16T08:24:53Z",
+            "completed_at": "2026-11-16T08:24:53Z"
+          },
+          {
+            "name": "Stop containers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-16T08:24:53Z",
+            "completed_at": "2026-11-16T08:24:53Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-16T08:24:53Z",
+            "completed_at": "2026-11-16T08:24:53Z"
+          }
+        ]
+      },
+      {
+        "id": 133175431429,
+        "name": "tests (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-16T08:23:29Z",
+            "completed_at": "2026-11-16T08:23:30Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-16T08:23:30Z",
+            "completed_at": "2026-11-16T08:23:31Z"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-16T08:23:31Z",
+            "completed_at": "2026-11-16T08:23:31Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-16T08:23:31Z",
+            "completed_at": "2026-11-16T08:23:32Z"
+          },
+          {
+            "name": "Run pip install -r requirements.txt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-16T08:23:32Z",
+            "completed_at": "2026-11-16T08:23:35Z"
+          },
+          {
+            "name": "Run python -m unittest discover -s app -p \"test_*.py\"",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-16T08:23:35Z",
+            "completed_at": "2026-11-16T08:24:09Z"
+          },
+          {
+            "name": "Check ES module syntax",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-16T08:24:09Z",
+            "completed_at": "2026-11-16T08:24:09Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-16T08:24:09Z",
+            "completed_at": "2026-11-16T08:24:09Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-16T08:24:09Z",
+            "completed_at": "2026-11-16T08:24:09Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-16T08:24:09Z",
+            "completed_at": "2026-11-16T08:24:10Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-16T08:24:10Z",
+            "completed_at": "2026-11-16T08:24:10Z"
+          }
+        ]
+      },
+      {
+        "id": 133175431465,
+        "name": "tests (windows-latest)",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-16T08:23:29Z",
+            "completed_at": "2026-11-16T08:23:30Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-16T08:23:30Z",
+            "completed_at": "2026-11-16T08:23:35Z"
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-16T08:23:35Z",
+            "completed_at": "2026-11-16T08:23:35Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-16T08:23:35Z",
+            "completed_at": "2026-11-16T08:23:40Z"
+          },
+          {
+            "name": "Run pip install -r requirements.txt",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-16T08:23:40Z",
+            "completed_at": "2026-11-16T08:23:48Z"
+          },
+          {
+            "name": "Run python -m unittest discover -s app -p \"test_*.py\"",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-16T08:23:48Z",
+            "completed_at": "2026-11-16T08:25:23Z"
+          },
+          {
+            "name": "Check ES module syntax",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-16T08:25:23Z",
+            "completed_at": "2026-11-16T08:25:24Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-11-16T08:25:24Z",
+            "completed_at": "2026-11-16T08:25:24Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-11-16T08:25:24Z",
+            "completed_at": "2026-11-16T08:25:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-11-16T08:25:25Z",
+            "completed_at": "2026-11-16T08:25:27Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-11-16T08:25:27Z",
+            "completed_at": "2026-11-16T08:25:27Z"
+          }
+        ]
+      }
+    ]
+  },
+  "ci_summary": {
+    "linux": {
+      "executed": 156,
+      "skipped": 5,
+      "passed": 151
+    },
+    "windows": {
+      "executed": 156,
+      "skipped": 5,
+      "passed": 151
+    },
+    "postgres": {
+      "executed": 153,
+      "passed": 153,
+      "feature_backup_restore_and_legacy_compatibility": true
+    },
+    "container_build_passed": true
+  },
+  "deployment": {
+    "id": "dep-dbtbs7hsrm7s73ar4kog",
+    "status": "live",
+    "source_commit": "b7c4a5e368ab9240fdd858fb78163bf172030fb9"
+  },
+  "predeployment_backup": {
+    "ok": true,
+    "checked_at_utc": "2026-11-16T08:22:49.603750+00:00",
+    "encrypted_backup_before_deploy": true,
+    "authenticated_decryption": true,
+    "table_counts": {
+      "members": 4,
+      "sessions": 4,
+      "session_records": 11,
+      "mail_jobs": 5,
+      "auth_limits": 2,
+      "password_attempts": 0,
+      "password_reset_tokens": 0,
+      "password_reset_limits": 6,
+      "email_tokens": 0,
+      "activities": 8,
+      "applications": 3,
+      "participations": 9,
+      "waitlist_entries": 0,
+      "favorites": 0,
+      "category_follows": 0,
+      "attendance": 0,
+      "notifications": 21,
+      "notification_settings": 1,
+      "mail_payloads": 0
+    },
+    "sha256": "b32ccf2ab57565827126cfb94e656ebc34bc1807d6feb5608b66452d14ccefe3",
+    "production_database_written": false,
+    "plaintext_written": false
+  },
+  "public_api_checks": 20,
+  "public_ui_cases": 108,
+  "local_ui_cases": 132,
+  "runtime_errors": {
+    "checked_from_utc": "2026-11-16T08:26:37Z",
+    "checked_until_utc": "2026-11-16T08:32:09Z",
+    "matching_application_error_logs": 0
+  },
+  "physical_device_or_calendar_app_import_claimed": false,
+  "qa_accounts_and_activities_removed": true,
+  "local_8000_started_with_existing_private_configuration": true,
+  "independent_neon_restore_branch_login_failed": true,
+  "production_was_not_used_for_random_schema_tests": true
+}

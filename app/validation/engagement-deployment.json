@@ -1,0 +1,123 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "source_commit": "b7c4a5e368ab9240fdd858fb78163bf172030fb9",
+  "deploy_id": "dep-dbtbs7hsrm7s73ar4kog",
+  "checked_at_utc": "2026-11-16T08:28:58.287309+00:00",
+  "assets": [
+    {
+      "name": "engagement.js",
+      "sha256": "4e1d875634003a4a6786412806cd839db2d053039c5c75d382616c55a328d18b",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "engagement.css",
+      "sha256": "9f989566ae4a319ebf43e594eda020793f5e7dc058daeb3df6a6e91ec5a7adbb",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "app.js",
+      "sha256": "8d6edc4f19db7699b5eb70a11c86a2ef66f062761b768b220fdc1d358269b6e5",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "interface.js",
+      "sha256": "e30e79baf794a3b63f791c1f289a444de0cce6806543df62c6d85d1e19aa0c50",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "style.css",
+      "sha256": "546f8becdcce5d75d2e3a9442f85dccd833109cafe26e90f5913c71a62b497e6",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "discovery.js",
+      "sha256": "a049f9e9c5b9df0f18a81c823f53f40ad4a4b386fbd5c1a24b001c5436b497a8",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "inbox.js",
+      "sha256": "c769f76a29ede2cc2ab5609df88f8103a48ffcdc2c456cc11ff6a6d343aeafeb",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "workspace.js",
+      "sha256": "4bca6b22fadc9434dc107abdaf08b9df31bd9c1b2c248142dc5c4c771c290dd7",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "profile.css",
+      "sha256": "53c740f67a6b0e6438888b16c80ae5f7752360e58a6c5c360040946397d56521",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "recovery.css",
+      "sha256": "36b45eb09b87c6bc30fa115d1398736b7f3a8260569d054d1e70dddf3c20540a",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "index.html",
+      "sha256": "d5fc606b6b298143248b8739dd8061388f6bc705ee6fd468347eb14cba2a8983",
+      "content_type": "text/html",
+      "matches_local": true
+    }
+  ],
+  "checks": [
+    {
+      "path": "/readyz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/readyz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/engagement.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-engagement.cjs",
+      "status": 404
+    },
+    {
+      "path": "/design_qa_server.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-design-matrix.cjs",
+      "status": 404
+    }
+  ],
+  "ok": true
+}
