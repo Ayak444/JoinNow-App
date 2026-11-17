@@ -55,9 +55,9 @@ def workspace(db,uid,current,q):
             if category:where.append('category=:category');p['category']=category
             if keyword:where.append('instr(lower(title||\' \'||location),lower(:keyword))>0');p['keyword']=keyword
             if status:
-                allowed=('WAITING','APPROVED','OFFERED','JOINED','REJECTED','CANCELLED','EXPIRED') if tab=='waitlist' else ('PENDING','ACCEPTED','REJECTED') if tab=='applications' else ('upcoming','ongoing','ended','completed','LEFT','REMOVED') if tab=='participations' else ('upcoming','ongoing','ended','completed')
+                allowed=('WAITING','APPROVED','OFFERED','JOINED','REJECTED','CANCELLED','EXPIRED') if tab=='waitlist' else ('PENDING','ACCEPTED','REJECTED') if tab=='applications' else ('upcoming','ongoing','ended','completed','LEFT','REMOVED') if tab=='participations' else ('needs_review','upcoming','ongoing','ended','completed') if tab=='hosted' else ('upcoming','ongoing','ended','completed')
                 if status not in allowed:raise MatchingError('活動狀態篩選無效')
-                where.append('status=:status' if tab in ('applications','waitlist') or status in ('LEFT','REMOVED') else "phase=:status"+(" AND status='ACTIVE'" if tab=='participations' else ''));p['status']=status
+                where.append('pending_count>0' if status=='needs_review' else 'status=:status' if tab in ('applications','waitlist') or status in ('LEFT','REMOVED') else "phase=:status"+(" AND status='ACTIVE'" if tab=='participations' else ''));p['status']=status
         base=cte+'SELECT * FROM ('+sql+')'+(' WHERE '+' AND '.join(where) if where else '')
         total=db.execute('SELECT COUNT(*) FROM ('+base+')',p).fetchone()[0]
         order="CASE WHEN phase IN ('completed','ended') THEN 1 ELSE 0 END,start,id" if tab in ('hosted','joined') else 'id DESC'

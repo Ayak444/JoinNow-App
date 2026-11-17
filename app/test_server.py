@@ -72,6 +72,18 @@ class JoinNowTests(unittest.TestCase):
     def review(self, application_id, decision='ACCEPTED'):
         return self.host.call(f'/applications/{application_id}/review', 'POST', {'decision': decision})
 
+    def test_host_review_shortcut_is_paged_private_and_composable(self):
+        application=self.apply(self.member)
+        code,result=self.host.call('/dashboard?tab=hosted&status=needs_review&page_size=1&q=羽球')
+        self.assertEqual(code,200,result)
+        self.assertEqual(result['pagination']['total'],1)
+        self.assertEqual(result['items'][0]['id'],self.id)
+        self.assertEqual(self.other.call('/dashboard?tab=hosted&status=needs_review')[1]['pagination']['total'],0)
+        self.assertEqual(self.host.call('/dashboard?tab=joined&status=needs_review')[0],400)
+        self.assertEqual(self.host.call('/dashboard?tab=hosted&status=needs_review&q=找不到')[1]['items'],[])
+        self.review(application)
+        self.assertEqual(self.host.call('/dashboard?tab=hosted&status=needs_review')[1]['pagination']['total'],0)
+
     def test_authentication_and_privacy(self):
         anonymous = Client(self.base)
         self.assertEqual(anonymous.call('/activities', 'POST', self.payload)[0], 401)

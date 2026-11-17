@@ -139,3 +139,6 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 證據：`validation/event-tools-release.json`、`event-tools-ui.json`、`event-tools-public.json`、`event-tools-public-ui.json`、`event-tools-deployment.json`、`event-tools-backup.json`。
 
 仍需實機確認：iPhone／Android 的相機授權、鏡頭對焦及照片選取、Safari 完整流程；既有行事曆 Apple／Google／Outlook 實際匯入亦維持待實機驗收。免費 Render 冷啟動與既有獨立告警設定不因本輪功能而變成已完成。
+
+
+2026-11-18：使用者旅程優化已實作。登入接續、固定主要操作、待審摘要捷徑、組合搜尋及卡片收藏入口，見 [使用旅程檢視](USER_JOURNEY_REVIEW.md) 與 `validation/journey-ui.json`。本機 87 畫面與 168 回歸案例完成；公開部署結果另行記錄。

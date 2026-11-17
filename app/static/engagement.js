@@ -6,7 +6,7 @@ export function createEngagement({state,api,esc,date,modal,isCurrent,protect,toa
   const savedButton=(id,saved)=>`<button type="button" class="btn outline save-activity" data-favorite="${id}" data-saved="${!!saved}" aria-pressed="${!!saved}" aria-label="${saved?'取消收藏':'收藏活動'}">${icon('bookmark')}<span>${saved?'已收藏':'收藏活動'}</span></button>`;
   function bindFavorites(root=document){
     root.querySelectorAll('[data-favorite]').forEach(button=>button.onclick=()=>{
-      if(!state.user){auth();return;}
+      if(!state.user){auth(false,{activityId:Number(button.dataset.favorite)});return;}
       const id=Number(button.dataset.favorite),saved=button.dataset.saved!=='true';
       runAction('favorite-'+id,button,async()=>{
         await api(`/activities/${id}/favorite`,'POST',{saved});
@@ -43,7 +43,7 @@ export function createEngagement({state,api,esc,date,modal,isCurrent,protect,toa
     }else if(!host&&!a.my_participation&&!a.my_applications.some(j=>j.status==='PENDING')&&a.recruiting&&a.remaining===0){
       box.innerHTML=`<section class="queue-state"><div class="eyebrow">GOOD PLANS ARE WORTH WAITING FOR</div><h3>這次滿了，仍有一起的可能。</h3><p>加入候補後，由發起人先審核資格。名額釋出時，依通過資格者的候補先後順序邀請；確認前不會直接替你加入。</p><form id="waitlist-form"><label class="field" for="waitlist-message">向發起人打聲招呼（選填）<textarea id="waitlist-message" name="message" maxlength="1000" placeholder="分享一下你想參加的原因…"></textarea></label><div class="queue-actions"><button type="submit" class="btn primary">加入候補 ${icon('arrow')}</button></div></form></section>`;
       const form=document.querySelector('#waitlist-form');protect(form,{title:'候補留言尚未送出',message:'離開會清除這次留言；候補會在送出後才成立。'});
-      form.onsubmit=async e=>{e.preventDefault();if(form.dataset.submitting==='true')return;if(!state.user){auth();return;}const message=form.elements.message.value;form.dataset.submitting='true';form.elements.message.disabled=true;try{await action(`/activities/${a.id}/waitlist`,{message},form.querySelector('button'),a.id);}finally{delete form.dataset.submitting;if(form.isConnected)form.elements.message.disabled=false;}};
+      form.onsubmit=async e=>{e.preventDefault();if(form.dataset.submitting==='true')return;if(!state.user){auth(false,{activityId:a.id,message:form.elements.message.value,waitlist:true});return;}const message=form.elements.message.value;form.dataset.submitting='true';form.elements.message.disabled=true;try{await action(`/activities/${a.id}/waitlist`,{message},form.querySelector('button'),a.id);}finally{delete form.dataset.submitting;if(form.isConnected)form.elements.message.disabled=false;}};
     }
     if(a.reserved)document.querySelector('.detail-meta').insertAdjacentHTML('afterend',`<p class="reservation-note">${a.reserved} 個名額正在等待遞補確認，已從可申請名額扣除。</p>`);
     if(a.my_participation&&a.my_attendance)box.insertAdjacentHTML('beforeend',`<p class="attendance-own">${icon('check')}你的出席紀錄：<b>${esc(attendanceLabels[a.my_attendance.status])}</b><small>由發起人登記 · ${esc(date(a.my_attendance.updated))}</small></p>`);
