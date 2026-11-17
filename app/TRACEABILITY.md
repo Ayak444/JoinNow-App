@@ -124,3 +124,18 @@ Gemini 擴充：test_gemini.py 驗證供應商隔離、私有設定優先與輸�
 ## QR 報到、複製與系列活動增量
 
 新增私人短效 QR、主辦核對後報到、明確確認的活動複製、每週／每兩週／每四週 2～12 場系列；預覽所有日期，每場獨立招募與報到。詳見 [功能與驗收](EVENT_TOOLS.md)。本機 167 案例與 156 個畫面結果已記錄；CI／部署不沿用前版結論。
+
+
+## 2026-11-17 QR 報到與系列活動最終上線驗收
+
+來源 `bec8f9d6c7cdf351c1df35ad27b357241f398291` 已推送；Render 部署 `dep-dbu5ja67bikc738ccbfg` 已 Live。新增 QR 報到、活動複製、2～12 場獨立系列；使用說明見 [EVENT_TOOLS.md](EVENT_TOOLS.md)。
+
+- [四項 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/44094753251) 全 success：Linux／Windows 各執行 167 案例，161 通過、6 個 PostgreSQL 專用跳過；獨立臨時 PostgreSQL 執行 164 案例全通過，包含系列備份還原、舊 19 表相容及 QR 票券撤銷；容器建置成功。
+- 本機 Chrome／Edge／Firefox × 1440／768／390／320px × 13 狀態，共 156 畫面通過；真實下載的 QR PNG 經本機 jsQR 解碼，核對姓名後才確認出席。相機拒絕與虛擬串流為受控情境，不冒充實機。照片辨識後同步正確短碼，320px 按鈕與系列設定已調整。
+- 公開 HTTPS／Neon 共 23 項真實 API 檢查通過：權限、預覽不寫入、重複確認、更新／退出／手動更正撤銷、僅保存摘要、複製不帶名單、臺北日期與每週間隔、發布重試不重複、系列通知合併、單場編輯及參與狀態獨立。2 個合成帳號、5 場活動均已精確清除；未呼叫郵件或 AI，未修改既有會員。首次驗收腳本以微秒比對，已改為與 API 相同的秒精度後通過，產品日期沒有改動。
+- 公開站三瀏覽器 × 四尺寸的 108 匿名畫面通過，沒有 JS 錯誤、橫向溢出或業務寫入；14 份前端資產核對一致，首頁／健康端點 GET／HEAD 正常，Python 與驗收腳本路徑 404。上線後觀察期間沒有應用程式 error 日誌。
+- [部署後加密備份](https://github.com/Ayak444/JoinNow-App/actions/runs/44095769369) success：成品 SHA-256 與 GitHub 一致、記憶體認證解密成功，22 表含新增三表。未輸出明文或還原到正式庫。舊還原分支憑證仍須更新，不能以 CI 冒充該分支演練。
+
+證據：`validation/event-tools-release.json`、`event-tools-ui.json`、`event-tools-public.json`、`event-tools-public-ui.json`、`event-tools-deployment.json`、`event-tools-backup.json`。
+
+仍需實機確認：iPhone／Android 的相機授權、鏡頭對焦及照片選取、Safari 完整流程；既有行事曆 Apple／Google／Outlook 實際匯入亦維持待實機驗收。免費 Render 冷啟動與既有獨立告警設定不因本輪功能而變成已完成。
