@@ -16,8 +16,10 @@
 - [Luma Event Registration Process](https://help.luma.com/p/event-registration-process)：減少重複輸入，區分待審與已確認；JoinNow 仍保留現有登入與主辦審核，不移植免登入報名規則。
 - [Eventbrite App](https://www.eventbrite.com/consumer/eventbrite-app/) 與 [Find your tickets](https://www.eventbrite.com/help/en-us/articles/319355/where-are-my-tickets/)：將活動資訊和票券入口放在容易到達的位置。
 
-驗收：完整 SQLite 回歸執行 168 案例，162 通過、6 個 PostgreSQL 專用跳過。新增待審篩選涵蓋私有權限、搜尋組合、分頁與核准後移出清單。Chrome／Edge／Firefox × 1440／768／390／320px，加上登入接續與主辦實際核准，共 87 畫面案例、6 項互動斷言通過，沒有 JS 錯誤或橫向溢出。固定操作列同時檢查在 dialog 邊界內可見。所有 API 使用隔離本機資料，沒有回應替換。
+驗收：完整 SQLite 回歸執行 168 案例，162 通過、6 個 PostgreSQL 專用跳過。新增待審篩選涵蓋私有權限、搜尋組合、分頁與核准後移出清單。Chrome／Edge／Firefox × 1440／768／390／320px，加上登入接續與主辦實際核准，共 87 畫面案例、9 項互動斷言通過，沒有 JS 錯誤或橫向溢出。固定操作列同時檢查在 dialog 邊界內可見。所有 API 使用隔離本機資料，沒有回應替換。
 
 重現：啟動 `python app/design_qa_server.py --port 8013`，準備既有 Playwright 與三個瀏覽器後執行 `node app/validation/check-journey.cjs`；可設定 PLAYWRIGHT_BROWSERS_PATH。只允許 127.0.0.1 的隔離資料；不對正式站執行。私人 QR 圖不提交 Git。
 
 視覺自檢：檢視桌機及 320px 實際截圖，修正操作列邊距與底部裁切，將日期地點提前、輔助工具改次要色，維持按鈕觸控尺寸與 reduced-motion。自動瀏覽器尺寸不等於實體手機／Safari，仍待實機確認。
+
+探索補強：原本搜尋完成後要捲過推薦區才看到結果；現在按搜尋會在結果載入後直接抵達清單，首頁主按鈕也直接到活動結果。三個瀏覽器均驗證焦點抵達結果標題，實際關鍵字搜尋回傳指定活動；推薦仍可瀏覽，篩選規則未變。

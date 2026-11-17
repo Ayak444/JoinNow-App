@@ -68,7 +68,7 @@ export function createDiscovery(ctx) {
     document.querySelector('#sort').value=state.sort;
     document.querySelector('#activities-more').onclick=loadMore;
     const form=document.querySelector('#search-form');
-    const search=(focus=false)=>{if(!timeFilter.read(focus))return;const f=new FormData(form);Object.assign(state,{q:f.get('q'),date:f.get('date'),urgency:f.get('urgency'),min_remaining:f.get('min_remaining'),open:f.has('open'),radius:f.get('radius_km')||'',include_online:f.has('include_online')});loadCards().catch(e=>toast(e.message));};
+    const search=(focus=false)=>{if(!timeFilter.read(focus))return;const f=new FormData(form);Object.assign(state,{q:f.get('q'),date:f.get('date'),urgency:f.get('urgency'),min_remaining:f.get('min_remaining'),open:f.has('open'),radius:f.get('radius_km')||'',include_online:f.has('include_online')});loadCards().then(()=>{if(focus&&state.view==='explore')showResults();}).catch(e=>toast(e.message));};
     const timeFilter=bindSearchTime({form,state,esc,icon,apply:()=>search()});
     form.onsubmit=e=>{e.preventDefault();search(true);}; form.onchange=()=>search();
     document.querySelector('#reset').onclick=()=>{Object.assign(state,{q:'',date:'',from:'',to:'',urgency:'',min_remaining:'',category:'',open:true,radius:'',include_online:true,sort:'time'});explore().catch(e=>toast(e.message));};
@@ -79,7 +79,8 @@ export function createDiscovery(ctx) {
     document.querySelector('#explain-rules').onclick=explain;
     document.querySelector('#origin-button').onclick=locationDialog;
     document.querySelector('#hero-location').onclick=locationDialog;
-    document.querySelector('#hero-explore').onclick=()=>{document.querySelector('#search-q').focus({preventScroll:true});document.querySelector('#discovery').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});};
+    const showResults=()=>{const heading=document.querySelector('#activities-title');if(!heading)return;heading.tabIndex=-1;heading.focus({preventScroll:true});document.querySelector('.all-activities').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});};
+    document.querySelector('#hero-explore').onclick=showResults;
     await loadCards();
   }
 

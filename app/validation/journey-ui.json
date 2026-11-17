@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-11-17T18:37:42.461Z",
+  "checked_at_utc": "2026-11-17T18:42:01.137Z",
   "scope": "Real local disposable HTTP and browser flows; no API response mocks",
   "cases": [
     {
@@ -885,10 +885,13 @@
   "errors": [],
   "checks": [
     "chrome: login/register switch returns to original activity and message without automatic application",
+    "chrome: submitted search and hero shortcut land on actual results",
     "chrome: compact bookmark saves and announces pressed state",
     "msedge: login/register switch returns to original activity and message without automatic application",
+    "msedge: submitted search and hero shortcut land on actual results",
     "msedge: compact bookmark saves and announces pressed state",
     "firefox: login/register switch returns to original activity and message without automatic application",
+    "firefox: submitted search and hero shortcut land on actual results",
     "firefox: compact bookmark saves and announces pressed state"
   ],
   "ok": true
