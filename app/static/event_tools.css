@@ -8,3 +8,5 @@
 .scanner-actions [hidden]{display:none!important}
 
 .series-preview-note{grid-column:1/-1;margin-top:0}@media(max-width:359px){.series-settings{grid-template-columns:1fr}.series-fields select,.series-fields input{font-size:16px}}
+
+@media(max-width:359px){.scanner-actions>.btn{white-space:nowrap;gap:6px}.scanner-actions>.btn .icon{width:16px;height:16px}}
