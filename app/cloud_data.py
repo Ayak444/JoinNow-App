@@ -15,8 +15,10 @@ import queue_crypto
 
 TABLES=('members','sessions','session_records','mail_jobs','auth_limits','password_attempts',
  'password_reset_tokens','password_reset_limits','email_tokens','activities','applications',
- 'participations','waitlist_entries','favorites','category_follows','attendance','notifications','notification_settings','mail_payloads')
-NEW_TABLES={'waitlist_entries','favorites','category_follows','attendance'}
+ 'participations','waitlist_entries','favorites','category_follows','attendance','activity_series','series_occurrences','checkin_tickets','notifications','notification_settings','mail_payloads')
+ENGAGEMENT_TABLES={'waitlist_entries','favorites','category_follows','attendance'}
+EVENT_TABLES={'activity_series','series_occurrences','checkin_tickets'}
+NEW_TABLES=ENGAGEMENT_TABLES|EVENT_TABLES
 LEGACY_TABLES=set(TABLES)-NEW_TABLES
 FORMAT='joinnow-postgres-backup-v1'
 
@@ -26,7 +28,7 @@ def snapshot_sqlite(path):
     source=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True);source.row_factory=sqlite3.Row
     try:
         source.execute('BEGIN')
-        if source.execute('PRAGMA user_version').fetchone()[0] not in (10,11):raise ValueError('Upgrade SQLite source to version 10 first')
+        if source.execute('PRAGMA user_version').fetchone()[0] not in (10,11,12):raise ValueError('Upgrade SQLite source to version 10 first')
         if source.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or source.execute('PRAGMA foreign_key_check').fetchall():raise ValueError('Source integrity check failed')
         existing=set(database.table_names(source))
         tables={name:([dict(row) for row in source.execute('SELECT * FROM "'+name+'"')] if name in existing else []) for name in TABLES if name!='mail_payloads'}
@@ -67,7 +69,7 @@ def read_export(path):
 def import_snapshot(payload,revoke_sessions=True,disable_demo_logins=False):
     if payload.get('format')!=FORMAT or payload.get('queue_key_id')!=queue_crypto.key_id():raise ValueError('Wrong backup format or encryption key')
     tables=dict(payload.get('tables',{}))
-    if set(tables)==LEGACY_TABLES:tables.update({name:[] for name in NEW_TABLES})
+    if set(tables) in (LEGACY_TABLES,LEGACY_TABLES|ENGAGEMENT_TABLES):tables.update({name:[] for name in set(TABLES)-set(tables)})
     if set(tables)!=set(TABLES) or any(not isinstance(rows,list) for rows in tables.values()):raise ValueError('Invalid backup tables')
     # Validate payload authentication before any target writes.
     payload_ids=set()
@@ -78,6 +80,7 @@ def import_snapshot(payload,revoke_sessions=True,disable_demo_logins=False):
         db.lock()
         if any(db.execute('SELECT 1 FROM "'+name+'" LIMIT 1').fetchone() for name in TABLES):raise ValueError('Target database must be empty; existing data was preserved')
         for name in TABLES:
+            if name=='checkin_tickets':continue  # Restored tickets are always invalidated.
             columns={row[0] for row in db.execute('SELECT column_name FROM information_schema.columns WHERE table_schema=current_schema() AND table_name=?',(name,))}
             for row in tables[name]:
                 if not row or not set(row)<=columns:raise ValueError('Invalid backup columns')
@@ -87,7 +90,7 @@ def import_snapshot(payload,revoke_sessions=True,disable_demo_logins=False):
             # Sequence advances are nontransactional in PostgreSQL; empty-target guard remains authoritative.
             db.execute("SELECT setval(pg_get_serial_sequence(?, 'id'),GREATEST(COALESCE(MAX(id),0),1),COUNT(*)>0) FROM "+name,(name,))
         actual={name:db.execute('SELECT COUNT(*) FROM "'+name+'"').fetchone()[0] for name in TABLES}
-        if actual!={name:len(rows) for name,rows in tables.items()}:raise ValueError('Imported row counts do not match')
+        if actual!={name:(0 if name=='checkin_tickets' else len(rows)) for name,rows in tables.items()}:raise ValueError('Imported row counts do not match')
         db.execute("UPDATE mail_jobs SET status='queued',lease=NULL,lease_until=NULL,available=? WHERE status='sending'",(time.time(),))
         if revoke_sessions:
             db.execute("UPDATE session_records SET ended_at=?,end_reason='restored' WHERE ended_at IS NULL",(time.time(),));db.execute('DELETE FROM sessions')

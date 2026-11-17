@@ -102,3 +102,19 @@ CREATE TABLE IF NOT EXISTS attendance (
  status TEXT NOT NULL CHECK(status IN ('PRESENT','ABSENT')),
  updated TEXT NOT NULL, updated_by INTEGER NOT NULL REFERENCES members(id)
 );
+
+CREATE TABLE IF NOT EXISTS activity_series (
+ id INTEGER PRIMARY KEY, host_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ title TEXT NOT NULL, interval_weeks INTEGER NOT NULL CHECK(interval_weeks IN (1,2,4)),
+ count INTEGER NOT NULL CHECK(count BETWEEN 2 AND 12), created TEXT NOT NULL,
+ request_key TEXT NOT NULL, fingerprint TEXT NOT NULL, UNIQUE(host_id,request_key)
+);
+CREATE TABLE IF NOT EXISTS series_occurrences (
+ activity_id INTEGER PRIMARY KEY REFERENCES activities(id) ON DELETE CASCADE,
+ series_id INTEGER NOT NULL REFERENCES activity_series(id) ON DELETE CASCADE,
+ position INTEGER NOT NULL, UNIQUE(series_id,position)
+);
+CREATE TABLE IF NOT EXISTS checkin_tickets (
+ participation_id INTEGER PRIMARY KEY REFERENCES participations(id) ON DELETE CASCADE,
+ digest TEXT NOT NULL UNIQUE, created REAL NOT NULL, expires REAL NOT NULL, used_at REAL
+);

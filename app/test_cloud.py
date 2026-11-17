@@ -139,7 +139,7 @@ class PostgresPersistenceTests(unittest.TestCase):
             db.execute("INSERT INTO attendance VALUES(?,'PRESENT',?,?)",(pid,'2026-11-16T12:00:00+08:00',host))
         bundle=Path(self.temp.name)/'feature-backup.encrypted'
         counts=cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
-        self.assertTrue(all(counts[name]==1 for name in cloud_data.NEW_TABLES))
+        self.assertTrue(all(counts[name]==1 for name in cloud_data.ENGAGEMENT_TABLES))
         for legacy in (False,True):
             target='joinnow_feature_restore_'+uuid.uuid4().hex
             snapshot=copy.deepcopy(payload)
@@ -148,8 +148,33 @@ class PostgresPersistenceTests(unittest.TestCase):
             os.environ['JOINNOW_PG_SCHEMA']=target
             try:
                 database.initialize();actual=cloud_data.import_snapshot(snapshot)
-                self.assertTrue(all(actual[name]==(0 if legacy else 1) for name in cloud_data.NEW_TABLES))
+                self.assertTrue(all(actual[name]==(0 if legacy else 1) for name in cloud_data.ENGAGEMENT_TABLES))
                 with self.assertRaises(ValueError):cloud_data.import_snapshot(snapshot)
+            finally:
+                with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
+                os.environ['JOINNOW_PG_SCHEMA']=self.schema
+
+    def test_series_backup_roundtrip_revokes_tickets_and_accepts_previous_19_tables(self):
+        import cloud_data,copy,time,hashlib
+        with database.connect() as db:
+            uid=db.execute("INSERT INTO members(email,name,password) VALUES('series-backup@example.invalid','Host','placeholder')").lastrowid
+            aid=db.execute("INSERT INTO activities(host_id,title,description,category,start,end,deadline,location,capacity,urgency) VALUES(?,?,?,?,?,?,?,?,?,?)",(uid,'Series backup','Fixture','其他','2027-01-01T12:00:00+08:00','2027-01-01T14:00:00+08:00','2027-01-01T11:00:00+08:00','Entrance',2,'soon')).lastrowid
+            pid=db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')",(aid,uid)).lastrowid
+            sid=db.execute('INSERT INTO activity_series(host_id,title,interval_weeks,count,created,request_key,fingerprint) VALUES(?,?,?,?,?,?,?)',(uid,'Series',1,2,'2026-11-16T12:00:00+08:00',uuid.uuid4().hex,'a'*64)).lastrowid
+            db.execute('INSERT INTO series_occurrences VALUES(?,?,?)',(aid,sid,1))
+            db.execute('INSERT INTO checkin_tickets(participation_id,digest,created,expires) VALUES(?,?,?,?)',(pid,hashlib.sha256(b'ABCDEFGHIJKL').hexdigest(),time.time(),time.time()+900))
+        bundle=Path(self.temp.name)/'series.encrypted';cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
+        self.assertEqual(len(payload['tables']),22);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
+        for previous in (False,True):
+            target='joinnow_series_restore_'+uuid.uuid4().hex;snapshot=copy.deepcopy(payload)
+            if previous:
+                for name in cloud_data.EVENT_TABLES:snapshot['tables'].pop(name)
+            os.environ['JOINNOW_PG_SCHEMA']=target
+            try:
+                database.initialize();counts=cloud_data.import_snapshot(snapshot)
+                self.assertEqual(counts['checkin_tickets'],0)
+                self.assertEqual(counts['activity_series'],0 if previous else 1)
+                self.assertEqual(counts['series_occurrences'],0 if previous else 1)
             finally:
                 with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
                 os.environ['JOINNOW_PG_SCHEMA']=self.schema

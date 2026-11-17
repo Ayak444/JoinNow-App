@@ -25,6 +25,7 @@ import session_manager
 import auth_guard
 import pagination
 import engagement
+import event_tools
 import mail_queue
 import operations
 import proxy_source
@@ -114,7 +115,7 @@ def initialize():
         if 'email_verified_at' not in {r['name'] for r in db.execute('PRAGMA table_info(members)')}:
             db.execute('ALTER TABLE members ADD COLUMN email_verified_at TEXT')
         session_manager.initialize(db)
-        db.execute('PRAGMA user_version=11')
+        db.execute('PRAGMA user_version=12')
 
 
 def required(data, key, limit=200):
@@ -170,6 +171,17 @@ def activity(db, activity_id):
     result['remaining'] = max(0,result['capacity'] - result['confirmed'] - result['reserved'])
     result['joinable'] = result['status'] == 'OPEN' and date_value(result['deadline']) > now() and result['remaining'] > 0
     return result
+
+
+def publish_activity(db,user,fields,follow=True):
+    keys=list(fields)
+    cursor=db.execute(f'INSERT INTO activities(host_id,{",".join(keys)}) VALUES({",".join("?" for _ in range(len(keys)+1))})',[user['id']]+[fields[k] for k in keys])
+    aid=cursor.lastrowid
+    db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')",(aid,user['id']))
+    if follow:
+        for follower in db.execute('SELECT member_id FROM category_follows WHERE category=? AND member_id<>?',(fields['category'],user['id'])).fetchall():
+            notify(db,follower['member_id'],aid,f'你追蹤的「{fields["category"]}」有新活動：{fields["title"]}',event_key=f'follow:{aid}:{follower["member_id"]}',kind='activity')
+    return activity(db,aid)
 
 
 def ensure_joinable(a):
@@ -248,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.command not in ('GET','HEAD'):
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
-                         '/engagement.js': ('engagement.js','text/javascript'), '/engagement.css': ('engagement.css','text/css'), '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
+                         '/event_tools.js': ('event_tools.js','text/javascript'), '/event_tools.css': ('event_tools.css','text/css'), '/vendor-jsqr.js': ('vendor-jsqr.js','text/javascript'), '/engagement.js': ('engagement.js','text/javascript'), '/engagement.css': ('engagement.css','text/css'), '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
                 files.update({'/favicon.svg':('favicon.svg','image/svg+xml'),'/favicon.ico':('favicon.ico','image/x-icon'),'/favicon-32.png':('favicon-32.png','image/png'),'/apple-touch-icon.png':('apple-touch-icon.png','image/png')})
                 if path not in files:
                     raise Problem('找不到頁面', 404)
@@ -259,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Length', str(len(body)))
                 self.send_header('Referrer-Policy','no-referrer')
                 self.send_header('Cache-Control','no-store')
-                self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
+                self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
                 self.end_headers()
                 if self.command != 'HEAD':self.wfile.write(body)
                 return
@@ -467,6 +479,7 @@ class Handler(BaseHTTPRequestHandler):
                 a['applications'] = [dict(r) for r in db.execute('SELECT j.*,m.name FROM applications j JOIN members m ON m.id=j.member_id WHERE activity_id=? ORDER BY j.id DESC', (a['id'],))]
                 a['participations'] = [dict(r) for r in db.execute('SELECT p.*,m.name FROM participations p JOIN members m ON m.id=p.member_id WHERE activity_id=?', (a['id'],))]
             engagement.decorate(db,a,user,now())
+            event_tools.decorate(db,a,user,now())
             return a
         # Logout also clears an already expired/revoked browser credential.
         if path == '/api/logout' and method == 'POST':
@@ -475,6 +488,8 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}, session_cookie('',0)
         if not user:
             raise Problem('請先登入', 401)
+        tool_result=event_tools.route(db,path,method,data,user,now(),activity,notify,validate_activity,publish_activity)
+        if tool_result is not event_tools.UNHANDLED:return tool_result
         feature_result=engagement.route(db,path,method,data,user,now(),os.environ.get('JOINNOW_PUBLIC_URL') or f'http://127.0.0.1:{self.server.server_port}',activity,notify,CATEGORIES)
         if feature_result is not engagement.UNHANDLED:return feature_result
         if path in ('/api/email/status','/api/email/verify/request','/api/email/change/request','/api/email/change/cancel'):
@@ -550,13 +565,7 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('UPDATE members SET name=?,preferences=?,bio=? WHERE id=?', (name, json.dumps(prefs, ensure_ascii=False),bio.strip(), user['id']))
             return {'ok': True,'user':self.public_user(db.execute('SELECT * FROM members WHERE id=?',(user['id'],)).fetchone())}
         if path == '/api/activities' and method == 'POST':
-            a = validate_activity(data)
-            keys = list(a)
-            cursor = db.execute(f'INSERT INTO activities(host_id,{",".join(keys)}) VALUES({",".join("?" for _ in range(len(keys)+1))})', [user['id']] + [a[k] for k in keys])
-            db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')", (cursor.lastrowid, user['id']))
-            for follower in db.execute('SELECT member_id FROM category_follows WHERE category=? AND member_id<>?',(a['category'],user['id'])).fetchall():
-                notify(db,follower['member_id'],cursor.lastrowid,f'你追蹤的「{a["category"]}」有新活動：{a["title"]}',event_key=f'follow:{cursor.lastrowid}:{follower["member_id"]}',kind='activity')
-            return activity(db, cursor.lastrowid)
+            return publish_activity(db,user,validate_activity(data))
         if match and method == 'PATCH':
             a = activity(db, int(match[1]))
             ensure_host(a, user)

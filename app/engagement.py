@@ -205,6 +205,7 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
         old = db.execute('SELECT status FROM attendance WHERE participation_id=?', (p['id'],)).fetchone()
         if (old['status'] if old else 'UNMARKED') == mark:
             return {'ok': True}
+        db.execute('DELETE FROM checkin_tickets WHERE participation_id=?',(p['id'],))
         db.execute('DELETE FROM attendance WHERE participation_id=?', (p['id'],))
         if mark != 'UNMARKED':
             db.execute('INSERT INTO attendance(participation_id,status,updated,updated_by) VALUES(?,?,?,?)', (p['id'], mark, clock, user['id']))

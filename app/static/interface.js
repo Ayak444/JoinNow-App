@@ -1,8 +1,10 @@
 /** Shared presentation states; all actions remain explicit user decisions. */
 export function createInterface({esc,icon,toast}){
   const dialog=document.querySelector('#dialog');
-  let version=0,guard=null,dirty=null,closing=false;
+  let version=0,guard=null,dirty=null,closing=false,dispose=null;
+  function cleanup(){const callback=dispose;dispose=null;if(callback)callback();}
   function modal(title,body){
+    cleanup();
     version++;guard=null;dirty=null;
     document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${body}</div>`;
     dialog.querySelector('.close').onclick=requestClose;
@@ -16,7 +18,7 @@ export function createInterface({esc,icon,toast}){
     finally{closing=false;}
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});
-  dialog.addEventListener('close',()=>{if(!dialog.open){version++;guard=null;dirty=null;}});
+  dialog.addEventListener('close',()=>{if(!dialog.open){cleanup();version++;guard=null;dirty=null;}});
   window.addEventListener('beforeunload',event=>{if(dialog.open&&dirty?.()){event.preventDefault();event.returnValue='';}});
   async function confirm({title,message,confirmLabel='確認',cancelLabel='先保留',danger=false,eyebrow='ONE MOMENT, ONE CLEAR CHOICE'}){
     let panel=document.querySelector('#confirmation-dialog');
@@ -51,5 +53,5 @@ export function createInterface({esc,icon,toast}){
     document.querySelector('#main').innerHTML=`<section class="wrap page state-page"><div class="eyebrow">A SMALL PAUSE, THEN ONWARD</div><h1>${esc(title)}</h1><div class="state-panel"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h2>先停一下，好計畫還在。</h2><p role="alert">${esc(message)}</p><button type="button" class="btn primary" id="state-retry">重新載入 ${icon('arrow')}</button></div></section>`;
     document.querySelector('#state-retry').onclick=retry;
   }
-  return {modal,confirm,protect,requestClose,pending,failure,isCurrent:token=>token===version&&dialog.open};
+  return {onDispose:callback=>{cleanup();dispose=callback;},modal,confirm,protect,requestClose,pending,failure,isCurrent:token=>token===version&&dialog.open};
 }
