@@ -1,6 +1,14 @@
 const el=(s,root=document)=>root.querySelector(s);
 const answers={yes:'可以參加',maybe:'可能可以',no:'無法參加'};
 const states={good:'順利',mixed:'普通',poor:'不順利'};
+const dayFormat=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',weekday:'short',month:'numeric',day:'numeric'});
+const timeFormat=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function slotTime(slot,date){
+  const from=new Date(slot.start),to=new Date(slot.finish);
+  const day=dayFormat.format(from);
+  return day===dayFormat.format(to)?[day,timeFormat.format(from)+'–'+timeFormat.format(to)]:
+    [day,date(slot.start)+' ～ '+date(slot.finish)];
+}
 export const imageField='<label class="field wide">圖片（選填）<input type="file" accept="image/jpeg,image/png,image/webp" data-image-file><small>JPEG、PNG 或 WebP，最大 2 MB。</small></label>';
 export function readImage(input){
   const file=input?.files[0];
@@ -61,15 +69,18 @@ export function coordination({state,api,modal,detail,date,esc,submit,toast,confi
     }catch(e){if(isCurrent(t))el('#blocked-list').textContent=e.message;}
   }
   async function poll(a,host){
-    const ticket=modal('協調活動時間','<div id="poll-body" role="status">正在載入候選時段…</div>');
+    const ticket=modal('協調活動時間','<div id="poll-body"><p role="status">正在載入候選時段…</p></div><p id="poll-message" class="sr-only" role="status"></p>');
     const url='/activities/'+a.id+'/poll';
     try{
       const p=await api(url);if(!isCurrent(ticket))return;
       const root=el('#poll-body');
-      root.innerHTML='<p class="help">時間皆為臺北時間。投票後，仍可在活動時間確定時確認出席。</p>'+p.options.map((o,i)=>
-        `<section class="sidebox"><h3>${esc(date(o.start))} ～ ${esc(date(o.finish))}</h3><div class="quick-chips">${Object.entries(answers).map(([id,label])=>
-        `<button type="button" data-choice="${i}" value="${id}" aria-pressed="${o.answer===id}" ${p.open?'':'disabled'}>${label} · ${o.counts[id]}</button>`).join('')}</div>
-        ${host&&!a.start&&a.status!=='CANCELLED'?`<button class="btn outline" data-final="${i}">確定為活動時間</button>`:''}</section>`).join('')+
+      let saving=false;
+      root.innerHTML='<p class="help">時間皆為臺北時間。定案後可再確認出席。</p>'+p.options.map((o,i)=>{
+        const [day,hours]=slotTime(o,date);
+        const future=Date.parse(o.start)>Date.now();
+        return `<section class="sidebox poll-slot"><h3>${esc(day)}</h3><p class="poll-slot-time">${esc(hours)}</p><div class="quick-chips poll-choices">${Object.entries(answers).map(([id,label])=>
+        `<button type="button" data-choice="${i}" value="${id}" aria-pressed="${o.answer===id}" ${p.open&&future?'':'disabled'}>${label} · ${o.counts[id]}</button>`).join('')}</div>
+        ${host&&future&&!a.start&&a.status!=='CANCELLED'?`<button class="btn outline" data-final="${i}">確定為活動時間</button>`:''}</section>`;}).join('')+
         (host&&p.open?`<details><summary>編輯候選時段</summary><form id="poll-edit">${slotPanel}<p class="help">修改或移除的時段會清除該時段舊票。</p><p class="form-error" role="alert"></p><button type="submit" class="btn primary">儲存時段</button></form></details>`:'')+'<button type="button" class="btn text" data-back>回活動</button>';
       el('[data-back]',root).onclick=()=>detail(a.id);
       const form=el('#poll-edit',root);
@@ -78,14 +89,25 @@ export function coordination({state,api,modal,detail,date,esc,submit,toast,confi
         submit(form,async()=>{await api(url,'POST',{revision:p.revision,options:validatedSlots(form)});await poll(a,host);});
       }
       root.onclick=async e=>{
-        const button=e.target.closest('[data-choice],[data-final]');if(!button)return;
+        const button=e.target.closest('[data-choice],[data-final]');if(!button||saving)return;
         const final=button.hasAttribute('data-final'),o=p.options[Number(final?button.dataset.final:button.dataset.choice)];
         if(final&&!await confirm({title:'確定這個活動時間？',message:date(o.start)+' 至 '+date(o.finish)+'。將通知參與者重新確認出席。',confirmLabel:'確定時間'}))return;
-        button.disabled=true;
+        saving=true;
+        button.setAttribute('aria-busy','true');
         try{
           await api(url+(final?'/finalize':'/vote'),'POST',{revision:p.revision,start:o.start,answer:button.value});
-          if(final)await detail(a.id);else await poll(a,host);
-        }catch(err){toast(err.message);button.disabled=false;}
+          if(final){await detail(a.id);return;}
+          const latest=await api(url);
+          if(!isCurrent(ticket))return;
+          if(latest.revision!==p.revision||!latest.open){await poll(a,host);return;}
+          for(const control of root.querySelectorAll('[data-choice]')){
+            const option=latest.options[Number(control.dataset.choice)],choice=control.value;
+            control.setAttribute('aria-pressed',String(option.answer===choice));
+            control.textContent=answers[choice]+' · '+option.counts[choice];
+          }
+          el('#poll-message').textContent='已儲存 '+answers[button.value]+'。';
+        }catch(err){toast(err.message);}
+        finally{saving=false;button.removeAttribute('aria-busy');}
       };
     }catch(err){if(isCurrent(ticket))el('#poll-body').textContent=err.message;}
   }

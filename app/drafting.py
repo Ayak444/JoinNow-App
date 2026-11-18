@@ -171,7 +171,15 @@ def draft(text, current=None):
     if raw.get('category') in CATEGORIES: fields['category']=raw['category']
     capacity=raw.get('capacity'); missing=raw.get('missing_participants')
     confirm_capacity=False
-    if type(capacity) is int and 2<=capacity<=500: fields['capacity']=capacity
+    capacity_choices=[]
+    recruitment=re.search(r'(?<!再)找\s*([\d一二兩三四五六七八九十]+)\s*個?(?:人|位)',text)
+    explicit_total=re.search(r'(?:共|總名額|總人數)\s*[\d一二兩三四五六七八九十]+\s*個?(?:人|位)',text)
+    amount=chinese_number(recruitment[1]) if recruitment and not explicit_total else None
+    if type(amount) is int and 2<=amount<500:
+        confirm_capacity=True
+        capacity_choices=[amount,amount+1]
+        notes.append(f'「找 {amount} 人」可能包含你，也可能是另外招募 {amount} 人。請選擇本團總名額。')
+    elif type(capacity) is int and 2<=capacity<=500: fields['capacity']=capacity
     elif type(missing) is int and 1<=missing<500:
         fields['capacity']=missing+1
         confirm_capacity=True
@@ -202,4 +210,4 @@ def draft(text, current=None):
         fields['urgency']='long' if re.search('長期|這學期|固定',text) else 'soon'
     unresolved=[k for k in ['title','category','start','location','capacity'] if fields[k] is None]
     notes.append('未自動推測集合座標；請選擇參考點或自行補充。' if not fields['is_online'] else '線上活動請確認使用的平台。')
-    return {'draft':fields,'confirm_capacity':confirm_capacity,'mode':mode,'notes':notes,'unresolved':unresolved,'timezone':'Asia/Taipei'}
+    return {'draft':fields,'confirm_capacity':confirm_capacity,'capacity_choices':capacity_choices,'mode':mode,'notes':notes,'unresolved':unresolved,'timezone':'Asia/Taipei'}

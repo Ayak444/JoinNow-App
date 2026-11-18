@@ -5,12 +5,12 @@
 |工作|優先|現況與修改|檔案與驗證|狀態|
 |---|---|---|---|---|
 |BASE-01|P0|重跑 SQLite、PG17、Chrome、Edge、Firefox 與 500 場查詢|SQLite 175 PASS、6 SKIP。PG17 178 PASS。三瀏覽器各 10 項 PASS。500 / 20 / 100 基線 P95 1.6812 秒|VERIFIED|
-|REL-01|P0|擴充 PR 檢查，加入 Linux／Windows、真實 PG17、三引擎、依賴稽核及 Docker 版本閘門|.github/workflows/ci.yml。GitHub 實際每項狀態以 PR 的最新版結果為準|IN_PROGRESS|
-|REL-02|P0|加法遷移及加密匯出／還原新資料，保留歷史備份格式|schema.sql、schema_postgres.sql、cloud_data.py、test_cloud.py。SQLite 版本 19，PostgreSQL 版本 20|IMPLEMENTED|
-|REL-03|P0|以獨立 Neon 分支真實還原與相容性演練|獨立端點的唯讀連線未通過。需要更新 deploy/.env.restore 的隔離連線|BLOCKED|
+|REL-01|P0|擴充 PR 檢查，加入 Linux／Windows、真實 PG17、三引擎、依賴稽核及 Docker 版本閘門|.github/workflows/ci.yml。GitHub 首輪抓出跨日與提早拒絕超大請求的測試問題，第二輪抓出每日聚合的 PostgreSQL 欄位別名。修正後本機 PG17 190 PASS，最新版 GitHub 結果見 PR|IN_PROGRESS|
+|REL-02|P0|加法遷移及加密匯出／還原新資料，保留歷史備份格式|schema.sql、schema_postgres.sql、cloud_data.py、test_cloud.py。SQLite 版本 19，PostgreSQL 版本 20。真實本機 PG17 全數 190 項通過，含舊格式與新表加密還原|VERIFIED|
+|REL-03|P0|以獨立 Neon 分支真實還原與相容性演練|2026-11-19 已確認獨立端點回應驗證遭拒。需要更新 deploy/.env.restore 的隔離連線|BLOCKED|
 |REL-04|P0|版本端點、TLS Staging、發布與回滾手冊|/versionz、staging_smoke.py、RELEASE_GATE.md。本機 Docker／Caddy 已跑 8 個真實流程檢查。公開 Render Staging 待隔離 Neon 可用|VERIFIED|
 |REL-05|P0|正式部署與生產 Smoke|待候選 SHA 明確批准、雲端 Staging 及還原門檻|BLOCKED|
-|UX-01|P0|快速表單維持名稱、時間、地點。加入最近名稱、選填進階、發布成功捷徑及 AI 人數確認|app.js、quick_create.js、drafting.py、drafting.js。控制項係以原有表單與 Gemini 降級實作|IMPLEMENTED|
+|UX-01|P0|快速表單維持名稱、時間、地點。加入最近名稱、選填進階、發布成功捷徑及 AI 人數確認|app.js、quick_create.js、drafting.py、drafting.js。保留快速建立 3–4 次主要操作及 Gemini 降級測試|VERIFIED|
 |UX-02|P0|真人 30 秒驗收|USABILITY_TRIAL.md 可直接執行。需招募實際測試者|BLOCKED|
 |POL-01|P1|手機候選時段、多時段可／可能／不可、逾期和主辦定案。定案通知成員，出席獨立確認|polls.py、coordination.js、test_coordination.py。測重複／互斥定案、改票、時區、權限|VERIFIED|
 |MED-01|P1|每場一張封面，新增、預覽、替換與移除。JPEG／PNG／WebP 經解碼轉 JPEG、移除 EXIF|media.py、coordination.js、test_coordination.py。2 MB、1200 萬畫素、12 次／日，32 MiB 全站及 4 MiB 每會員配額|VERIFIED|
@@ -19,11 +19,11 @@
 |SOC-02|P1|活動結束且標記完成後，主辦人和有效參與者可在 14 天內提交／更新私人回饋。滿 5 項且期滿公布彙整|interactions.py、coordination.js。評價不參與違規處分；逐項的主辦履約及資訊準確度仍可擴充|VERIFIED|
 |MED-02|P1|檢舉圖片僅供無利害關係的審查人員讀取。讀取有 Audit Log，90 天到期後背景清除|media.py、moderation.py、test_coordination.py。私有附件和公開封面分表，備份整體加密。歷史備份依排程保留期清除|VERIFIED|
 |CON-01|P1|我的活動聚合候選時段、出席和保留候補的待辦|dashboard.py、workspace.js、test_coordination.py。草稿、模板沿用快速揪團工具|VERIFIED|
-|CON-02|P1|共用連結支援 LINE、裝置分享與複製到 Discord。預覽顯示公開招募狀態，ICS 外增加 Google Calendar|server.py、coordination.js、test_http_monitor.py。Apple Calendar 匯入沿用 ICS|IMPLEMENTED|
-|OPS-01|P1|會員可選擇分享基本統計，管理員可讀 30 天彙整及狀態指標|product_metrics.py、coordination.js、test_coordination.py。PostgreSQL 的每日新增 SQL 修正後須重跑|IMPLEMENTED|
+|CON-02|P1|共用連結支援 LINE、裝置分享與複製到 Discord。預覽顯示公開招募狀態，ICS 外增加 Google Calendar|server.py、coordination.js、test_http_monitor.py。Apple Calendar 匯入沿用 ICS。預覽隱私與狀態有後端案例|VERIFIED|
+|OPS-01|P1|會員可選擇分享基本統計，管理員可讀 30 天彙整及狀態指標|product_metrics.py、coordination.js、test_coordination.py。SQLite 與 PostgreSQL 均驗證預設關閉、拒收自由文字及限制管理員讀取|VERIFIED|
 |PERF-01|P0|一般訪客分類查詢先由資料庫分頁。提醒只處理接近觸發的活動|pagination.py、notifications.py、load_test.py。下表列出非正式站的實測|VERIFIED|
 |DEV-01|P0|Chrome／Edge／Firefox／WebKit，桌面、平板及兩個手機寬度，驗證鍵盤開關與主要操作|validation/check-master-flow.cjs。Playwright WebKit Windows／Linux 皆可執行|VERIFIED|
-|DEV-02|P0|axe WCAG 規則、對比、可存取名稱、鍵盤焦點|validation/check-accessibility.cjs。版面提供可重現檢查。讀屏兼容與完整 WCAG 2.2 AA 人工檢查待執行|IMPLEMENTED|
+|DEV-02|P0|axe WCAG 規則、對比、可存取名稱、鍵盤焦點|validation/check-accessibility.cjs。桌機／390px／360px 的首頁、快速揪團與候選時間輸入共 9 組零 axe 違規。讀屏及完整 WCAG 人工評估待執行|VERIFIED|
 |DEV-03|P0|iPhone Safari、Android Chrome、實機平板與觸控鍵盤|未取得設備，不能由桌面 WebKit 代替硬體驗收|BLOCKED|
 |P2-01|P2|略過式新手引導，完整個人資料匯出與帳號刪除|目前可管理個人資料、偏好、通知、裝置、封鎖。刪除與證據／參與歷史的資料保留仍需完成|NOT_STARTED|
 
@@ -39,6 +39,8 @@
 |5,000|5|50|距離＋分類|1.3806|1.4853|1.5654|3.96|0|
 
 距離路徑目前仍須取得符合分類的候選資料並計算實際距離。5,000 場距離測試的目錄查詢與轉換 P95 為 1.4662 秒，為主要耗時。正式冷啟動、連線池峰值、記憶體及多地區網路延遲尚未做長時間量測。
+
+混合參與壓測共有 500 筆請求，10 並行，0 錯誤及超收，50 則投票與 50 個候補遞補均保留。報名 P95 0.7367 秒，投票 P95 0.1873 秒，封面讀取 P95 0.0872 秒。以 `python app/validation/load-participation.py --output 混合壓測.json` 重現。
 
 ## 操作與維護
 

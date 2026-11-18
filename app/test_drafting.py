@@ -34,6 +34,15 @@ class DraftTests(unittest.TestCase):
         a=draft('明天20:00打羽球，目前兩人，缺三人',NOW)['draft']
         self.assertEqual(a['capacity'],5)
 
+    def test_ambiguous_recruitment_requires_selection_and_defers_to_explicit_total(self):
+        result=draft('明天晚上七點找三個人一起在逢甲附近吃火鍋',NOW)
+        self.assertTrue(result['confirm_capacity'])
+        self.assertIsNone(result['draft']['capacity'])
+        self.assertEqual(result['capacity_choices'],[3,4])
+        explicit=draft('找三個人一起打羽球，總共四人',NOW)
+        self.assertFalse(explicit['confirm_capacity'])
+        self.assertEqual(explicit['draft']['capacity'],4)
+
     def test_unknown_and_long_term_do_not_invent_time(self):
         r=draft('這學期線上找專題組員，缺三個人。',NOW)
         self.assertEqual(r['draft']['urgency'],'long')

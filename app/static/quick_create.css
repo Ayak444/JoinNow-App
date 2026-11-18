@@ -125,3 +125,10 @@
 }
 
 .event-cover{display:block;width:100%;max-height:22rem;object-fit:contain;border-radius:12px;margin-block:1rem}.event-cover[hidden]{display:none}.slot-row{border:1px solid currentColor;border-radius:12px;padding:1rem;min-width:0;margin:.75rem 0}.slot-row input{min-width:0;max-width:100%}
+
+.poll-slot{margin-block:.75rem;padding:1rem;border:1px solid var(--line);border-radius:12px}
+.poll-slot h3{font-size:1rem;margin:0}
+.poll-slot-time{margin:.4rem 0 .9rem;font-variant-numeric:tabular-nums}
+.poll-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.poll-choices > button{padding:.35rem .2rem;min-height:44px;font-size:.75rem}
+.poll-slot [data-final]{margin-top:.75rem}

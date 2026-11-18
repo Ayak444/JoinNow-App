@@ -36,8 +36,11 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await guest.goto(base+'/?activity='+id);
     await guest.locator('#apply-form [type=submit]').click();
     await guest.getByRole('button',{name:'查看時段投票'}).click();
-    await guest.locator('[data-choice="0"][value=maybe]').click();
+    const choice=guest.locator('[data-choice="0"][value=maybe]');
+    await choice.focus();
+    await choice.press('Space');
     await guest.locator('[data-choice="0"][value=maybe][aria-pressed=true]').waitFor();
+    assert.equal(await choice.evaluate(el=>el===document.activeElement),true);
     await screenshot(guest,360,'coordination-poll');
     await page.getByRole('button',{name:'查看時段投票'}).click();
     await page.locator('[data-final="0"]').click();
@@ -82,5 +85,19 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await guest.locator('.detail-title').waitFor();
     assert.equal((await call(member,'/activities/'+finished+'/feedback')).mine.experience,'mixed');
     report.scenarios.push({width:360,flow:'真實檢舉圖片、授權審查與活動後私人回饋',verified:true});
+    await page.goto(base);
+    await openQuick(page);
+    const composer=page.locator('#activity-form');
+    await composer.locator('.quick-assistant summary').click();
+    const seats=composer.locator('[name=capacity]');
+    const original=await seats.inputValue();
+    await composer.locator('#draft-input').fill('明天晚上七點找三個人一起在逢甲附近吃火鍋');
+    await composer.locator('#draft-parse').click();
+    await composer.getByRole('button',{name:'採用 3 人（含我）'}).waitFor();
+    assert.equal(await seats.inputValue(),original);
+    await composer.getByRole('button',{name:'採用 3 人（含我）'}).click();
+    assert.equal(await seats.inputValue(),'3');
+    assert.equal(await composer.isVisible(),true);
+    report.scenarios.push({width:390,flow:'一句話解析後主動選擇含主辦人的總名額',verified:true});
   }finally{await host.close();await member.close();}
 };
