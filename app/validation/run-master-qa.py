@@ -36,11 +36,17 @@ with tempfile.TemporaryDirectory(prefix='master-qa-',) as tmp:
         db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'MEMBER')",(fixture,member))
     http = server.ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
     threading.Thread(target=http.serve_forever,daemon=True).start()
+    if '--accessibility' in sys.argv:
+        check='check-accessibility.cjs'
+    elif '--mobile' in sys.argv:
+        check='check-mobile-controls.cjs'
+    else:
+        check='check-master-flow.cjs'
     try:
         config = dict(os.environ, JOINNOW_QA_CHANNEL=channel, JOINNOW_QA_FINISHED=str(fixture),
                       JOINNOW_QA_URL=f'http://127.0.0.1:{http.server_port}',
                       JOINNOW_QA_OUT=os.environ.get('QA_OUTPUT',str(Path(tempfile.gettempdir())/f'joinnow-master-{channel}')))
-        raise SystemExit(subprocess.run(['node',str(stage/('check-accessibility.cjs' if '--accessibility' in sys.argv else 'check-master-flow.cjs'))],env=config).returncode)
+        raise SystemExit(subprocess.run(['node',str(stage/check)],env=config).returncode)
     finally:
         http.shutdown()
         http.server_close()
