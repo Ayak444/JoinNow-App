@@ -28,10 +28,17 @@ export async function mountDraftAssistant({form,api,esc,localDate,online}) {
       const response=await api('/draft','POST',{text});
       if(!form.isConnected)return;
       if(JSON.stringify(before)!==JSON.stringify(snapshot())){result.textContent='解析期間你修改了表單，為保留修改，這次結果未帶入。請重新解析。';return;}
-      const values={};
-      for(const key of names){let value=response.draft[key];if(['start','end','deadline'].includes(key)&&value)value=localDate(value);values[key]=key==='is_online'?Boolean(value):value??'';}
+      const values={...before},filled=new Set();
+      for(const key of names){
+        let value=response.draft[key];
+        if(value===null||value===undefined||value==='')continue;
+        if(['start','end','deadline'].includes(key))value=localDate(value);
+        if(key==='is_online'&&!value&&!response.draft.location)continue;
+        values[key]=value;
+        filled.add(key);
+      }
       write(values);
-      for(const key of names){if(values[key]!==''&&key!=='is_online')form.elements[key].classList.add('assisted-field');}
+      for(const key of names)form.elements[key].classList.toggle('assisted-field',filled.has(key)&&key!=='is_online');
       document.querySelector('#activity-place').value='';
       const labels={title:'活動名稱',category:'活動類型',start:'開始時間',location:'集合地點',capacity:'總名額'};
       result.innerHTML=`<div class="draft-success"><span>${icon('spark')}已帶入表單 · ${response.mode==='gemini'?'Gemini 解析':response.mode==='openai'?'AI 解析':'本機規則解析'}</span><button type="button" id="draft-undo">還原上次填寫</button></div>${response.unresolved.length?`<p class="draft-missing">還需要你補充：${response.unresolved.map(k=>esc(labels[k]||k)).join('、')}。</p>`:''}<ul class="draft-notes">${response.notes.map(note=>`<li>${esc(note)}</li>`).join('')}</ul><p class="help">帶入欄位已標示，請確認時間、名額與集合方式後再發布。</p>`;

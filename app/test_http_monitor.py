@@ -38,6 +38,14 @@ class MonitorTests(unittest.TestCase):
                 for name in ('Content-Type','Content-Security-Policy','Cache-Control','Referrer-Policy'):
                     self.assertEqual(head_headers[name],headers[name])
 
+    def test_release_revision_is_allowlisted_and_head_supported(self):
+        import json
+        for value, expected in [('a'*40, 'a'*40), ('private-config-value', None)]:
+            with patch.dict('os.environ', {'RENDER_GIT_COMMIT': value}):
+                code, _, body = self.request('/versionz', 'GET')
+                self.assertEqual((code, json.loads(body)), (200, {'service': 'JoinNow', 'revision': expected}))
+                self.assertEqual(self.request('/versionz', 'HEAD')[2], b'')
+
     def test_head_health_preserves_success_and_failure(self):
         # The unit-test HTTP server does not run the production mail worker.
         with patch('server.operations.health',return_value={'ok':True}):

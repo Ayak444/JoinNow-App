@@ -118,3 +118,112 @@ CREATE TABLE IF NOT EXISTS checkin_tickets (
  participation_id INTEGER PRIMARY KEY REFERENCES participations(id) ON DELETE CASCADE,
  digest TEXT NOT NULL UNIQUE, created REAL NOT NULL, expires REAL NOT NULL, used_at REAL
 );
+
+CREATE TABLE IF NOT EXISTS activity_composition (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ entry_key TEXT NOT NULL,
+ payload TEXT NOT NULL,
+ updated TEXT NOT NULL,
+ PRIMARY KEY(member_id, entry_key)
+);
+CREATE INDEX IF NOT EXISTS activities_host_recent ON activities(host_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS activity_creation_requests (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ request_id TEXT NOT NULL,
+ fingerprint TEXT NOT NULL,
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ PRIMARY KEY(member_id, request_id)
+);
+
+CREATE TABLE IF NOT EXISTS moderation_cases (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ reporter_id INTEGER NOT NULL REFERENCES members(id),
+ subject_id INTEGER NOT NULL REFERENCES members(id),
+ activity_id INTEGER NOT NULL REFERENCES activities(id),
+ kind TEXT NOT NULL,
+ description TEXT NOT NULL,
+ evidence TEXT NOT NULL DEFAULT '',
+ state TEXT NOT NULL DEFAULT 'OPEN' CHECK(state IN ('OPEN','DISMISSED','ACTIONED','APPEAL_PENDING','UPHELD','REVOKED')),
+ created TEXT NOT NULL,
+ level INTEGER CHECK(level BETWEEN 0 AND 5),
+ restriction_until TEXT,
+ decision_reason TEXT,
+ verified_evidence TEXT,
+ reviewer_id INTEGER REFERENCES members(id),
+ reviewed_at TEXT,
+ appeal_note TEXT,
+ appeal_result TEXT,
+ CHECK(reporter_id <> subject_id)
+);
+CREATE INDEX IF NOT EXISTS moderation_reporter ON moderation_cases(reporter_id,created);
+CREATE INDEX IF NOT EXISTS moderation_subject ON moderation_cases(subject_id,state,level,restriction_until);
+CREATE TABLE IF NOT EXISTS moderation_audit (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ actor_id INTEGER REFERENCES members(id),
+ case_id INTEGER REFERENCES moderation_cases(id),
+ action TEXT NOT NULL,
+ created TEXT NOT NULL,
+ details TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS moderation_policy (
+ id INTEGER PRIMARY KEY CHECK(id=1),
+ payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS participation_confirmations (
+ participation_id INTEGER PRIMARY KEY REFERENCES participations(id) ON DELETE CASCADE,
+ confirmed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS activity_messages (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ member_id INTEGER NOT NULL REFERENCES members(id),
+ kind TEXT NOT NULL CHECK(kind IN ('chat','announcement')),
+ body TEXT NOT NULL,
+ created TEXT NOT NULL,
+ request_id TEXT NOT NULL,
+ pinned INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1)),
+ UNIQUE(activity_id,member_id,request_id)
+);
+CREATE INDEX IF NOT EXISTS activity_messages_history ON activity_messages(activity_id,id);
+CREATE INDEX IF NOT EXISTS activity_messages_sender ON activity_messages(member_id,created);
+CREATE UNIQUE INDEX IF NOT EXISTS activity_messages_one_pin ON activity_messages(activity_id) WHERE pinned=1;
+
+CREATE TABLE IF NOT EXISTS poll_options (
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ start TEXT NOT NULL, finish TEXT NOT NULL CHECK(finish>start), PRIMARY KEY(activity_id,start)
+);
+CREATE TABLE IF NOT EXISTS poll_votes (
+ activity_id INTEGER NOT NULL, start TEXT NOT NULL,
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ answer TEXT NOT NULL CHECK(answer IN ('yes','maybe','no')),
+ PRIMARY KEY(activity_id,start,member_id),
+ FOREIGN KEY(activity_id,start) REFERENCES poll_options(activity_id,start) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS member_blocks (
+ owner_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ target_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ PRIMARY KEY(owner_id,target_id), CHECK(owner_id<>target_id)
+);
+CREATE INDEX IF NOT EXISTS blocked_target ON member_blocks(target_id,owner_id);
+CREATE TABLE IF NOT EXISTS event_feedback (
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ experience TEXT NOT NULL CHECK(experience IN ('good','mixed','poor')),
+ held TEXT NOT NULL CHECK(held IN ('yes','no','unsure')),
+ note TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(activity_id,member_id)
+);
+CREATE TABLE IF NOT EXISTS activity_covers (
+ activity_id INTEGER PRIMARY KEY REFERENCES activities(id) ON DELETE CASCADE,
+ content TEXT NOT NULL, updated TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS case_attachments (
+ case_id INTEGER PRIMARY KEY REFERENCES moderation_cases(id) ON DELETE CASCADE,
+ content TEXT NOT NULL, expires TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS case_attachment_expiry ON case_attachments(expires);
+
+CREATE TABLE IF NOT EXISTS image_upload_budget (member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, uses INTEGER NOT NULL);
+
+CREATE INDEX IF NOT EXISTS activities_category_time ON activities(category,(CASE WHEN start='' THEN 1 ELSE 0 END),start,id);

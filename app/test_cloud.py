@@ -163,18 +163,23 @@ class PostgresPersistenceTests(unittest.TestCase):
             sid=db.execute('INSERT INTO activity_series(host_id,title,interval_weeks,count,created,request_key,fingerprint) VALUES(?,?,?,?,?,?,?)',(uid,'Series',1,2,'2026-11-16T12:00:00+08:00',uuid.uuid4().hex,'a'*64)).lastrowid
             db.execute('INSERT INTO series_occurrences VALUES(?,?,?)',(aid,sid,1))
             db.execute('INSERT INTO checkin_tickets(participation_id,digest,created,expires) VALUES(?,?,?,?)',(pid,hashlib.sha256(b'ABCDEFGHIJKL').hexdigest(),time.time(),time.time()+900))
+            db.execute("INSERT INTO activity_composition VALUES(?,'draft',?,'2026-11-16')",(uid,'{"revision":"backup","fields":{"title":"private"}}'))
+            db.execute("INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id) VALUES(?,?,'chat','private note','2026-11-16',?)",(aid,uid,str(uuid.uuid4())))
+            db.execute('INSERT INTO participation_confirmations VALUES(?,?)',(pid,'2026-11-16'))
         bundle=Path(self.temp.name)/'series.encrypted';cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
-        self.assertEqual(len(payload['tables']),22);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
+        self.assertEqual(len(payload['tables']),36);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
         for previous in (False,True):
             target='joinnow_series_restore_'+uuid.uuid4().hex;snapshot=copy.deepcopy(payload)
             if previous:
-                for name in cloud_data.EVENT_TABLES:snapshot['tables'].pop(name)
+                for name in cloud_data.EVENT_TABLES|cloud_data.COMPOSITION_TABLES|cloud_data.MODERATION_TABLES|cloud_data.COMMUNITY_TABLES|cloud_data.V3_TABLES:snapshot['tables'].pop(name)
             os.environ['JOINNOW_PG_SCHEMA']=target
             try:
                 database.initialize();counts=cloud_data.import_snapshot(snapshot)
                 self.assertEqual(counts['checkin_tickets'],0)
                 self.assertEqual(counts['activity_series'],0 if previous else 1)
                 self.assertEqual(counts['series_occurrences'],0 if previous else 1)
+                for table in ('activity_composition','activity_messages','participation_confirmations'):
+                    self.assertEqual(counts[table],0 if previous else 1)
             finally:
                 with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
                 os.environ['JOINNOW_PG_SCHEMA']=self.schema

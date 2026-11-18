@@ -50,7 +50,7 @@ class JoinNowTests(unittest.TestCase):
 
     def setUp(self):
         with server.connect() as db:
-            for table in ('mail_jobs','maintenance_state','auth_limits', 'email_tokens', 'password_reset_tokens', 'password_reset_limits', 'password_attempts', 'notifications', 'participations', 'applications', 'activities', 'sessions', 'members'):
+            for table in ('moderation_audit','moderation_cases','moderation_policy','mail_jobs','maintenance_state','auth_limits', 'email_tokens', 'password_reset_tokens', 'password_reset_limits', 'password_attempts', 'notifications', 'participations', 'applications', 'activities', 'sessions', 'members'):
                 db.execute('DELETE FROM ' + table)
         self.host, self.member, self.other = [Client(self.base) for _ in range(3)]
         for i, client in enumerate((self.host, self.member, self.other)):
@@ -433,7 +433,7 @@ class JoinNowTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT name FROM members').fetchone()[0],'legacy')
                 self.assertEqual(db.execute('SELECT bio,password FROM members').fetchone()[:],('','preserved'))
                 self.assertIsNone(db.execute('SELECT password_changed_at FROM members').fetchone()[0])
-                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],12)
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],18)
                 self.assertIsNone(db.execute('SELECT email_verified_at FROM members').fetchone()[0])
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM password_attempts').fetchone()[0],0)
                 self.assertTrue({'latitude','longitude','is_online'} <= {r['name'] for r in db.execute('PRAGMA table_info(activities)')})
@@ -582,6 +582,236 @@ class JoinNowTests(unittest.TestCase):
         self.assertEqual(d['applications'][0]['status'],'ACCEPTED')
         self.assertEqual(d['applications'][0]['participation_status'],'LEFT')
         self.assertEqual(d['participations'][0]['status'],'LEFT')
+
+    def test_private_draft_revision_and_atomic_publish_replay(self):
+        key = '8772d30b-522f-4cb3-af5e-e782e35c94ac'
+        self.assertEqual(Client(self.base).call('/composition')[0], 401)
+        fields = {'title': '私人的活動草稿', 'capacity': '3'}
+        code, saved = self.host.call('/composition/draft', 'PATCH', {'revision': None, 'fields': fields})
+        self.assertEqual(code, 200, saved)
+        revision = saved['draft']['revision']
+        self.assertIsNone(self.member.call('/composition')[1]['draft'])
+        self.assertEqual(self.host.call('/composition/draft', 'PATCH', {'revision': None, 'fields': fields})[0], 409)
+        payload = self.payload | {'title': fields['title'], 'capacity': 3, 'request_id': key, 'draft_revision': revision}
+        self.assertEqual(self.host.call('/activities', 'POST', payload | {'capacity': 1})[0], 400)
+        self.assertEqual(self.host.call('/composition')[1]['draft']['revision'], revision)
+        code, published = self.host.call('/activities', 'POST', payload)
+        self.assertEqual(code, 200, published)
+        self.assertIsNone(self.host.call('/composition')[1]['draft'])
+        self.assertEqual(self.host.call('/activities', 'POST', payload)[1]['id'], published['id'])
+        self.assertEqual(self.host.call('/activities', 'POST', payload | {'capacity': 4})[0], 409)
+        self.assertEqual(len(self.member.call('/activities?q='+fields['title'])[1]['activities']), 1)
+
+    def test_private_templates_remove_dates_links_and_account_access(self):
+        template = {'name': '每週共讀', 'fields': {'title': '共讀', 'capacity': 4,
+                    'place_mode': 'online', 'location': 'HTTPS://meet.example/session',
+                    'description': '一起共讀 HTTPS://meet.example/session'}}
+        code, stored = self.host.call('/composition/templates', 'POST', template)
+        self.assertEqual(code, 200, stored)
+        self.assertEqual(stored['fields']['description'], '一起共讀')
+        self.assertEqual(stored['fields']['location'], '')
+        self.assertEqual(self.member.call('/composition')[1]['templates'], [])
+        endpoint = '/composition/templates/'+stored['id']
+        self.assertEqual(self.member.call(endpoint, 'PATCH', template)[0], 404)
+        self.assertEqual(self.member.call(endpoint+'/remove', 'POST', {})[0], 404)
+        self.assertEqual(self.host.call(endpoint, 'PATCH', template | {'fields': {'start': self.payload['start']}})[0], 400)
+        self.assertEqual(self.host.call('/composition/defaults', 'PATCH', {'capacity': True})[0], 400)
+        self.assertEqual(self.host.call('/composition/defaults', 'PATCH', {'locations': [' 園區 ', '園區']})[1]['locations'], ['園區'])
+        self.assertEqual(self.host.call(endpoint+'/remove', 'POST', {})[0], 200)
+
+    def test_time_pending_invitation_excluded_from_timed_features(self):
+        payload = self.payload | {'title': '時間待協調驗收', 'start': '', 'end': '',
+                                  'deadline': (server.now()+timedelta(days=7)).isoformat(), 'time_pending': True}
+        self.assertEqual(self.host.call('/activities', 'POST', payload | {'start': self.payload['start']})[0], 400)
+        status, item = self.host.call('/activities', 'POST', payload)
+        self.assertEqual(status, 200, item)
+        endpoint = '/activities/'+str(item['id'])
+        status, detail = self.host.call(endpoint)
+        self.assertEqual(status, 200, detail)
+        self.assertFalse(detail['can_download_calendar'])
+        self.assertFalse(detail['checkin']['available'])
+        self.assertEqual(self.host.call(endpoint+'/calendar.ics')[0], 409)
+        self.assertEqual(self.host.call(endpoint+'/ticket', 'POST', {})[0], 409)
+        self.assertEqual(self.host.call(endpoint,'PATCH',{'status':'COMPLETED'})[0],409)
+        self.assertEqual(self.host.call('/activity-series','POST',payload|{'request_id':'a'*32,'series':{'count':2,'interval_weeks':1}})[0],400)
+        self.assertEqual(self.host.call('/dashboard?tab=hosted&status=time_pending')[1]['items'][0]['phase'], 'time_pending')
+        self.assertEqual(self.member.call('/activities?q='+payload['title'])[1]['pagination']['total'], 1)
+        self.assertEqual(self.member.call('/activities?q='+payload['title']+'&from='+self.payload['deadline'].replace('+','%2B'))[1]['pagination']['total'], 0)
+        self.assertEqual(self.member.call(endpoint+'/apply','POST',{})[0],200)
+        application = self.member.call('/dashboard?tab=applications')[1]['items'][0]['id']
+        self.assertEqual(self.host.call('/applications/'+str(application)+'/review','POST',{'decision':'ACCEPTED'})[0],200)
+        self.assertEqual(self.member.call('/dashboard?tab=joined')[1]['items'][0]['phase'],'time_pending')
+        self.assertEqual(self.member.call('/notifications')[1]['upcoming'],[])
+        self.assertEqual(self.host.call(endpoint,'PATCH',self.payload)[0],200)
+        self.assertTrue(self.member.call(endpoint)[1]['can_download_calendar'])
+        self.assertEqual(self.host.call(endpoint,'PATCH',payload)[0],409)
+
+
+    def test_instant_registration_capacity_waitlist_and_atomic_cancellation(self):
+        endpoint=f'/activities/{self.id}'
+        self.assertEqual(self.host.call(endpoint,'PATCH',self.payload|{'approval_required':False,'offer_minutes':25})[0],200)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda client:client.call(endpoint+'/apply','POST',{}),(self.member,self.other)))
+        self.assertEqual(sorted(code for code,_ in results),[200,409])
+        winner,waiting=(self.member,self.other) if results[0][0]==200 else (self.other,self.member)
+        self.assertTrue(next(body['joined'] for code,body in results if code==200))
+        self.assertEqual(winner.call(endpoint+'/apply','POST',{})[0],409)
+        detail=winner.call(endpoint)[1]
+        self.assertEqual(detail['confirmed'],2)
+        self.assertEqual(waiting.call(endpoint+'/waitlist','POST',{})[0],200)
+        self.assertEqual(waiting.call(endpoint)[1]['my_waitlist']['status'],'APPROVED')
+        self.assertEqual(winner.call(f'/participations/{detail["my_participation"]["id"]}/leave','POST',{})[0],200)
+        current=waiting.call(endpoint)[1]
+        self.assertEqual(current['my_waitlist']['status'],'OFFERED')
+        self.assertEqual(current['reserved'],1)
+        duration=server.date_value(current['my_waitlist']['offer_expires'])-server.now()
+        self.assertGreater(duration,timedelta(minutes=24))
+        self.assertLessEqual(duration,timedelta(minutes=25))
+        self.assertEqual(waiting.call(endpoint,'PATCH',{'status':'CANCELLED'})[0],403)
+        for _ in range(2):
+            code,item=self.host.call(endpoint,'PATCH',{'status':'CANCELLED','reason':'場地臨時關閉'})
+            self.assertEqual(code,200,item)
+            self.assertEqual(item['status'],'CANCELLED')
+            self.assertEqual(item['reserved'],0)
+        updated=waiting.call(endpoint)[1]
+        self.assertFalse(updated['checkin']['available'])
+        self.assertEqual(updated['my_waitlist']['status'],'EXPIRED')
+        self.assertEqual(len([item for item in waiting.call('/notifications')[1]['notifications'] if '已取消' in item['text']]),1)
+        self.assertEqual(self.host.call(endpoint,'PATCH',{'status':'OPEN'})[0],409)
+        self.assertEqual(self.host.call(endpoint+'/calendar.ics')[0],409)
+        self.assertEqual(self.host.call('/dashboard?tab=hosted&status=cancelled')[1]['pagination']['total'],1)
+
+    def test_search_location_format_and_deduplicated_page_counts(self):
+        code,item=self.host.call('/activities','POST',self.payload|{'is_online':True,'location':'讀書伺服器'})
+        self.assertEqual(code,200,item)
+        self.assertEqual(self.member.call('/activities?format=online&location=伺服器')[1]['pagination']['total'],1)
+        self.assertEqual(self.member.call('/activities?format=venue&location=伺服器')[1]['pagination']['total'],0)
+        filtered=self.member.call(f'/activities?exclude_ids={item["id"]}&page_size=1')[1]
+        self.assertEqual(filtered['pagination']['total'],1)
+        self.assertFalse(filtered['pagination']['has_more'])
+
+
+    def test_report_review_restriction_appeal_and_audit(self):
+        host_id=self.host.call('/me')[1]['user']['id']
+        admin_id=self.other.call('/me')[1]['user']['id']
+        with server.connect() as db:
+            db.execute("UPDATE members SET role='ADMIN' WHERE id=?",(admin_id,))
+        route=f'/activities/{self.id}/report'
+        body={'subject_id':host_id,'kind':'spam','description':'重複刊登，需要審查','evidence':'私人檢舉證據'}
+        self.assertEqual(Client(self.base).call(route,'POST',body)[0],401)
+        code,result=self.member.call(route,'POST',body)
+        self.assertEqual(code,200,result)
+        case=result['id']
+        self.assertEqual(self.member.call(route,'POST',body)[0],409)
+        self.assertEqual(self.host.call('/activities','POST',self.payload)[0],200)
+        self.assertEqual(self.host.call('/moderation/mine')[1]['decisions'],[])
+        self.assertEqual(self.host.call('/moderation/staff')[0],403)
+        self.assertEqual(self.member.call('/moderation/staff')[0],403)
+        self.assertNotIn('私人檢舉證據',json.dumps(self.member.call('/moderation/mine')[1],ensure_ascii=False))
+        self.assertIn('私人檢舉證據',json.dumps(self.other.call('/moderation/staff')[1],ensure_ascii=False))
+        review=f'/moderation/cases/{case}/review'
+        action={'decision':'ACTIONED','level':5,'reason':'審查說明','verified_evidence':'另行核實的紀錄'}
+        self.assertEqual(self.member.call(review,'POST',action)[0],403)
+        self.assertEqual(self.other.call(review,'POST',action)[0],409)
+        self.assertEqual(self.other.call(review,'POST',action|{'level':2,'verified_evidence':''})[0],400)
+        self.assertEqual(self.other.call(review,'POST',action|{'level':2})[0],200)
+        self.assertEqual(self.other.call(review,'POST',action|{'level':2})[0],409)
+        self.assertEqual(self.host.call('/activities','POST',self.payload)[0],403)
+        self.assertEqual(self.host.call('/activity-series','POST',{})[0],403)
+        self.assertEqual(self.host.call(f'/activities/{self.id}/copy','POST',{})[0],403)
+        case_base=f'/moderation/cases/{case}'
+        self.assertEqual(self.member.call(case_base+'/appeal','POST',{'note':'冒用申訴'})[0],404)
+        self.assertEqual(self.host.call(case_base+'/appeal','POST',{'note':'提出核對資料'})[0],200)
+        self.assertEqual(self.host.call('/activities','POST',self.payload)[0],403)
+        self.assertEqual(self.other.call(case_base+'/appeal-review','POST',{'decision':'REVOKED','reason':'目前證據不足'})[0],200)
+        self.assertEqual(self.host.call('/activities','POST',self.payload)[0],200)
+        my=self.host.call('/moderation/mine')[1]['decisions'][0]
+        self.assertEqual(my['state'],'REVOKED')
+        self.assertNotIn('reporter_id',my)
+        self.assertNotIn('evidence',my)
+        self.assertEqual(len(self.other.call('/moderation/staff')[1]['audit']),3)
+
+    def test_attendance_confirmation_requires_membership_and_resets_when_rescheduled(self):
+        path=f'/activities/{self.id}'
+        self.assertEqual(self.member.call(path+'/rsvp','POST',{'confirmed':True})[0],403)
+        self.review(self.apply(self.member))
+        self.assertEqual(self.member.call(path+'/rsvp','POST',{'confirmed':True})[0],200)
+        self.assertTrue(self.member.call(path)[1]['my_rsvp'])
+        self.assertTrue(next(p for p in self.host.call(path)[1]['participations'] if p['role']!='HOST')['rsvp'])
+        shifted={key:(server.date_value(self.payload[key])+timedelta(hours=1)).isoformat() for key in ('start','end','deadline')}
+        self.assertEqual(self.host.call(path,'PATCH',self.payload|shifted)[0],200)
+        self.assertFalse(self.member.call(path)[1]['my_rsvp'])
+        self.assertEqual(self.host.call(path+'/report','POST',{'subject_id':self.member.call('/me')[1]['user']['id'],'kind':'no_show','description':'未查證'})[0],409)
+        self.assertEqual(self.host.call(path)[1]['host_reliability']['confirmed_absences'],0)
+
+
+    def test_chat_membership_announcement_deduplication_and_message_report(self):
+        route=f'/activities/{self.id}/chat'
+        key='09982cda-10ab-46e8-92b5-6722b176175c'
+        notice={'kind':'announcement','message':'集合點改到第二入口','request_id':key}
+        self.assertEqual(self.member.call(route)[0],403)
+        self.review(self.apply(self.member))
+        self.assertEqual(self.member.call(route,'POST',notice)[0],403)
+        self.assertEqual(self.other.call(route)[0],403)
+        code,item=self.host.call(route,'POST',notice)
+        self.assertEqual(code,200,item)
+        self.assertEqual(self.host.call(route,'POST',notice)[1]['id'],item['id'])
+        self.assertEqual(self.host.call(route,'POST',notice|{'message':'不同內容'})[0],409)
+        self.assertEqual(self.member.call(route+'/pin','PATCH',{'message_id':item['id']})[0],403)
+        self.assertEqual(self.host.call(route+'/pin','PATCH',{'message_id':item['id']})[0],200)
+        self.assertEqual(self.member.call(route)[1]['pinned']['body'],notice['message'])
+        self.assertEqual(sum('有新公告' in x['text'] for x in self.member.call('/notifications')[1]['notifications']),1)
+        self.assertEqual(self.member.call(f'/activities/{self.id}/report','POST',{
+            'kind':'misinformation','description':'公告有疑義','message_id':item['id']
+        })[0],200)
+        self.assertEqual(self.host.call(f'/activities/{self.id}','PATCH',{'status':'CANCELLED'})[0],200)
+        self.assertEqual(self.member.call(route)[0],200)
+        self.assertEqual(self.host.call(route,'POST',notice)[0],409)
+
+    def test_calendar_and_conflict_only_include_members_own_active_timed_events(self):
+        self.review(self.apply(self.member))
+        month=self.payload['start'][:7]
+        self.assertEqual(len(self.member.call('/calendar?month='+month)[1]['items']),1)
+        self.assertEqual(self.other.call('/calendar?month='+month)[1]['items'],[])
+        code,same_time=self.host.call('/activities','POST',self.payload|{'title':'時間重疊測試'})
+        self.assertEqual(code,200,same_time)
+        self.assertEqual([x['id'] for x in self.member.call(f'/activities/{same_time["id"]}')[1]['schedule_conflicts']],[self.id])
+        self.assertEqual(self.other.call(f'/activities/{same_time["id"]}')[1]['schedule_conflicts'],[])
+        self.assertEqual(self.host.call(f'/activities/{self.id}','PATCH',{'status':'CANCELLED'})[0],200)
+        self.assertEqual(self.member.call('/calendar?month='+month)[1]['items'],[])
+
+
+    def test_late_cancellation_releases_seat_without_trust_penalty(self):
+        endpoint=f'/activities/{self.id}'
+        self.assertEqual(self.host.call(endpoint,'PATCH',self.payload|{'cancel_notice_minutes':2880})[0],200)
+        self.review(self.apply(self.member))
+        person=self.member.call(endpoint)[1]['my_participation']
+        self.assertEqual(self.member.call(f'/participations/{person["id"]}/leave','POST',{})[0],200)
+        history=self.member.call('/dashboard?tab=participations')[1]['items'][0]
+        self.assertEqual(history['exit_timing'],'LATE')
+        self.assertIsNotNone(history['exited_at'])
+        self.assertEqual(self.host.call(endpoint)[1]['remaining'],1)
+        self.assertEqual(self.member.call('/moderation/mine')[1]['decisions'],[])
+        shifted={key:(server.date_value(self.payload[key])+timedelta(days=1)).isoformat() for key in ('start','end','deadline')}
+        code,item=self.host.call(endpoint,'PATCH',self.payload|shifted)
+        self.assertEqual(code,200,item)
+        self.assertIsNotNone(item['rescheduled_at'])
+        self.assertEqual(item['cancel_notice_minutes'],2880)
+        self.assertTrue(self.member.call(endpoint)[1]['joinable'])
+
+    def test_static_asset_revalidates_and_html_stays_uncached(self):
+        with urllib.request.urlopen(self.base+'/quick_create.css') as response:
+            etag=response.headers.get('ETag')
+            self.assertTrue(etag)
+            self.assertEqual(response.headers['Cache-Control'],'no-cache')
+        request=urllib.request.Request(self.base+'/quick_create.css',headers={'If-None-Match':etag})
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            urllib.request.urlopen(request)
+        self.assertEqual(error.exception.code,304)
+        self.assertEqual(error.exception.read(),b'')
+        with urllib.request.urlopen(self.base+'/') as response:
+            self.assertEqual(response.headers['Cache-Control'],'no-store')
+
 
 
 if __name__ == '__main__':

@@ -15,10 +15,14 @@ import queue_crypto
 
 TABLES=('members','sessions','session_records','mail_jobs','auth_limits','password_attempts',
  'password_reset_tokens','password_reset_limits','email_tokens','activities','applications',
- 'participations','waitlist_entries','favorites','category_follows','attendance','activity_series','series_occurrences','checkin_tickets','notifications','notification_settings','mail_payloads')
+ 'participations','waitlist_entries','favorites','category_follows','attendance','activity_series','series_occurrences','checkin_tickets','notifications','notification_settings','mail_payloads','activity_composition','activity_creation_requests','moderation_cases','moderation_audit','moderation_policy','participation_confirmations','activity_messages','poll_options','poll_votes','member_blocks','event_feedback','activity_covers','case_attachments','image_upload_budget')
 ENGAGEMENT_TABLES={'waitlist_entries','favorites','category_follows','attendance'}
 EVENT_TABLES={'activity_series','series_occurrences','checkin_tickets'}
-NEW_TABLES=ENGAGEMENT_TABLES|EVENT_TABLES
+COMPOSITION_TABLES={'activity_composition','activity_creation_requests'}
+MODERATION_TABLES={'moderation_cases','moderation_audit','moderation_policy','participation_confirmations'}
+COMMUNITY_TABLES={'activity_messages'}
+V3_TABLES={'poll_options','poll_votes','member_blocks','event_feedback','activity_covers','case_attachments','image_upload_budget'}
+NEW_TABLES=V3_TABLES|ENGAGEMENT_TABLES|EVENT_TABLES|COMPOSITION_TABLES|MODERATION_TABLES|COMMUNITY_TABLES
 LEGACY_TABLES=set(TABLES)-NEW_TABLES
 FORMAT='joinnow-postgres-backup-v1'
 
@@ -28,7 +32,7 @@ def snapshot_sqlite(path):
     source=sqlite3.connect(path.as_uri()+'?mode=ro',uri=True);source.row_factory=sqlite3.Row
     try:
         source.execute('BEGIN')
-        if source.execute('PRAGMA user_version').fetchone()[0] not in (10,11,12):raise ValueError('Upgrade SQLite source to version 10 first')
+        if source.execute('PRAGMA user_version').fetchone()[0] not in (10,11,12,13,14,15,16,17,18):raise ValueError('Unsupported SQLite schema version')
         if source.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or source.execute('PRAGMA foreign_key_check').fetchall():raise ValueError('Source integrity check failed')
         existing=set(database.table_names(source))
         tables={name:([dict(row) for row in source.execute('SELECT * FROM "'+name+'"')] if name in existing else []) for name in TABLES if name!='mail_payloads'}
@@ -69,7 +73,7 @@ def read_export(path):
 def import_snapshot(payload,revoke_sessions=True,disable_demo_logins=False):
     if payload.get('format')!=FORMAT or payload.get('queue_key_id')!=queue_crypto.key_id():raise ValueError('Wrong backup format or encryption key')
     tables=dict(payload.get('tables',{}))
-    if set(tables) in (LEGACY_TABLES,LEGACY_TABLES|ENGAGEMENT_TABLES):tables.update({name:[] for name in set(TABLES)-set(tables)})
+    if set(tables) in (LEGACY_TABLES,LEGACY_TABLES|ENGAGEMENT_TABLES,LEGACY_TABLES|ENGAGEMENT_TABLES|EVENT_TABLES,set(TABLES)-V3_TABLES-MODERATION_TABLES-COMMUNITY_TABLES,set(TABLES)-V3_TABLES-COMMUNITY_TABLES,set(TABLES)-V3_TABLES):tables.update({name:[] for name in set(TABLES)-set(tables)})
     if set(tables)!=set(TABLES) or any(not isinstance(rows,list) for rows in tables.values()):raise ValueError('Invalid backup tables')
     # Validate payload authentication before any target writes.
     payload_ids=set()

@@ -26,6 +26,12 @@ import auth_guard
 import pagination
 import engagement
 import event_tools
+import composition
+import moderation
+import community
+import polls
+import interactions
+import media
 import mail_queue
 import operations
 import proxy_source
@@ -101,7 +107,11 @@ def initialize():
         db.executescript((ROOT / 'schema.sql').read_text(encoding='utf-8'))
         # Additive migration for databases created by the original MVP.
         columns = {r['name'] for r in db.execute('PRAGMA table_info(activities)')}
-        for name, definition in [('latitude', 'REAL'), ('longitude', 'REAL'), ('is_online', 'INTEGER NOT NULL DEFAULT 0')]:
+        for name, definition in [('latitude', 'REAL'), ('longitude', 'REAL'), ('is_online', 'INTEGER NOT NULL DEFAULT 0'),
+            ('approval_required','INTEGER NOT NULL DEFAULT 1 CHECK(approval_required IN (0,1))'),
+            ('offer_minutes','INTEGER NOT NULL DEFAULT 1440 CHECK(offer_minutes BETWEEN 15 AND 1440)'),
+            ('cancelled_at','TEXT'),('cancellation_reason','TEXT'),('rescheduled_at','TEXT'),
+            ('cancel_notice_minutes','INTEGER NOT NULL DEFAULT 0 CHECK(cancel_notice_minutes BETWEEN 0 AND 10080)')]:
             if name not in columns:
                 db.execute(f'ALTER TABLE activities ADD COLUMN {name} {definition}')
         columns={r['name'] for r in db.execute('PRAGMA table_info(notifications)')}
@@ -114,8 +124,16 @@ def initialize():
             db.execute('ALTER TABLE members ADD COLUMN password_changed_at TEXT')
         if 'email_verified_at' not in {r['name'] for r in db.execute('PRAGMA table_info(members)')}:
             db.execute('ALTER TABLE members ADD COLUMN email_verified_at TEXT')
+        if 'role' not in {r['name'] for r in db.execute('PRAGMA table_info(members)')}:
+            db.execute("ALTER TABLE members ADD COLUMN role TEXT NOT NULL DEFAULT 'USER' CHECK(role IN ('USER','MODERATOR','ADMIN'))")
+        if 'source' not in {r['name'] for r in db.execute('PRAGMA table_info(attendance)')}:
+            db.execute("ALTER TABLE attendance ADD COLUMN source TEXT NOT NULL DEFAULT 'MANUAL' CHECK(source IN ('MANUAL','QR'))")
+        legacy_participation={r['name'] for r in db.execute('PRAGMA table_info(participations)')}
+        for name, definition in [('exited_at','TEXT'),('exit_timing',"TEXT CHECK(exit_timing IN ('EARLY','LATE'))")]:
+            if name not in legacy_participation:
+                db.execute(f'ALTER TABLE participations ADD COLUMN {name} {definition}')
         session_manager.initialize(db)
-        db.execute('PRAGMA user_version=12')
+        db.execute('PRAGMA user_version=18')
 
 
 def required(data, key, limit=200):
@@ -135,7 +153,7 @@ def date_value(value):
 
 def validate_activity(data):
     result = {key: required(data, key, 4000 if key in ('description', 'conditions') else 200)
-              for key in ('title', 'description', 'category', 'location', 'start', 'end', 'deadline', 'urgency')}
+              for key in ('title', 'description', 'category', 'location', 'deadline', 'urgency')}
     result['conditions'] = str(data.get('conditions', ''))[:2000]
     online = data.get('is_online', False)
     if not isinstance(online, bool):
@@ -148,8 +166,27 @@ def validate_activity(data):
     capacity = data.get('capacity')
     if isinstance(capacity, bool) or not isinstance(capacity, int) or not 2 <= capacity <= 500:
         raise Problem('總名額須為 2 至 500 的整數（包含發起人）')
-    result['capacity'] = capacity
-    start, end, deadline = (date_value(result[k]) for k in ('start', 'end', 'deadline'))
+    approval = data.get('approval_required', True)
+    minutes = data.get('offer_minutes', 1440)
+    if type(approval) is not bool:
+        raise Problem('請選擇有效的報名方式')
+    if type(minutes) is not int or not 15 <= minutes <= 1440:
+        raise Problem('候補保留時間須介於 15 至 1,440 分鐘')
+    cancel_notice=data.get('cancel_notice_minutes',0)
+    if type(cancel_notice) is not int or not 0<=cancel_notice<=10080:
+        raise Problem('建議取消期限須介於 0 至 10,080 分鐘')
+    result.update(capacity=capacity,approval_required=int(approval),offer_minutes=minutes,cancel_notice_minutes=cancel_notice)
+    pending = data.get('time_pending', False)
+    if type(pending) is not bool:
+        raise Problem('請選擇有效的活動時間方式')
+    deadline = date_value(result['deadline'])
+    if pending:
+        if data.get('start') not in ('', None) or data.get('end') not in ('', None):
+            raise Problem('時間待協調的邀約請勿提供固定活動時間')
+        if not now() < deadline <= now()+timedelta(days=30):
+            raise Problem('邀約截止須在未來 30 天內')
+        return result | {'start': '', 'end': '', 'deadline': deadline.isoformat(timespec='seconds')}
+    start, end = (date_value(data.get(key)) for key in ('start', 'end'))
     if start >= end or deadline > start or deadline <= now():
         raise Problem('截止時間須在未來且不晚於開始時間，結束時間須晚於開始時間')
     for key, value in zip(('start', 'end', 'deadline'), (start, end, deadline)):
@@ -167,6 +204,8 @@ def activity(db, activity_id):
     if row is None:
         raise Problem('找不到活動', 404)
     result = dict(row)
+    if result['cancelled_at']:
+        result['status']='CANCELLED'
     result['reserved'] = engagement.reserved(db, activity_id, now())
     result['remaining'] = max(0,result['capacity'] - result['confirmed'] - result['reserved'])
     result['joinable'] = result['status'] == 'OPEN' and date_value(result['deadline']) > now() and result['remaining'] > 0
@@ -180,6 +219,7 @@ def publish_activity(db,user,fields,follow=True):
     db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,?,'HOST')",(aid,user['id']))
     if follow:
         for follower in db.execute('SELECT member_id FROM category_follows WHERE category=? AND member_id<>?',(fields['category'],user['id'])).fetchall():
+            if interactions.blocked(db,user['id'],follower['member_id']):continue
             notify(db,follower['member_id'],aid,f'你追蹤的「{fields["category"]}」有新活動：{fields["title"]}',event_key=f'follow:{aid}:{follower["member_id"]}',kind='activity')
     return activity(db,aid)
 
@@ -197,6 +237,7 @@ def ensure_host(a, user):
 def reminder_tick():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
+        db.execute('DELETE FROM case_attachments WHERE expires<=?',(stamp(),))
         engagement.maintain(db,now(),notify)
         inbox.generate_reminders(db,now(),activity,notify)
 
@@ -243,6 +284,10 @@ class Handler(BaseHTTPRequestHandler):
     def dispatch(self):
         try:
             path = urlsplit(self.path).path
+            if path == '/versionz' and self.command in ('GET', 'HEAD'):
+                revision = os.environ.get('RENDER_GIT_COMMIT') or os.environ.get('JOINNOW_REVISION', '')
+                self.send_json({'service': 'JoinNow', 'revision': revision if re.fullmatch('[a-f0-9]{40}', revision) else None})
+                return
             if path in ('/healthz','/readyz') and self.command in ('GET','HEAD'):
                 healthy=True
                 try:
@@ -261,17 +306,28 @@ class Handler(BaseHTTPRequestHandler):
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
                          '/host_flow.js': ('host_flow.js','text/javascript'), '/publishing.js': ('publishing.js','text/javascript'), '/journey.js': ('journey.js','text/javascript'), '/journey.css': ('journey.css','text/css'), '/event_tools.js': ('event_tools.js','text/javascript'), '/event_tools.css': ('event_tools.css','text/css'), '/vendor-jsqr.js': ('vendor-jsqr.js','text/javascript'), '/engagement.js': ('engagement.js','text/javascript'), '/engagement.css': ('engagement.css','text/css'), '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
+                files['/coordination.js']=('coordination.js','text/javascript')
+                files.update({'/moderation.js':('moderation.js','text/javascript'),'/community.js':('community.js','text/javascript')})
+                files.update({'/quick_create.js':('quick_create.js','text/javascript'),'/quick_create.css':('quick_create.css','text/css')})
                 files.update({'/favicon.svg':('favicon.svg','image/svg+xml'),'/favicon.ico':('favicon.ico','image/x-icon'),'/favicon-32.png':('favicon-32.png','image/png'),'/apple-touch-icon.png':('apple-touch-icon.png','image/png')})
                 if path not in files:
                     raise Problem('找不到頁面', 404)
                 file, mime = files[path]
                 body = (ROOT / 'static' / file).read_bytes()
+                etag = '"' + hashlib.sha256(body).hexdigest() + '"' if file!='index.html' else None
+                if etag and self.headers.get('If-None-Match')==etag:
+                    self.send_response(304)
+                    self.send_header('ETag',etag)
+                    self.send_header('Cache-Control','no-cache')
+                    self.end_headers()
+                    return
                 self.send_response(200)
                 self.send_header('Content-Type', mime + ('; charset=utf-8' if mime.startswith('text/') or mime=='image/svg+xml' else ''))
                 self.send_header('Content-Length', str(len(body)))
                 self.send_header('Referrer-Policy','no-referrer')
-                self.send_header('Cache-Control','no-store')
-                self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
+                self.send_header('Cache-Control','no-cache' if etag else 'no-store')
+                if etag:self.send_header('ETag',etag)
+                self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-3oFxofzq3N//6J8H86e9ul4WT2OkJrtonB66gn/TLJw='; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
                 self.end_headers()
                 if self.command != 'HEAD':self.wfile.write(body)
                 return
@@ -284,7 +340,8 @@ class Handler(BaseHTTPRequestHandler):
                 if self.headers.get('X-JoinNow') != '1' or (origin and urlsplit(origin).netloc != self.headers.get('Host')):
                     raise Problem('請從 JoinNow 網站送出操作', 403)
                 length = int(self.headers.get('Content-Length', '0'))
-                if not 0 <= length <= 20000:
+                limit=2_800_000 if media.PATH.fullmatch(path) else 20_000
+                if not 0 <= length <= limit:
                     raise Problem('資料過大', 413)
                 data = json.loads(self.rfile.read(length) or '{}')
                 if not isinstance(data, dict):
@@ -326,7 +383,7 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection=True
         except auth_guard.Blocked as error:
             self.send_json({'error':error.message,'code':'auth_rate_limited','action':error.action,'scope':error.scope,'retry_after':error.retry_after},429,retry_after=error.retry_after)
-        except (Problem,engagement.EngagementError) as error:
+        except (Problem,engagement.EngagementError,composition.CompositionError) as error:
             self.send_json({'error': error.message}, error.status)
         except (recovery.RecoveryError,session_manager.SessionError) as error:
             self.send_json({'error':error.message},error.status)
@@ -360,6 +417,12 @@ class Handler(BaseHTTPRequestHandler):
             bound=self.server.server_address
             cfg=recovery.configuration(f'http://127.0.0.1:{bound[1]}',recovery.loopback(bound[0]) and recovery.loopback(self.client_ip()))
             return email_account.confirm(db,data,cfg,DB_PATH.parent/'reset-mail',stamp)
+        image_match=media.PATH.fullmatch(path)
+        if image_match:
+            if method!='GET':
+                if not user:raise Problem('請先登入',401)
+                moderation.enforce(db,user,path,method,stamp(),data)
+            return media.route(db,image_match,method,data,user,now(),activity)
         if path == '/api/me' and method == 'GET':
             return {'user': self.public_user(user) if user else None, 'categories': CATEGORIES}
         if path == '/api/draft/config' and method == 'GET':
@@ -403,14 +466,38 @@ class Handler(BaseHTTPRequestHandler):
             return {'user': self.public_user(user)}, session_cookie(token)
         if path in ('/api/activities', '/api/recommendations') and method == 'GET':
             q = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
-            items = pagination.catalog(db,now())
+            simple_page=(path=='/api/activities' and not user and
+                         set(q)<={'category','page','page_size','sort'} and q.get('sort','time')=='time')
+            window=pagination.bounds(q) if simple_page else None
+            items=pagination.catalog(db,now(),q.get('category',''),window)
+            if user:
+                hidden_hosts=interactions.peers(db,user['id'])
+                items=[a for a in items if a['host_id'] not in hidden_hosts]
             for key in ('category', 'urgency'):
                 if q.get(key):
                     items = [a for a in items if a[key] == q[key]]
             if q.get('q'):
                 items = [a for a in items if q['q'].casefold() in ' '.join(str(a[k]) for k in ('title', 'description', 'location')).casefold()]
+            if q.get('location'):
+                query = q['location'].strip().casefold()
+                items = [a for a in items if query in a['location'].casefold()]
+            form = q.get('format','')
+            if form not in ('','online','venue'):
+                raise Problem('活動形式無效')
+            if form:
+                items = [a for a in items if bool(a['is_online']) == (form=='online')]
+            if q.get('exclude_ids'):
+                ids=q['exclude_ids'].split(',')
+                if len(ids)>20 or any(not re.fullmatch(r'[1-9][0-9]{0,12}', item) for item in ids):
+                    raise Problem('排除的活動識別碼無效')
+                excluded={int(item) for item in ids}
+                items=[a for a in items if a['id'] not in excluded]
             if q.get('date'):
-                items = [a for a in items if a['start'][:10] == q['date']]
+                if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',q['date']):
+                    raise Problem('請輸入有效的活動日期')
+                day = date_value(q['date'])
+                tomorrow = day + timedelta(days=1)
+                items = [a for a in items if a['start'] and date_value(a['start']) < tomorrow and date_value(a['end']) > day]
             if q.get('min_remaining'):
                 items = [a for a in items if a['remaining'] >= int(q['min_remaining'])]
             lower=date_value(q['from']) if q.get('from') else None
@@ -418,9 +505,9 @@ class Handler(BaseHTTPRequestHandler):
             if lower is not None and upper is not None and lower>=upper:
                 raise Problem('搜尋結束時間須晚於開始時間')
             if lower is not None:
-                items = [a for a in items if date_value(a['end']) > lower]
+                items = [a for a in items if a['end'] and date_value(a['end']) > lower]
             if upper is not None:
-                items = [a for a in items if date_value(a['start']) < upper]
+                items = [a for a in items if a['start'] and date_value(a['start']) < upper]
             if q.get('open') == '1':
                 items = [a for a in items if a['joinable'] or a.get('waitlist_available')]
             origin = coordinates(q.get('latitude'), q.get('longitude'))
@@ -435,7 +522,9 @@ class Handler(BaseHTTPRequestHandler):
             items, unknown = locate(items, origin, radius, q.get('include_online', '1') == '1')
             meta = {'unknown_coordinates_excluded': unknown, 'has_origin': bool(origin), 'radius_km': radius,
                     'distance_note': '直線距離估算，非導航路程；區域參考點不代表場館入口。'}
-            if sort == 'recommended':
+            highlights=[]
+            home=path=='/api/activities' and q.get('home')=='1' and sort=='time'
+            if sort=='recommended' or home:
                 preferences = json.loads(user['preferences']) if user else {}
                 history, blocked, occupied = set(), set(), []
                 if user:
@@ -444,29 +533,42 @@ class Handler(BaseHTTPRequestHandler):
                     for r in db.execute("SELECT a.*,p.status participation_status FROM participations p JOIN activities a ON a.id=p.activity_id WHERE p.member_id=?", (user['id'],)):
                         if r['participation_status'] == 'ACTIVE':
                             blocked.add(r['id'])
-                            if r['status'] != 'COMPLETED' and date_value(r['end']) > now():
+                            if r['status'] != 'COMPLETED' and r['end'] and date_value(r['end']) > now():
                                 occupied.append(dict(r))
                             if r['status'] == 'COMPLETED' and r['host_id'] != user['id']:
                                 history.add(r['category'])
-                items, conflicts = recommend(items, preferences, history, blocked, occupied, now())
+                ranked, conflicts = recommend(items, preferences, history, blocked, occupied, now())
                 meta.update(personalized=bool(user and (preferences.get('categories') or preferences.get('from') or history)),
                             conflicts_excluded=conflicts, rule_version='rules-v1',
                             missing_signals=([ '設定興趣讓推薦更貼近你' ] if not preferences.get('categories') else []) +
                             ([ '設定空閒時段以配對活動時間' ] if not preferences.get('from') else []) +
                             ([ '設定探索起點以計算附近活動' ] if not origin else []))
                 favorites={r[0] for r in db.execute('SELECT activity_id FROM favorites WHERE member_id=?',(user['id'],))} if user else set()
-                for item in items:item['saved']=item['id'] in favorites
+                for item in ranked:item['saved']=item['id'] in favorites
                 if path.endswith('recommendations'):
                     limit = int(number(q.get('limit', 3), 1, 20, '推薦筆數'))
-                    return {'recommendations': items[:limit], 'total': len(items), 'meta': meta}
+                    return {'recommendations': ranked[:limit], 'total': len(ranked), 'meta': meta}
+                if home:
+                    highlights=ranked[:3]
+                    excluded={item['id'] for item in highlights}
+                    items=[item for item in items if item['id'] not in excluded]
+                else:
+                    items=ranked
             elif sort == 'distance':
                 items.sort(key=lambda a: (a['distance_km'] is None, a['distance_km'] or 0, a['start'], a['id']))
             elif sort == 'remaining':
                 items.sort(key=lambda a: (-a['remaining'], a['start'], a['id']))
             saved_ids={r[0] for r in db.execute('SELECT activity_id FROM favorites WHERE member_id=?',(user['id'],))} if user else set()
             for item in items:item['saved']=item['id'] in saved_ids
-            page,paging=pagination.cut(items,q)
-            return {'activities':page,'meta':meta,'pagination':paging}
+            if simple_page:
+                category=q.get('category')
+                total=db.execute('SELECT COUNT(*) FROM activities WHERE category=?',(category,)).fetchone()[0] if category else db.execute('SELECT COUNT(*) FROM activities').fetchone()[0]
+                page,paging=items,pagination.metadata(total,*window)
+            else:
+                page,paging=pagination.cut(items,q)
+            result={'activities':page,'meta':meta,'pagination':paging}
+            if home:result['recommendations']=highlights
+            return result
         match = re.fullmatch(r'/api/activities/(\d+)', path)
         if match and method == 'GET':
             a = activity(db, int(match[1]))
@@ -477,9 +579,19 @@ class Handler(BaseHTTPRequestHandler):
             a['my_participation'] = dict(p) if user and (p := db.execute("SELECT * FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'", (a['id'], user['id'])).fetchone()) else None
             if user and a['host_id'] == user['id']:
                 a['applications'] = [dict(r) for r in db.execute('SELECT j.*,m.name FROM applications j JOIN members m ON m.id=j.member_id WHERE activity_id=? ORDER BY j.id DESC', (a['id'],))]
-                a['participations'] = [dict(r) for r in db.execute('SELECT p.*,m.name FROM participations p JOIN members m ON m.id=p.member_id WHERE activity_id=?', (a['id'],))]
+                a['participations'] = [dict(r) for r in db.execute('SELECT p.*,m.name,EXISTS(SELECT 1 FROM participation_confirmations c WHERE c.participation_id=p.id) rsvp FROM participations p JOIN members m ON m.id=p.member_id WHERE activity_id=?', (a['id'],))]
+            a['has_cover']=bool(db.execute('SELECT 1 FROM activity_covers WHERE activity_id=?',(a['id'],)).fetchone())
+            a['has_poll']=bool(db.execute('SELECT 1 FROM poll_options WHERE activity_id=?',(a['id'],)).fetchone())
             engagement.decorate(db,a,user,now())
             event_tools.decorate(db,a,user,now())
+            a['host_reliability']=moderation.reliability(db,a['host_id'])
+            a['my_rsvp']=False
+            if user:
+                a['schedule_conflicts']=community.conflicts(db,a,user['id'])
+                a['report_targets']=moderation.targets(db,a,user)
+                person=a['my_participation']
+                if person:
+                    a['my_rsvp']=bool(db.execute('SELECT 1 FROM participation_confirmations WHERE participation_id=?',(person['id'],)).fetchone())
             return a
         # Logout also clears an already expired/revoked browser credential.
         if path == '/api/logout' and method == 'POST':
@@ -488,8 +600,39 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}, session_cookie('',0)
         if not user:
             raise Problem('請先登入', 401)
+        moderation.enforce(db,user,path,method,stamp(),data)
+        poll = polls.PATH.fullmatch(path)
+        if poll:
+            return polls.route(db,poll,method,data,user,now(),activity,notify,engagement.sync)
+        social = interactions.route(db,path,method,data,user,now(),activity)
+        if social is not interactions.UNHANDLED:
+            return social
+        moderation_result=moderation.route(db,path,method,data,user,now(),activity,notify)
+        if moderation_result is not moderation.UNHANDLED:return moderation_result
+        if path=='/api/calendar' or '/chat' in path:
+            query={k:v[0] for k,v in parse_qs(urlsplit(self.path).query).items()}
+            community_result=community.route(db,path,method,data,user,now(),activity,notify,query)
+            if community_result is not community.UNHANDLED:return community_result
+        rsvp_match=re.fullmatch(r'/api/activities/(\d+)/rsvp',path)
+        if rsvp_match and method=='POST':
+            a=activity(db,int(rsvp_match[1]))
+            if a['status'] in ('CANCELLED','COMPLETED') or not a['start'] or date_value(a['start'])<=now():
+                raise Problem('出席確認只在已確定時間的活動開始前開放',409)
+            person=db.execute("SELECT id FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'",(a['id'],user['id'])).fetchone()
+            if not person:raise Problem('只有已加入的夥伴可確認出席',403)
+            if type(data.get('confirmed')) is not bool:raise Problem('請提供有效的出席確認狀態')
+            if data['confirmed']:
+                db.execute('INSERT OR IGNORE INTO participation_confirmations VALUES(?,?)',(person['id'],stamp()))
+            else:
+                db.execute('DELETE FROM participation_confirmations WHERE participation_id=?',(person['id'],))
+            return {'ok':True,'confirmed':data['confirmed']}
+        creation_result=composition.route(db,path,method,data,user['id'],stamp(),CATEGORIES)
+        if creation_result is not composition.UNHANDLED:return creation_result
         tool_result=event_tools.route(db,path,method,data,user,now(),activity,notify,validate_activity,publish_activity)
-        if tool_result is not event_tools.UNHANDLED:return tool_result
+        if tool_result is not event_tools.UNHANDLED:
+            if path == '/api/activity-series' and method == 'POST':
+                composition.clear_draft(db,user['id'],data.get('draft_revision'))
+            return tool_result
         feature_result=engagement.route(db,path,method,data,user,now(),os.environ.get('JOINNOW_PUBLIC_URL') or f'http://127.0.0.1:{self.server.server_port}',activity,notify,CATEGORIES)
         if feature_result is not engagement.UNHANDLED:return feature_result
         if path in ('/api/email/status','/api/email/verify/request','/api/email/change/request','/api/email/change/cancel'):
@@ -565,30 +708,73 @@ class Handler(BaseHTTPRequestHandler):
             db.execute('UPDATE members SET name=?,preferences=?,bio=? WHERE id=?', (name, json.dumps(prefs, ensure_ascii=False),bio.strip(), user['id']))
             return {'ok': True,'user':self.public_user(db.execute('SELECT * FROM members WHERE id=?',(user['id'],)).fetchone())}
         if path == '/api/activities' and method == 'POST':
-            return publish_activity(db,user,validate_activity(data))
+            key = data.get('request_id')
+            if key is not None and (not isinstance(key, str) or not re.fullmatch(r'[0-9a-f-]{36}', key)):
+                raise Problem('發布識別碼格式不正確')
+            fingerprint = hashlib.sha256(json.dumps(
+                {k:v for k,v in data.items() if k not in ('draft_revision','request_id')},
+                sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            if key:
+                previous = db.execute('SELECT fingerprint,activity_id FROM activity_creation_requests WHERE member_id=? AND request_id=?',
+                                      (user['id'], key)).fetchone()
+                if previous:
+                    if not hmac.compare_digest(previous['fingerprint'],fingerprint):
+                        raise Problem('發布內容已變更，請重新確認',409)
+                    return activity(db,previous['activity_id'])
+            result = publish_activity(db,user,validate_activity(data))
+            if 'poll_options' in data:
+                polls.configure(db,result,data['poll_options'],now())
+            if key:
+                db.execute('INSERT INTO activity_creation_requests VALUES(?,?,?,?)',
+                           (user['id'],key,fingerprint,result['id']))
+            composition.clear_draft(db,user['id'],data.get('draft_revision'))
+            return result
         if match and method == 'PATCH':
             a = activity(db, int(match[1]))
             ensure_host(a, user)
+            if a['status']=='CANCELLED':
+                if data.get('status')=='CANCELLED':return a
+                raise Problem('已取消的活動無法修改',409)
             if a['status'] == 'COMPLETED':
                 raise Problem('已完成的活動無法修改', 409)
             if 'status' in data:
-                if data['status'] not in ('OPEN', 'CLOSED', 'COMPLETED'):
+                if data['status'] not in ('OPEN', 'CLOSED', 'COMPLETED','CANCELLED'):
                     raise Problem('活動狀態無效')
                 if data['status'] == 'OPEN' and (date_value(a['deadline']) <= now()):
                     raise Problem('額滿或逾期活動不能恢復招募', 409)
+                if data['status']=='COMPLETED' and not a['start']:
+                    raise Problem('請先確認活動時間，再標記完成',409)
                 if data['status']==a['status']:
                     return a
+                if data['status']=='CANCELLED':
+                    reason=data.get('reason','')
+                    if not isinstance(reason,str) or len(reason)>500:
+                        raise Problem('取消原因最多 500 字')
+                    db.execute("UPDATE activities SET status='CLOSED',cancelled_at=?,cancellation_reason=? WHERE id=?",
+                               (stamp(),reason.strip(),a['id']))
+                    for guest in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND role<>'HOST' AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING' UNION SELECT member_id FROM waitlist_entries WHERE activity_id=? AND status IN ('WAITING','APPROVED','OFFERED')", (a['id'],a['id'],a['id'])):
+                        notice=f'「{a["title"]}」已取消。'+(reason.strip() if reason.strip() else '')
+                        notify(db,guest['member_id'],a['id'],notice,event_key=f'cancel:{a["id"]}:{guest["member_id"]}',kind='activity')
+                    db.execute("UPDATE waitlist_entries SET status='EXPIRED',updated=?,offer_expires=NULL WHERE activity_id=? AND status IN ('WAITING','APPROVED','OFFERED')",(stamp(),a['id']))
+                    db.execute('DELETE FROM checkin_tickets WHERE participation_id IN (SELECT id FROM participations WHERE activity_id=?)',(a['id'],))
+                    return activity(db,a['id'])
                 db.execute('UPDATE activities SET status=? WHERE id=?', (data['status'], a['id']))
                 label={'OPEN':'恢復招募','CLOSED':'關閉招募','COMPLETED':'標記為完成'}[data['status']]
                 for p in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING'", (a['id'],a['id'])).fetchall():
                     notify(db, p['member_id'], a['id'], f'「{a["title"]}」已{label}。',kind='activity')
             else:
-                fields = validate_activity(data)
+                fields = validate_activity({'approval_required':bool(a['approval_required']),'offer_minutes':a['offer_minutes'],'cancel_notice_minutes':a['cancel_notice_minutes']} | data)
+                if not fields['start'] and a['start']:
+                    raise Problem('已定時間的活動請直接修改日期與時間',409)
                 if fields['capacity'] < a['confirmed'] + a['reserved']:
                     raise Problem('總名額不得少於已確認與遞補保留人數', 409)
                 changed=[k for k in fields if fields[k]!=a[k]]
                 if not changed:
                     return a
+                if 'start' in changed or 'end' in changed:
+                    if a['start']:
+                        db.execute('UPDATE activities SET rescheduled_at=? WHERE id=?',(stamp(),a['id']))
+                    db.execute('DELETE FROM participation_confirmations WHERE participation_id IN (SELECT id FROM participations WHERE activity_id=?)',(a['id'],))
                 db.execute(f'UPDATE activities SET {",".join(k+"=?" for k in fields)} WHERE id=?', list(fields.values()) + [a['id']])
                 reason='時間已調整，請重新確認是否能參與' if any(k in changed for k in ('start','end')) else '集合方式已更新' if any(k in changed for k in ('location','is_online','latitude','longitude')) else '活動內容已更新'
                 for p in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING'", (a['id'],a['id'])).fetchall():
@@ -601,13 +787,27 @@ class Handler(BaseHTTPRequestHandler):
             a = activity(db, int(match[1]))
             engagement.sync(db,a['id'],now(),notify)
             a=activity(db,a['id'])
+            if interactions.blocked(db,user['id'],a['host_id']):raise Problem('目前無法加入這場活動。',403)
             ensure_joinable(a)
             if db.execute("SELECT 1 FROM waitlist_entries WHERE activity_id=? AND member_id=? AND status IN ('WAITING','APPROVED','OFFERED')",(a['id'],user['id'])).fetchone():raise Problem('已有候補紀錄，請先確認或取消候補',409)
             if db.execute("SELECT 1 FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'", (a['id'], user['id'])).fetchone():
                 raise Problem('你已是此活動的成員', 409)
-            db.execute('INSERT INTO applications(activity_id,member_id,message,created) VALUES(?,?,?,?)', (a['id'], user['id'], str(data.get('message', ''))[:1000], stamp()))
-            notify(db, a['host_id'], a['id'], f'{user["name"]} 申請加入「{a["title"]}」',kind='application')
-            return {'ok': True}
+            message=data.get('message','')
+            if not isinstance(message,str) or len(message)>1000:
+                raise Problem('報名留言最多 1,000 字')
+            if db.execute("SELECT 1 FROM applications WHERE activity_id=? AND member_id=? AND status='PENDING'",(a['id'],user['id'])).fetchone():
+                raise Problem('已有一筆待審申請',409)
+            instant=not a['approval_required']
+            application=db.execute('INSERT INTO applications(activity_id,member_id,message,created,status) VALUES(?,?,?,?,?)',
+                                   (a['id'],user['id'],message.strip(),stamp(),'ACCEPTED' if instant else 'PENDING')).lastrowid
+            if instant:
+                db.execute('INSERT INTO participations(activity_id,member_id,application_id) VALUES(?,?,?)',
+                           (a['id'],user['id'],application))
+                notify(db,user['id'],a['id'],f'你已報名「{a["title"]}」。',kind='application')
+                notify(db,a['host_id'],a['id'],f'{user["name"]} 已報名「{a["title"]}」。',kind='application')
+            else:
+                notify(db,a['host_id'],a['id'],f'{user["name"]} 申請加入「{a["title"]}」',kind='application')
+            return {'ok':True,'joined':instant}
         match = re.fullmatch(r'/api/applications/(\d+)/review', path)
         if match and method == 'POST':
             j = db.execute('SELECT * FROM applications WHERE id=?', (int(match[1]),)).fetchone()
@@ -615,7 +815,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem('找不到申請', 404)
             a = activity(db, j['activity_id'])
             ensure_host(a, user)
-            if j['status'] != 'PENDING':
+            if data.get('decision')=='ACCEPTED' and interactions.blocked(db,user['id'],j['member_id']):raise Problem('目前無法核准此申請。',403)
+            if j['status'] != 'PENDING' or a['status']=='CANCELLED':
                 raise Problem('此申請已審核', 409)
             decision = data.get('decision')
             if decision not in ('ACCEPTED', 'REJECTED'):
@@ -636,10 +837,14 @@ class Handler(BaseHTTPRequestHandler):
             a = activity(db, p['activity_id'])
             if user['id'] not in (p['member_id'], a['host_id']):
                 raise Problem('沒有操作權限', 403)
-            if p['role'] == 'HOST' or p['status'] != 'ACTIVE' or a['status'] == 'COMPLETED':
+            if p['role'] == 'HOST' or p['status'] != 'ACTIVE' or a['status'] in ('COMPLETED','CANCELLED'):
                 raise Problem('此紀錄無法退出或移除', 409)
             status = 'LEFT' if user['id'] == p['member_id'] else 'REMOVED'
-            db.execute('UPDATE participations SET status=? WHERE id=?', (status, p['id']))
+            timing=None
+            if status=='LEFT':
+                suggested=date_value(a['start'])-timedelta(minutes=a['cancel_notice_minutes']) if a['start'] else None
+                timing='LATE' if suggested and now()>=suggested else 'EARLY'
+            db.execute('UPDATE participations SET status=?,exited_at=?,exit_timing=? WHERE id=?',(status,stamp(),timing,p['id']))
             notify(db, a['host_id'] if status == 'LEFT' else p['member_id'], a['id'], f'{user["name"]} 已退出「{a["title"]}」。' if status=='LEFT' else f'你已被移出「{a["title"]}」，參與紀錄仍保留。',kind='activity')
             engagement.sync(db,a['id'],now(),notify)
             return {'ok': True}
@@ -669,7 +874,7 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def public_user(user):
-        return {'id': user['id'], 'name': user['name'], 'email': user['email'], 'bio':user['bio'], 'email_verified_at':user['email_verified_at'], 'preferences': json.loads(user['preferences'])}
+        return {'role':user['role'], 'id': user['id'], 'name': user['name'], 'email': user['email'], 'bio':user['bio'], 'email_verified_at':user['email_verified_at'], 'preferences': json.loads(user['preferences'])}
 
 
 def enrich_demo_locations(db):

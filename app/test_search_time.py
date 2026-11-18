@@ -34,7 +34,7 @@ class SearchTimeTests(unittest.TestCase):
         with server.connect() as db:db.execute('UPDATE activities SET start=?,end=? WHERE id=?',(start.isoformat(),end.isoformat(),self.id))
         q={'from':(start+timedelta(hours=2)).isoformat(),'to':(start+timedelta(hours=4)).isoformat()}
         self.assertEqual(len(self.results(**q)),1)
-        self.assertEqual(self.results(**(q|{'date':end.date().isoformat()})),[])
+        self.assertEqual(len(self.results(**(q|{'date':end.date().isoformat()}))),1)
         self.assertEqual(len(self.results(**(q|{'date':start.date().isoformat()}))),1)
     def test_invalid_bounds_rejected_even_when_no_results(self):
         start,end=self.payload['start'],self.payload['end']

@@ -30,6 +30,6 @@ def main():
     finally:
         # Exact random schema, created by this test invocation only.
         with database.connect() as db:db.raw.execute('DROP SCHEMA IF EXISTS "'+os.environ['JOINNOW_PG_SCHEMA']+'" CASCADE')
-    return 0 if result.wasSuccessful() else 1
+    return 0 if result.wasSuccessful() and result.testsRun and not result.skipped else 1
 
 if __name__=='__main__':raise SystemExit(main())

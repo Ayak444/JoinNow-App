@@ -9,6 +9,8 @@ ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 
 def window(a,current):
+    if not a['start'] or a['status']=='CANCELLED':
+        return None,None,False
     start=datetime.fromisoformat(a['start'])-timedelta(hours=1)
     end=datetime.fromisoformat(a['end'])+timedelta(hours=24)
     return start,end,start<=current<=end
@@ -53,14 +55,14 @@ def ticket_person(db,a,code,current):
 
 def decorate(db,a,user,current):
     begin,end,available=window(a,current)
-    a['checkin']={'opens_at':begin.isoformat(timespec='seconds'),'closes_at':end.isoformat(timespec='seconds'),'available':available}
+    a['checkin']={'opens_at':begin.isoformat(timespec='seconds') if begin else None,'closes_at':end.isoformat(timespec='seconds') if end else None,'available':available}
     occurrence=db.execute('SELECT s.*,o.position FROM series_occurrences o JOIN activity_series s ON s.id=o.series_id WHERE o.activity_id=?',(a['id'],)).fetchone()
     a['series']=None
     if not occurrence:return
-    rows=db.execute("SELECT a.id,a.title,a.start,a.end,a.location,a.status,o.position,(SELECT COUNT(*) FROM participations p WHERE p.activity_id=a.id AND p.status='ACTIVE') confirmed,a.capacity FROM series_occurrences o JOIN activities a ON a.id=o.activity_id WHERE o.series_id=? ORDER BY o.position",(occurrence['id'],)).fetchall()
+    rows=db.execute("SELECT a.id,a.title,a.start,a.end,a.location,a.status,a.cancelled_at,o.position,(SELECT COUNT(*) FROM participations p WHERE p.activity_id=a.id AND p.status='ACTIVE') confirmed,a.capacity FROM series_occurrences o JOIN activities a ON a.id=o.activity_id WHERE o.series_id=? ORDER BY o.position",(occurrence['id'],)).fetchall()
     events=[]
     for row in rows:
-        item=dict(row);item['my_status']=None
+        item=dict(row);item['status']='CANCELLED' if item['cancelled_at'] else item['status'];item['my_status']=None
         if user:
             if db.execute("SELECT 1 FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'",(row['id'],user['id'])).fetchone():item['my_status']='已加入'
             elif db.execute("SELECT 1 FROM applications WHERE activity_id=? AND member_id=? AND status='PENDING'",(row['id'],user['id'])).fetchone():item['my_status']='申請待審'
@@ -78,7 +80,9 @@ def create_series(db,user,data,current,activity,validate,publish,notify):
         if type(data['copy_source']) is not int or data.get('copy_confirmed') is not True:raise EngagementError('請重新確認複製活動的日期、地點與名額')
         source=activity(db,data['copy_source'])
         if source['host_id']!=user['id']:raise EngagementError('只能複製自己發起的活動',403)
-    fields=validate(data);start,end,deadline=(datetime.fromisoformat(fields[k]) for k in ('start','end','deadline'))
+    fields=validate(data)
+    if not fields['start']:raise EngagementError('系列活動須先設定固定時間')
+    start,end,deadline=(datetime.fromisoformat(fields[k]) for k in ('start','end','deadline'))
     delta=timedelta(weeks=spec['interval_weeks'])
     if end-start>delta:raise EngagementError('單場時間超過場次間隔，請縮短活動或增加間隔')
     fingerprint=hashlib.sha256(json.dumps({'fields':fields,'series':spec,'copy_source':data.get('copy_source')},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
@@ -134,7 +138,7 @@ def route(db,path,method,data,user,current,activity,notify,validate,publish):
     person,present=ticket_person(db,a,data.get('code'),current)
     if action=='checkin/confirm' and not present:
         db.execute('DELETE FROM attendance WHERE participation_id=?',(person['participation_id'],))
-        db.execute("INSERT INTO attendance(participation_id,status,updated,updated_by) VALUES(?,'PRESENT',?,?)",(person['participation_id'],current.isoformat(timespec='seconds'),user['id']))
+        db.execute("INSERT INTO attendance(participation_id,status,updated,updated_by,source) VALUES(?,'PRESENT',?,?,'QR')",(person['participation_id'],current.isoformat(timespec='seconds'),user['id']))
         db.execute('UPDATE checkin_tickets SET used_at=? WHERE participation_id=?',(current.timestamp(),person['participation_id']))
         if person['member_id']!=user['id']:notify(db,person['member_id'],aid,f'「{a["title"]}」已完成 QR 報到，祝你們有個好相約。',kind='activity')
     return {'ok':True,'name':person['name'],'title':a['title'],'activity_id':aid,'already_checked_in':present,'checked_in':action=='checkin/confirm' or present}

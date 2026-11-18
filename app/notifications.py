@@ -45,24 +45,24 @@ def feed(db, member_id, query, current):
     if read=='unread': clauses.append('n.read=0')
     if query.get('before'):
         clauses.append('n.id<?');args.append(integer(query['before'],1))
-    rows=db.execute('SELECT n.*,a.title activity_title,a.start activity_start,a.deadline,a.capacity,a.status activity_status,a.location,a.host_id FROM notifications n JOIN activities a ON a.id=n.activity_id WHERE '+ ' AND '.join(clauses)+' ORDER BY n.id DESC LIMIT ?',args+[limit+1]).fetchall()
+    rows=db.execute("SELECT n.*,a.title activity_title,a.start activity_start,a.deadline,a.capacity,CASE WHEN a.cancelled_at IS NOT NULL THEN 'CANCELLED' ELSE a.status END activity_status,a.location,a.host_id FROM notifications n JOIN activities a ON a.id=n.activity_id WHERE "+ ' AND '.join(clauses)+' ORDER BY n.id DESC LIMIT ?',args+[limit+1]).fetchall()
     items=[]
     for r in rows[:limit]:
         n=dict(r)
         active=db.execute("SELECT 1 FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'",(n['activity_id'],member_id)).fetchone()
-        n['outdated']=n['kind']=='reminder' and (n['activity_status']=='COMPLETED' or dt(n['activity_start'])<=current or not active or bool(n['scheduled_for'] and n['scheduled_for']!=n['activity_start']))
+        n['outdated']=n['kind']=='reminder' and (n['activity_status'] in ('COMPLETED','CANCELLED') or not n['activity_start'] or dt(n['activity_start'])<=current or not active or bool(n['scheduled_for'] and n['scheduled_for']!=n['activity_start']))
         if n['kind']=='reminder' and (n['event_key'] or '').startswith('short:'):
             count=db.execute("SELECT COUNT(*) FROM participations WHERE activity_id=? AND status='ACTIVE'",(n['activity_id'],)).fetchone()[0]
             n['outdated']=n['outdated'] or n['activity_status']!='OPEN' or count>=n['capacity'] or dt(n['deadline'])<=current or n['event_key']!=f'short:{n["activity_id"]}:{n["deadline"]}'
         items.append(n)
-    upcoming=[dict(r) for r in db.execute("SELECT a.id,a.title,a.start,a.location,a.host_id,p.role,CASE WHEN a.host_id=? THEN (SELECT COUNT(*) FROM applications j WHERE j.activity_id=a.id AND j.status='PENDING') ELSE 0 END pending FROM activities a JOIN participations p ON p.activity_id=a.id WHERE p.member_id=? AND p.status='ACTIVE' AND a.status!='COMPLETED' AND a.start>? AND a.start<=? ORDER BY a.start LIMIT 3",(member_id,member_id,current.isoformat(),(current+timedelta(days=7)).isoformat()))]
+    upcoming=[dict(r) for r in db.execute("SELECT a.id,a.title,a.start,a.location,a.host_id,p.role,CASE WHEN a.host_id=? THEN (SELECT COUNT(*) FROM applications j WHERE j.activity_id=a.id AND j.status='PENDING') ELSE 0 END pending FROM activities a JOIN participations p ON p.activity_id=a.id WHERE p.member_id=? AND p.status='ACTIVE' AND a.status!='COMPLETED' AND a.cancelled_at IS NULL AND a.start>? AND a.start<=? ORDER BY a.start LIMIT 3",(member_id,member_id,current.isoformat(),(current+timedelta(days=7)).isoformat()))]
     return {'notifications':items,'summary':summary(db,member_id),'upcoming':upcoming,
             'next_cursor':items[-1]['id'] if len(rows)>limit else None,'settings':settings(db,member_id)}
 
 
 def generate_reminders(db,current,activity,notify):
     # The caller holds a write transaction: concurrent ticks cannot race a leave/review.
-    for row in db.execute("SELECT id FROM activities WHERE status!='COMPLETED'").fetchall():
+    for row in db.execute("SELECT id FROM activities WHERE status!='COMPLETED' AND cancelled_at IS NULL AND start<>''").fetchall():
         a=activity(db,row['id']); seconds=(dt(a['start'])-current).total_seconds()
         if seconds<=0: continue
         for p in db.execute("SELECT id,member_id FROM participations WHERE activity_id=? AND status='ACTIVE'",(a['id'],)).fetchall():

@@ -82,7 +82,7 @@ def recommend(items, preferences, history, blocked_ids, occupied, current_time):
         a = dict(original)
         if not a['joinable'] or a['id'] in blocked_ids:
             continue
-        if any(overlaps(a['start'], a['end'], b['start'], b['end']) for b in occupied):
+        if a['start'] and any(overlaps(a['start'], a['end'], b['start'], b['end']) for b in occupied):
             conflicts += 1
             continue
         score, reasons, breakdown = 0, [], {}
@@ -94,7 +94,7 @@ def recommend(items, preferences, history, blocked_ids, occupied, current_time):
         if a['category'] in preferences.get('categories', []):
             add('interest', 40, '符合你的興趣')
         if has_window:
-            if not overlaps(a['start'], a['end'], preferences['from'], preferences['to']):
+            if not a['start'] or not overlaps(a['start'], a['end'], preferences['from'], preferences['to']):
                 continue
             if moment(a['start']) >= moment(preferences['from']) and moment(a['end']) <= moment(preferences['to']):
                 add('availability', 25, '完整落在你的空閒時段')
@@ -109,7 +109,7 @@ def recommend(items, preferences, history, blocked_ids, occupied, current_time):
             add('history', 10, '你曾參與同類型活動')
         if a['urgency'] == 'urgent':
             add('urgency', 5, '即時需求，正在尋找夥伴')
-        elif moment(a['start']) - current_time <= timedelta(days=7):
+        elif a['start'] and moment(a['start']) - current_time <= timedelta(days=7):
             add('urgency', 2, '近期就能一起出發')
         if not reasons:
             reasons.append('開放加入的新探索')

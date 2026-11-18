@@ -63,10 +63,11 @@ def sync(db, aid, current, notify):
     a = db.execute('SELECT * FROM activities WHERE id=?', (aid,)).fetchone()
     clock = current.isoformat(timespec='seconds')
     entries = db.execute("SELECT * FROM waitlist_entries WHERE activity_id=? AND status IN ('WAITING','APPROVED','OFFERED') ORDER BY id", (aid,)).fetchall()
-    closed = a['status'] == 'COMPLETED' or datetime.fromisoformat(a['deadline']) <= current
+    closed = a['status'] == 'COMPLETED' or a['cancelled_at'] or datetime.fromisoformat(a['deadline']) <= current
     for row in entries:
         expired = row['status'] == 'OFFERED' and row['offer_expires'] <= clock
-        if closed or expired:
+        from interactions import blocked
+        if closed or expired or blocked(db,a['host_id'],row['member_id']):
             db.execute("UPDATE waitlist_entries SET status='EXPIRED',updated=?,offer_expires=NULL WHERE id=?", (clock, row['id']))
             notify(db, row['member_id'], aid, f'「{a["title"]}」的候補已結束。' if closed else f'「{a["title"]}」的遞補確認期限已過，保留名額已釋出。', kind='activity')
         elif a['status'] == 'CLOSED' and row['status'] == 'OFFERED':
@@ -78,7 +79,7 @@ def sync(db, aid, current, notify):
     free = a['capacity'] - confirmed - reserved(db, aid, current)
     if free <= 0:
         return
-    expiry = min(current + timedelta(hours=24), datetime.fromisoformat(a['deadline'])).isoformat(timespec='seconds')
+    expiry = min(current + timedelta(minutes=a['offer_minutes']), datetime.fromisoformat(a['deadline'])).isoformat(timespec='seconds')
     eligible = db.execute("SELECT * FROM waitlist_entries WHERE activity_id=? AND status='APPROVED' ORDER BY id LIMIT ?", (aid, free)).fetchall()
     for row in eligible:
         db.execute("UPDATE waitlist_entries SET status='OFFERED',updated=?,offer_expires=? WHERE id=?", (clock, expiry, row['id']))
@@ -98,7 +99,7 @@ def decorate(db, a, user, current):
     a['joinable'] = a['recruiting'] and a['remaining'] > 0
     a['saved'] = bool(user and db.execute('SELECT 1 FROM favorites WHERE activity_id=? AND member_id=?', (a['id'], user['id'])).fetchone())
     a['my_waitlist'] = None
-    a['can_download_calendar'] = bool(user and (a['host_id'] == user['id'] or a.get('my_participation')))
+    a['can_download_calendar'] = bool(a['start'] and a['status']!='CANCELLED' and user and (a['host_id'] == user['id'] or a.get('my_participation')))
     if not user:
         return
     row = db.execute('SELECT * FROM waitlist_entries WHERE activity_id=? AND member_id=? ORDER BY id DESC LIMIT 1', (a['id'], user['id'])).fetchone()
@@ -112,7 +113,7 @@ def decorate(db, a, user, current):
         for p in a.get('participations', []):
             record = db.execute('SELECT status,updated FROM attendance WHERE participation_id=?', (p['id'],)).fetchone()
             p['attendance'] = dict(record) if record else None
-        a['attendance_open'] = datetime.fromisoformat(a['start']) - timedelta(hours=1) <= current
+        a['attendance_open'] = bool(a['start']) and a['status']!='CANCELLED' and datetime.fromisoformat(a['start']) - timedelta(hours=1) <= current
     if a.get('my_participation'):
         record = db.execute('SELECT status,updated FROM attendance WHERE participation_id=?', (a['my_participation']['id'],)).fetchone()
         a['my_attendance'] = dict(record) if record else None
@@ -131,6 +132,10 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
         if action == 'calendar.ics' and method == 'GET':
             if a['host_id'] != user['id'] and not db.execute("SELECT 1 FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'", (aid, user['id'])).fetchone():
                 raise EngagementError('僅發起人與已核准且仍在活動中的夥伴可下載行事曆', 403)
+            if a['status']=='CANCELLED':
+                raise EngagementError('活動已取消',409)
+            if not a['start']:
+                raise EngagementError('時間確認後即可加入行事曆',409)
             return calendar_file(a, base, current)
         if action == 'favorite' and method == 'POST':
             saved = data.get('saved')
@@ -147,6 +152,8 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             sync(db,aid,current,notify)
             return {'ok':True}
         if action == 'waitlist' and method == 'POST':
+            from interactions import blocked
+            if blocked(db,user['id'],a['host_id']):raise EngagementError('目前無法加入這場活動。',403)
             sync(db, aid, current, notify)
             a = activity(db, aid)
             if a['status'] != 'OPEN' or datetime.fromisoformat(a['deadline']) <= current or a['remaining'] > 0:
@@ -156,8 +163,10 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             message = data.get('message', '')
             if not isinstance(message, str) or len(message) > 1000:
                 raise EngagementError('候補留言最多 1000 字')
-            cursor = db.execute('INSERT INTO waitlist_entries(activity_id,member_id,message,created,updated) VALUES(?,?,?,?,?)', (aid, user['id'], message.strip(), clock, clock))
-            notify(db, a['host_id'], aid, f'{user["name"]} 加入「{a["title"]}」候補，請先審核參與資格。', kind='application')
+            requires_review = bool(a['approval_required'])
+            cursor = db.execute('INSERT INTO waitlist_entries(activity_id,member_id,message,created,updated,status) VALUES(?,?,?,?,?,?)',
+                                (aid,user['id'],message.strip(),clock,clock,'WAITING' if requires_review else 'APPROVED'))
+            notify(db,a['host_id'],aid,f'{user["name"]} 加入「{a["title"]}」候補。'+('請先審核參與資格。' if requires_review else ''),kind='application')
             return {'ok': True, 'id': cursor.lastrowid}
     if wait_match and method == 'POST':
         wid, action = int(wait_match[1]), wait_match[2]
@@ -170,6 +179,8 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
                 raise EngagementError('僅發起人可審核候補', 403)
         elif row['member_id'] != user['id']:
             raise EngagementError('只能操作自己的候補紀錄', 403)
+        from interactions import blocked
+        if (action=='accept' or data.get('decision')=='APPROVED') and blocked(db,a['host_id'],row['member_id']):raise EngagementError('目前無法加入這場活動。',403)
         sync(db, a['id'], current, notify)
         row = db.execute('SELECT * FROM waitlist_entries WHERE id=?', (wid,)).fetchone()
         if action == 'review':
@@ -192,7 +203,7 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             db.execute('INSERT INTO participations(activity_id,member_id) VALUES(?,?)', (a['id'], user['id']))
             db.execute("UPDATE waitlist_entries SET status='JOINED',updated=?,offer_expires=NULL WHERE id=?", (clock, wid))
             notify(db, a['host_id'], a['id'], f'{user["name"]} 已確認遞補「{a["title"]}」。', kind='application')
-            notify(db, user['id'], a['id'], f'你已正式加入「{a["title"]}」，可以下載行事曆了。', kind='application')
+            notify(db, user['id'], a['id'], f'你已正式加入「{a["title"]}」。'+('可以下載行事曆了。' if a['start'] else '請留意發起人更新活動時間。'), kind='application')
         sync(db, a['id'], current, notify)
         return {'ok': True}
     if attendance_match and method == 'POST':
@@ -205,7 +216,7 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
         mark = data.get('status')
         if mark not in ('PRESENT', 'ABSENT', 'UNMARKED'):
             raise EngagementError('出席狀態無效')
-        if p['status'] != 'ACTIVE' or datetime.fromisoformat(a['start']) - timedelta(hours=1) > current:
+        if p['status'] != 'ACTIVE' or not a['start'] or a['status']=='CANCELLED' or datetime.fromisoformat(a['start']) - timedelta(hours=1) > current:
             raise EngagementError('活動開始前一小時起，才能登記仍有效的參與者', 409)
         old = db.execute('SELECT status FROM attendance WHERE participation_id=?', (p['id'],)).fetchone()
         if (old['status'] if old else 'UNMARKED') == mark:

@@ -4,6 +4,7 @@ from datetime import datetime
 
 def phase(a,current):
     if a['status']=='COMPLETED': return 'completed'
+    if not a['start']: return 'time_pending'
     if datetime.fromisoformat(a['end'])<=current: return 'ended'
     if datetime.fromisoformat(a['start'])<=current: return 'ongoing'
     return 'upcoming'
