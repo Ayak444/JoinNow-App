@@ -1,5 +1,5 @@
 import {mountHostFlow,jumpManagement} from './host_flow.js';
-import {mountPublishingAssist} from './publishing.js';
+import {mountPublishingAssist,mountSeriesPreview} from './publishing.js';
 import {mountJourneyActions} from './journey.js';
 import {createEventTools} from './event_tools.js';
 import {createEngagement} from './engagement.js';
@@ -80,7 +80,7 @@ let discovery;
 function card(a,index){return discovery.card(a,index);}
 async function explore(){return discovery.explore();}
 async function loadCards(){return discovery.loadCards();}
-async function detail(id,{section=null}={}){const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`);let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> <span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${esc(date(a.start))}<br>至 ${esc(date(a.end))}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>申請截止：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div><div id="detail-actions"></div><div id="management"></div>`);
+async function detail(id,{section=null,seriesFocus=false}={}){const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`);let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> <span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${esc(date(a.start))}<br>至 ${esc(date(a.end))}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>申請截止：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div><div id="detail-actions"></div><div id="management"></div>`);
   const actions=$('#detail-actions');
   if(host){actions.innerHTML=`<div class="form-actions"><button class="btn" id="edit-activity" ${a.status==='COMPLETED'?'disabled':''}>編輯活動</button><button class="btn" id="toggle-status" ${a.status==='COMPLETED'?'disabled':''}>${a.status==='OPEN'?'關閉招募':'恢復招募'}</button><button class="btn outline" id="complete" ${a.status==='COMPLETED'?'disabled':''}>完成活動</button></div>`;$('#edit-activity').onclick=()=>activityForm(a);$('#toggle-status').onclick=()=>changeActivity(a.id,{status:a.status==='OPEN'?'CLOSED':'OPEN'},$('#toggle-status'));$('#complete').onclick=async()=>{if(await interfaceUI.confirm({title:'讓這個好計畫，好好完成。',message:'確認完成後會保留參與紀錄，活動將無法再修改。請先確認夥伴的參與與審核都已整理好。',confirmLabel:'確認完成活動',cancelLabel:'回到活動'}))changeActivity(a.id,{status:'COMPLETED'},$('#complete'))};renderManagement(a)}
   else if(a.my_participation){actions.innerHTML=`<p class="badge">你已加入這場活動</p><button class="btn danger" id="leave" ${a.status==='COMPLETED'?'disabled':''}>退出活動</button>`;$('#leave').onclick=async()=>{if(await interfaceUI.confirm({title:'這次先不參加了嗎？',message:'退出後會釋出名額，參與歷程仍會保留。之後若還有名額，可以重新提出申請。',confirmLabel:'確認退出活動',cancelLabel:'繼續參加',danger:true}))mutate(`/participations/${a.my_participation.id}/leave`,{},()=>detail(id),$('#leave'))}}
@@ -94,6 +94,7 @@ async function detail(id,{section=null}={}){const ticket=modal('活動詳情',`<
   }
   engagementUI.mountDetail(a,host);
   eventsUI.mountDetail(a,host);
+  if (seriesFocus) $('#series-current')?.focus({preventScroll:true});
   mountJourneyActions({a,host,esc,icon});
   if(host){mountHostFlow({a,esc,icon});if(section)jumpManagement(section);}
 }
@@ -110,17 +111,21 @@ async function changeActivity(id,data,button=null){return runAction('activity:'+
 
 function activityForm(a=null,{copy=false}={}) {
   const editing=!!a&&!copy;let submissionSignature='',submissionKey='';
+  const occurrence = editing ? a.series : null;
+  const saveLabel = occurrence ? `儲存第 ${occurrence.position} 場` : editing ? '儲存變更' : '發布需求';
   if(!state.user){auth();return;}
   const start=localDate(Date.now()+86400000),end=localDate(Date.now()+93600000),deadline=localDate(Date.now()+82800000);
-  modal(editing?'編輯這場活動':copy?'把好計畫，再相約一次':'讓想法，開始成行',`<p class="dialog-lead">說說你的計畫，讓剛好有空的夥伴找到你。</p>${a?'':`<details class="publish-assistant"><summary>用一句話協助填寫 ${icon('spark')}<small>選用</small></summary>${draftPanel()}</details>`}<p class="help">名額包含發起人，時間皆為臺北時間。</p>${copy?`<div class="copy-notice">從「${esc(a.title)}」保留內容。日期已清空，請重新確認新日期、集合地點與總名額。原成員、申請、候補及出席紀錄都不會帶入。</div>`:''}${editing&&a.series?'<p class="help">這次只修改目前這一場，其他系列場次不受影響。</p>':''}<form id="activity-form"><div class="form-grid"><h3 class="form-section-heading wide"><span>01</span>先說說，你的計畫。</h3>
+  const identityFields = `<h3 class="form-section-heading wide">${copy?'沿用的活動資料':'先說說，你的計畫。'}</h3>
     ${field('活動名稱','title','text',a?.title||'','wide')}
     <label class="field">活動類型<select name="category" required>${options(state.categories,a?.category||state.categories[0],null)}</select></label>
-    <label class="field">需求時程<select name="urgency">${Object.entries(urgency).map(([k,v])=>`<option value="${k}" ${(a?.urgency||'soon')===k?'selected':''}>${v}</option>`).join('')}</select></label>
-    <h3 class="form-section-heading wide"><span>02</span>留一段時間，一起成行。</h3>
+    <label class="field">需求時程<select name="urgency">${Object.entries(urgency).map(([key,label])=>`<option value="${key}" ${(a?.urgency||'soon')===key?'selected':''}>${label}</option>`).join('')}</select></label>`;
+  modal(occurrence?`編輯第 ${occurrence.position} 場`:editing?'編輯這場活動':copy?'複製活動':'讓想法，開始成行',`${a?'':'<p class="dialog-lead">說說你的計畫，讓剛好有空的夥伴找到你。</p>'}${a?'':`<details class="publish-assistant"><summary>用一句話協助填寫 ${icon('spark')}<small>選用</small></summary>${draftPanel()}</details>`}<p class="help">名額包含發起人，時間皆為臺北時間。</p>${copy?`<div class="copy-notice"><b>複製自「${esc(a.title)}」</b><p>選好開始時間後，會帶入原本的時長與提前截止設定。新活動各自招募和報到。</p></div>`:''}${occurrence?`<div class="copy-notice edit-scope"><b>${esc(occurrence.title)} · 第 ${occurrence.position} / ${occurrence.count} 場</b><p>${esc(date(a.start))} · ${esc(a.location)}</p><p>本次儲存只更新這一場。</p></div>`:''}<form id="activity-form"><div class="form-grid">${copy?'':identityFields}
+    <h3 class="form-section-heading wide">${copy?'先選新活動的時間':'活動時間'}</h3>
     ${field('開始時間','start','datetime-local',a?(copy?'':localDate(a.start)):start)}${field('結束時間','end','datetime-local',a?(copy?'':localDate(a.end)):end)}
     ${field('申請截止','deadline','datetime-local',a?(copy?'':localDate(a.deadline)):deadline)}${field('總名額（含你自己）','capacity','number',a?.capacity||4)}
-    ${editing?'':`<fieldset class="series-fields wide"><legend>這次是一場，還是一段持續的相約？</legend><label class="field">發布方式<select name="publish_mode"><option value="single">單場活動</option><option value="series">系列活動</option></select></label><div class="series-settings" id="series-settings" hidden><label class="field">重複間隔<select name="series_interval"><option value="1">每週一次</option><option value="2">每兩週一次</option><option value="4">每四週一次</option></select></label><label class="field">總場次（含第一場）<input type="number" name="series_count" min="2" max="12" step="1" value="3"></label><div class="series-preview" id="series-preview" role="status"></div><p class="series-preview-note wide">每場各自招募與報到，不會自動帶入任何成員。第一場時間變更後，下方預覽會一起更新。</p></div></fieldset>`}
-    <h3 class="form-section-heading wide"><span>03</span>在這裡，找到彼此。</h3>
+    ${editing?'':`<fieldset class="series-fields wide"><legend>單場或系列</legend><label class="field">發布方式<select name="publish_mode"><option value="single">單場活動</option><option value="series">系列活動</option></select></label><div class="series-settings" id="series-settings" hidden><label class="field">重複間隔<select name="series_interval"><option value="1">每週一次</option><option value="2">每兩週一次</option><option value="4">每四週一次</option></select></label><label class="field">總場次（含第一場）<input type="number" name="series_count" min="2" max="12" step="1" value="3"></label><div class="series-preview" id="series-preview" role="status"></div><p class="series-preview-note wide">各場沿用本表單的活動內容與名額，報名和報到分開處理。後續可逐場編輯。</p></div></fieldset>`}
+    ${copy?identityFields:''}
+    <h3 class="form-section-heading wide">集合方式</h3>
     ${field('集合地點／線上平台','location','text',a?.location||'','wide')}
     <label class="check wide online-check"><input type="checkbox" name="is_online" ${a?.is_online?'checked':''}>這是線上活動，不需要集合座標</label>
     <fieldset class="coordinate-fields wide" id="activity-coordinates"><legend>集合座標 <span>讓附近的夥伴找到你</span></legend>
@@ -128,16 +133,15 @@ function activityForm(a=null,{copy=false}={}) {
       <div class="form-grid"><label class="field">緯度<input type="number" step="any" min="-90" max="90" name="latitude" value="${esc(a?.latitude??'')}" placeholder="24.1795"></label><label class="field">經度<input type="number" step="any" min="-180" max="180" name="longitude" value="${esc(a?.longitude??'')}" placeholder="120.6497"></label></div>
       <p class="help">可不填；未提供座標的實體活動不會出現在距離範圍內。區域參考點為概略中心，請在說明提供實際集合方式。</p>
     </fieldset>
-    <h3 class="form-section-heading wide"><span>04</span>讓夥伴，更認識這次相約。</h3>
+    <h3 class="form-section-heading wide">活動內容</h3>
     <label class="field wide">活動說明<textarea name="description" maxlength="4000" required>${esc(a?.description||'')}</textarea></label>
     <label class="field wide">其他條件（選填）<textarea name="conditions" maxlength="2000">${esc(a?.conditions||'')}</textarea></label>
-  </div>${copy?'<label class="check copy-confirm"><input type="checkbox" name="copy_confirmed" required>我已確認新活動的日期、集合地點與名額，並了解不會帶入原成員。</label>':''}<p class="form-error" role="alert"></p><div class="form-actions activity-actions"><span class="activity-save-note">${editing?'修改後記得儲存':'確認內容後，再讓計畫出發'}</span><button type="button" class="btn text" id="activity-cancel">${editing?'取消編輯':'先不發布'}</button><button class="btn primary" type="submit">${editing?'儲存變更':'發布需求'} ${icon('arrow')}</button></div></form>`);
-  const form=$('#activity-form');interfaceUI.protect(form,{title:editing?'活動修改尚未儲存':'這個計畫還沒有發布',message:editing?'這次修改還沒有儲存。離開後會回到原本的活動內容。':'剛才填寫的內容還沒有發布。先留在這裡，把好計畫補完整吧。'});$('#activity-cancel').onclick=()=>interfaceUI.requestClose();form.elements.capacity.min=2;form.elements.capacity.max=500;
-  if(!editing){
-    const preview=()=>{const series=form.elements.publish_mode.value==='series',settings=$('#series-settings');settings.hidden=!series;form.elements.series_interval.disabled=!series;form.elements.series_count.disabled=!series;form.elements.series_count.required=series;if(!series)return;const count=Number(form.elements.series_count.value),weeks=Number(form.elements.series_interval.value),parse=value=>new Date(value+(value.length===16?':00':'')+'+08:00').getTime(),start=parse(form.elements.start.value),end=parse(form.elements.end.value),deadline=parse(form.elements.deadline.value);if(![start,end,deadline].every(Number.isFinite)||!Number.isInteger(count)||count<2||count>12){$('#series-preview').innerHTML='<p class="help">填好第一場的開始、結束、截止時間與 2～12 場次數，這裡會列出完整日期。</p>';return;}const offset=weeks*7*86400000,range=(from,to)=>{const first=new Date(from).toISOString(),last=new Date(to).toISOString(),day=v=>new Date(new Date(v).getTime()+8*3600000).toISOString().slice(0,10);return day(first)===day(last)?date(first)+' – '+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(last)):date(first)+' → '+date(last);};$('#series-preview').innerHTML=`<ol>${Array.from({length:count},(_,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><div>${esc(range(start+i*offset,end+i*offset))}<small>申請截止：${esc(date(new Date(deadline+i*offset).toISOString()))}</small></div></li>`).join('')}</ol>`;};
-    for(const key of ['publish_mode','series_interval','series_count','start','end','deadline'])form.elements[key].addEventListener('input',preview);preview();
-  }
-  mountPublishingAssist({form,editing,localDate});
+  </div>${copy?'<label class="check copy-confirm"><input type="checkbox" name="copy_confirmed" required>我已確認新活動的日期、集合地點與名額，並了解不會帶入原成員。</label>':''}<p class="form-error" role="alert"></p><div class="form-actions activity-actions"><span class="activity-save-note">${occurrence?`只儲存第 ${occurrence.position} 場`:copy?'發布後會建立新活動':'確認活動資料後送出'}</span><button type="button" class="btn text" id="activity-cancel">${occurrence?`回第 ${occurrence.position} 場`:copy?'回原活動':editing?'取消編輯':'先不發布'}</button><button class="btn primary" type="submit">${saveLabel} ${icon('arrow')}</button></div></form>`);
+  const form=$('#activity-form');interfaceUI.protect(form,{title:editing?'活動修改尚未儲存':'這個計畫還沒有發布',message:editing?'這次修改還沒有儲存。離開後會回到原本的活動內容。':'剛才填寫的內容還沒有發布。先留在這裡，把好計畫補完整吧。'});$('#activity-cancel').onclick=async()=>{
+    if (await interfaceUI.requestClose() && (copy || occurrence)) await detail(a.id,{seriesFocus:!!a.series});
+  };form.elements.capacity.min=2;form.elements.capacity.max=500;
+  if (!editing) mountSeriesPreview({form,date,esc,icon,defaultLabel:saveLabel});
+  mountPublishingAssist({form,editing,localDate,source:copy?a:null});
   const online=()=>{$('#activity-coordinates').disabled=form.elements.is_online.checked;$('#activity-coordinates').classList.toggle('disabled',form.elements.is_online.checked);};
   form.elements.is_online.onchange=online;online();
   if(!a)mountDraftAssistant({form,api,esc,localDate,online});
@@ -151,7 +155,7 @@ function activityForm(a=null,{copy=false}={}) {
     if(copy)data.copy_confirmed=form.elements.copy_confirmed.checked;
     if(series){data.series={count:Number(form.elements.series_count.value),interval_weeks:Number(form.elements.series_interval.value)};if(copy)data.copy_source=a.id;const signature=JSON.stringify(data);if(signature!==submissionSignature){submissionSignature=signature;submissionKey=crypto.randomUUID();}data.request_id=submissionKey;}
     const result=await api(series?'/activity-series':copy?`/activities/${a.id}/copy`:'/activities'+(editing?'/'+a.id:''),editing?'PATCH':'POST',data);
-    await detail(result.id);if(state.view==='explore')await loadCards();else if(state.view==='dashboard')await dashboard();toast(editing?'變更已儲存':series?`已發布 ${result.series_count} 場系列活動，每場可獨立管理。`:'活動已發布，邀請夥伴一起出發！');
+    await detail(result.id,{seriesFocus:!!occurrence || series});if(state.view==='explore')await loadCards();else if(state.view==='dashboard')await dashboard();toast(occurrence?`已儲存第 ${occurrence.position} 場`:editing?'變更已儲存':series?`已發布 ${result.series_count} 場系列活動，每場可獨立管理。`:'活動已發布，邀請夥伴一起出發！');
   });
 }
 async function dashboard(){return workspaceUI.show();}

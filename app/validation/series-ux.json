@@ -1,0 +1,763 @@
+{
+  "cases": [
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "copy-time-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "series-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "series-navigation",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "all-occurrences",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "edit-scope",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "state": "guest-occurrence",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "clippedSubmit": false
+    }
+  ],
+  "checks": [
+    {
+      "name": "chrome",
+      "width": 1440,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "chrome",
+      "width": 1440,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "chrome",
+      "width": 768,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "chrome",
+      "width": 390,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "chrome",
+      "width": 320,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "msedge",
+      "width": 1440,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "msedge",
+      "width": 768,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "msedge",
+      "width": 390,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "msedge",
+      "width": 320,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "firefox",
+      "width": 1440,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "firefox",
+      "width": 768,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "firefox",
+      "width": 390,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "check": "copy preserves content, computes source offsets, preserves manual end and publishes independently"
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "check": "preview count, weekly interval, previous, next, distant selection and boundary controls"
+    },
+    {
+      "name": "firefox",
+      "width": 320,
+      "check": "single-occurrence save, dirty edit protection, first occurrence unchanged, visitors cannot edit"
+    }
+  ],
+  "errors": []
+}

@@ -14,7 +14,12 @@ export function createInterface({esc,icon,toast}){
   }
   async function requestClose(){
     if(closing)return;closing=true;
-    try{if(!guard||await guard()){version++;dialog.close();}}
+    try {
+      if (guard && !await guard()) return false;
+      version++;
+      dialog.close();
+      return true;
+    }
     finally{closing=false;}
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});

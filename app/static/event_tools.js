@@ -83,7 +83,53 @@ export function createEventTools({state,api,esc,date,modal,isCurrent,onDispose,t
     const member=!!a.my_participation;
     document.querySelector('.engagement-tools').insertAdjacentHTML('afterend',`<div class="event-tools-actions">${host?`<button type="button" class="btn primary" id="open-scanner" ${a.checkin.available?'':'disabled'}>${icon('qr')}掃描報到</button><button type="button" class="btn outline" id="copy-activity">${icon('copy')}複製這場活動</button>`:member?`<button type="button" class="btn primary" id="my-ticket">${icon(a.my_attendance?.status==='PRESENT'?'check':'qr')}${a.my_attendance?.status==='PRESENT'?'查看報到紀錄':'我的報到碼'}</button>`:''}${(host||member)?`<p class="help">QR 報到：${esc(date(a.checkin.opens_at))} 至 ${esc(date(a.checkin.closes_at))}。${host?'也可在下方手動登記。':'請出示給本場發起人核對。'}</p>`:''}</div>`);
     document.querySelector('#open-scanner')?.addEventListener('click',()=>scanner(a));document.querySelector('#copy-activity')?.addEventListener('click',()=>activityForm(a,{copy:true}));document.querySelector('#my-ticket')?.addEventListener('click',()=>ticket(a));
-    if(a.series){const series=a.series;document.querySelector('#detail-actions').insertAdjacentHTML('afterend',`<details class="series-panel" ${series.count<=4?'open':''}><summary><span><small>MORE GOOD DAYS TOGETHER</small><b>${esc(series.title)}</b><span>共 ${series.count} 場 · 每 ${series.interval_weeks===1?'週':series.interval_weeks+' 週'}一次 · 目前第 ${series.position} 場</span></span>${icon('repeat')}</summary><p class="help">每場名額、申請、候補與報到各自獨立。參加這一場，不會自動加入其他場次；編輯也只影響所選場次。</p><ol>${series.events.map(event=>`<li class="${event.id===a.id?'is-current':''}"><span class="series-number">${String(event.position).padStart(2,'0')}</span><div><b>${esc(date(event.start))}</b><small>${esc(event.location)}</small><span class="badge neutral">${event.status==='COMPLETED'?'已完成':event.my_status||`${event.confirmed} / ${event.capacity} 人`}</span></div>${event.id===a.id?'<span class="series-current">目前場次</span>':`<button type="button" class="btn outline" data-series-open="${event.id}" aria-label="查看第 ${event.position} 場">查看 ${icon('arrow')}</button>`}</li>`).join('')}</ol></details>`);document.querySelectorAll('[data-series-open]').forEach(button=>button.onclick=()=>detail(Number(button.dataset.seriesOpen)));}
+    if (a.series) mountSeriesNavigator(a, host);
+
+  }
+  function mountSeriesNavigator(activity, host) {
+    const series = activity.series;
+    const previous = series.events.find(event => event.position === series.position - 1);
+    const next = series.events.find(event => event.position === series.position + 1);
+    const interval = series.interval_weeks === 1 ? '每週' : `每 ${series.interval_weeks} 週`;
+    const arrow = (event, label, direction) => `<button type="button" class="btn outline series-step"
+      data-series-go="${event?.id ?? ''}" ${event?'':'disabled'}
+      aria-label="${event?`${label}，第 ${event.position} 場`:label}">
+      ${direction === 'previous' ? '<span aria-hidden="true">←</span>' : ''}${label}${direction === 'next' ? '<span aria-hidden="true">→</span>' : ''}
+    </button>`;
+    const rows = series.events.map(event => {
+      const current = event.id === activity.id;
+      const status = event.status === 'COMPLETED' ? '已完成' :
+        event.my_status || (event.status === 'CLOSED' ? '停止招募' : `${event.confirmed} / ${event.capacity} 人`);
+      return `<li ${current?'class="is-current" aria-current="true"':''}>
+        <span class="series-number">${String(event.position).padStart(2,'0')}</span>
+        <div><b>${esc(date(event.start))}</b>
+        ${event.title === series.title ? '' : `<span class="series-event-title">${esc(event.title)}</span>`}
+        <small>${esc(event.location)} · ${esc(status)}</small></div>
+        ${current?'<span class="series-current">目前場次</span>':
+          `<button type="button" class="btn outline" data-series-open="${event.id}" aria-label="查看第 ${event.position} 場">查看 ${icon('arrow')}</button>`}
+      </li>`;
+    }).join('');
+    document.querySelector('.detail-meta').insertAdjacentHTML('beforebegin', `<section class="series-navigator" aria-label="系列場次">
+      <div class="series-nav-heading">
+        <div><p class="series-nav-title">${esc(series.title === activity.title ? '系列場次' : series.title)}</p>
+        <p id="series-current" tabindex="-1">第 ${series.position} / ${series.count} 場 · ${interval}一次</p></div>
+        <div class="series-edit-entry"></div>
+      </div>
+      <div class="series-navigation">${arrow(previous,'上一場','previous')}${arrow(next,'下一場','next')}</div>
+      <details class="series-panel"><summary><span>查看全部 ${series.count} 場</span>${icon('repeat')}</summary>
+        <p class="help">每場分開報名、編輯與報到。順序以系列場次編號為準。</p><ol>${rows}</ol>
+      </details>
+    </section>`);
+    const navigator = document.querySelector('.series-navigator');
+    if (host) {
+      const edit = document.querySelector('#edit-activity');
+      edit.textContent = `編輯第 ${series.position} 場`;
+      if (edit.disabled) edit.textContent = '本場已完成';
+      navigator.querySelector('.series-edit-entry').append(edit);
+    }
+    navigator.querySelectorAll('[data-series-go], [data-series-open]').forEach(button=>{
+      button.onclick = () => detail(Number(button.dataset.seriesGo || button.dataset.seriesOpen), {seriesFocus:true});
+    });
   }
   return {mountDetail,ticketFor,scannerFor};
 }
