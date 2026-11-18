@@ -72,6 +72,21 @@ class JoinNowTests(unittest.TestCase):
     def review(self, application_id, decision='ACCEPTED'):
         return self.host.call(f'/applications/{application_id}/review', 'POST', {'decision': decision})
 
+    def test_account_export_is_member_scoped_and_contains_no_credentials(self):
+        self.assertEqual(Client(self.base).call('/account/export')[0], 401)
+        guest_data = self.member.call('/account/export?member_id=1')[1]
+        self.assertEqual(guest_data['profile']['name'], 'Member1')
+        self.assertEqual(guest_data['activities'], [])
+        self.assertEqual(guest_data['participations'], [])
+        code, exported = self.host.call('/account/export')
+        self.assertEqual(code, 200, exported)
+        self.assertEqual(exported['profile']['email'], 'user0@example.com')
+        self.assertEqual([row['id'] for row in exported['activities']], [self.id])
+        self.assertEqual([row['activity_id'] for row in exported['participations']], [self.id])
+        self.assertEqual(set(exported['profile']), {'name','email','bio','email_verified_at'})
+        self.assertNotIn('user1@example.com', json.dumps(exported))
+        self.assertIn('notification_preferences', exported)
+
     def test_host_review_shortcut_is_paged_private_and_composable(self):
         application=self.apply(self.member)
         code,result=self.host.call('/dashboard?tab=hosted&status=needs_review&page_size=1&q=羽球')
@@ -714,8 +729,13 @@ class JoinNowTests(unittest.TestCase):
         self.assertEqual(self.member.call(review,'POST',action)[0],403)
         self.assertEqual(self.other.call(review,'POST',action)[0],409)
         self.assertEqual(self.other.call(review,'POST',action|{'level':2,'verified_evidence':''})[0],400)
-        self.assertEqual(self.other.call(review,'POST',action|{'level':2})[0],200)
-        self.assertEqual(self.other.call(review,'POST',action|{'level':2})[0],409)
+        with server.connect() as db:
+            db.execute("UPDATE members SET role='ADMIN' WHERE id=?",(host_id,))
+        self.assertEqual(self.host.call(review,'POST',action|{'level':2})[0],403)
+        self.assertFalse(any(row['id']==case for row in self.host.call('/moderation/staff')[1]['cases']))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(lambda _:self.other.call(review,'POST',action|{'level':2})[0],range(2)))
+        self.assertEqual(sorted(statuses),[200,409])
         self.assertEqual(self.host.call('/activities','POST',self.payload)[0],403)
         self.assertEqual(self.host.call('/activity-series','POST',{})[0],403)
         self.assertEqual(self.host.call(f'/activities/{self.id}/copy','POST',{})[0],403)

@@ -1,5 +1,7 @@
 # JoinNow v3 實作與驗收追蹤
 
+這是 v3 候選版的歷史紀錄。最新環境、備份與發布驗收見 [發布驗收矩陣](PRODUCTION_READINESS_V4.md)。
+
 候選分支為 `rc/production-readiness-v3`，草稿 [PR #1](https://github.com/Ayak444/JoinNow-App/pull/1)。盤點時正式 Render 為 `d4cabe0`，部署 ID `dep-dbulisoae00c73etljl0`，Docker Free Singapore、`/readyz`、手動部署。2026-11-19 公開 readiness HTTP 200。本機瀏覽器使用 `1ab0f82`，更新 CI 後的候選 commit `48d8a15` 使用相同應用程式碼。核心架構與上一版流程詳見 [全站重構盤點](MASTER_REFACTOR.md)。
 
 |工作|優先|現況與修改|檔案與驗證|狀態|
@@ -7,8 +9,8 @@
 |BASE-01|P0|重跑 SQLite、PG17、Chrome、Edge、Firefox 與 500 場查詢|SQLite 175 PASS、6 SKIP。PG17 178 PASS。三瀏覽器各 10 項 PASS。500 / 20 / 100 基線 P95 1.6812 秒|VERIFIED|
 |REL-01|P0|擴充 PR 檢查，加入 Linux／Windows、真實 PG17、三引擎、依賴稽核及 Docker 版本閘門|.github/workflows/ci.yml。GitHub 首輪抓出跨日與提早拒絕超大請求的測試問題，第二輪抓出每日聚合的 PostgreSQL 欄位別名。修正後 GitHub Linux／Windows、PG17、Chrome、Firefox、WebKit、依賴稽核、容器、release-gate 均通過。SQLite 188 PASS／6 SKIP，PG17 191 PASS。[候選版 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/44386708708)|VERIFIED|
 |REL-02|P0|加法遷移及加密匯出／還原新資料，保留歷史備份格式|schema.sql、schema_postgres.sql、cloud_data.py、test_cloud.py。SQLite 版本 19，PostgreSQL 版本 20。真實本機 PG17 全數 190 項通過，含舊格式與新表加密還原|VERIFIED|
-|REL-03|P0|以獨立 Neon 分支真實還原與相容性演練|2026-11-19 已確認獨立端點回應驗證遭拒。需要更新 deploy/.env.restore 的隔離連線|BLOCKED|
-|REL-04|P0|版本端點、TLS Staging、發布與回滾手冊|/versionz、staging_smoke.py、RELEASE_GATE.md。本機 Docker／Caddy 已跑 8 個真實流程檢查。公開 Render Staging 待隔離 Neon 可用|VERIFIED|
+|REL-03|P0|以獨立 Neon 分支真實還原與相容性演練|隔離連線更新後已以 Direct 還原並唯讀核對 22 張來源資料表、40 張實體表與 50 個有效外鍵。見發布驗收矩陣|VERIFIED|
+|REL-04|P0|版本端點、TLS Staging、發布與回滾手冊|/versionz、staging_smoke.py、RELEASE_GATE.md。本機 Docker／Caddy 已跑 8 個真實流程檢查。公開 Render Staging 已核對 `48d8a15` 及 `/readyz`，核心 smoke 通過|VERIFIED|
 |REL-05|P0|正式部署與生產 Smoke|待候選 SHA 明確批准、雲端 Staging 及還原門檻|BLOCKED|
 |UX-01|P0|快速表單維持名稱、時間、地點。加入最近名稱、選填進階、發布成功捷徑及 AI 人數確認|app.js、quick_create.js、drafting.py、drafting.js。保留快速建立 3–4 次主要操作及 Gemini 降級測試|VERIFIED|
 |UX-02|P0|真人 30 秒驗收|USABILITY_TRIAL.md 可直接執行。需招募實際測試者|BLOCKED|

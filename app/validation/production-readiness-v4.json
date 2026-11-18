@@ -1,0 +1,429 @@
+{
+  "recorded_timezone": "Asia/Taipei",
+  "baseline": {
+    "main": "d4cabe0df4bddd52ba1d0ff57dd0f9fa93da68f8",
+    "rc_head": "6d0aeae825426a092878ccc6d2140a50824a6fe0",
+    "ci_run": 44386708708,
+    "rc_version": "v3.0.0-rc.1",
+    "rc_sha": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+    "pr_number": 1,
+    "pr_open_as_draft": true
+  },
+  "restore": {
+    "run_id": 44212214720,
+    "artifact_id": 14386167764,
+    "head_sha": "2b4b1c145ab58f8d5473a285e1f0b68ff480e348",
+    "snapshot_at_utc": "2026-11-18T00:59:11.265363+00:00",
+    "zip_digest_matched": true,
+    "authenticated_decryption": true,
+    "source_tables": 22,
+    "encrypted_only": true,
+    "result": "PASS",
+    "checked_at_utc": "2026-11-18T20:30:50.432803+00:00",
+    "branch_id": "br-muddy-wind-a10hjsgj",
+    "branch": "restore-qa-20261104",
+    "target_schema": "restore_v3_962ecf103f01",
+    "postgres_major": 18,
+    "direct": true,
+    "tls": "verify-full",
+    "saved_config_was_pooled": true,
+    "verified_source_tables": 22,
+    "imported_schema_tables": 39,
+    "source_counts": {
+      "members": 4,
+      "sessions": 0,
+      "session_records": 11,
+      "mail_jobs": 5,
+      "auth_limits": 8,
+      "password_attempts": 0,
+      "password_reset_tokens": 0,
+      "password_reset_limits": 6,
+      "email_tokens": 0,
+      "activities": 8,
+      "applications": 3,
+      "participations": 9,
+      "waitlist_entries": 0,
+      "favorites": 0,
+      "category_follows": 0,
+      "attendance": 0,
+      "activity_series": 0,
+      "series_occurrences": 0,
+      "checkin_tickets": 0,
+      "notifications": 21,
+      "notification_settings": 1,
+      "mail_payloads": 0
+    },
+    "restored_counts": {
+      "members": 4,
+      "sessions": 0,
+      "session_records": 11,
+      "mail_jobs": 5,
+      "auth_limits": 8,
+      "password_attempts": 0,
+      "password_reset_tokens": 0,
+      "password_reset_limits": 6,
+      "email_tokens": 0,
+      "activities": 8,
+      "applications": 3,
+      "participations": 9,
+      "waitlist_entries": 0,
+      "favorites": 0,
+      "category_follows": 0,
+      "attendance": 0,
+      "activity_series": 0,
+      "series_occurrences": 0,
+      "checkin_tickets": 0,
+      "notifications": 21,
+      "notification_settings": 1,
+      "mail_payloads": 0,
+      "activity_composition": 0,
+      "activity_creation_requests": 0,
+      "moderation_cases": 0,
+      "moderation_audit": 0,
+      "moderation_policy": 0,
+      "participation_confirmations": 0,
+      "activity_messages": 0,
+      "poll_options": 0,
+      "poll_votes": 0,
+      "member_blocks": 0,
+      "event_feedback": 0,
+      "activity_covers": 0,
+      "case_attachments": 0,
+      "image_upload_budget": 0,
+      "product_metrics_preferences": 0,
+      "product_metrics_budget": 0,
+      "product_metrics_daily": 0
+    },
+    "omitted_credential_rows": {
+      "checkin_tickets": 0,
+      "email_tokens": 0,
+      "password_reset_tokens": 0,
+      "sessions": 0
+    },
+    "active_restored_sessions": 0,
+    "content_verified": {
+      "members": true,
+      "sessions": true,
+      "session_records": true,
+      "mail_jobs": true,
+      "auth_limits": true,
+      "password_attempts": true,
+      "password_reset_tokens": true,
+      "password_reset_limits": true,
+      "email_tokens": true,
+      "activities": true,
+      "applications": true,
+      "participations": true,
+      "waitlist_entries": true,
+      "favorites": true,
+      "category_follows": true,
+      "attendance": true,
+      "activity_series": true,
+      "series_occurrences": true,
+      "checkin_tickets": true,
+      "notifications": true,
+      "notification_settings": true,
+      "mail_payloads": true,
+      "activity_composition": true,
+      "activity_creation_requests": true,
+      "moderation_cases": true,
+      "moderation_audit": true,
+      "moderation_policy": true,
+      "participation_confirmations": true,
+      "activity_messages": true,
+      "poll_options": true,
+      "poll_votes": true,
+      "member_blocks": true,
+      "event_feedback": true,
+      "activity_covers": true,
+      "case_attachments": true,
+      "image_upload_budget": true,
+      "product_metrics_preferences": true,
+      "product_metrics_budget": true,
+      "product_metrics_daily": true
+    },
+    "catalog": {
+      "foreign_keys": 50,
+      "check_constraints": 31,
+      "primary_keys": 40,
+      "valid_indexes": 69,
+      "expected_named_indexes": 19,
+      "no_cross_schema_foreign_keys": true,
+      "public_schema_grants": 0
+    },
+    "production_denied_before_sql": true,
+    "nonempty_target_rejected": true,
+    "external_mail_sent": 0,
+    "prod_database_writes": 0,
+    "elapsed_seconds": 25.39,
+    "verified_at_utc": "2026-11-18T21:03:22.971692+00:00",
+    "encrypted_payload_sha256": "133e9deb4fa4769540eca42c33ae8946efc7669dbed8758b62130294a524beb3",
+    "target_schema_version": 20,
+    "physical_table_count": 40,
+    "unique_constraints": 10,
+    "branch_snapshot_comparison": {
+      "members": {
+        "same_branch_public": 5,
+        "authenticated_artifact": 4,
+        "restored": 4
+      },
+      "mail_jobs": {
+        "same_branch_public": 7,
+        "authenticated_artifact": 5,
+        "restored": 5
+      },
+      "session_records": {
+        "same_branch_public": 13,
+        "authenticated_artifact": 11,
+        "restored": 11
+      },
+      "sessions": {
+        "same_branch_public": 1,
+        "authenticated_artifact": 0,
+        "restored": 0
+      },
+      "activities": {
+        "same_branch_public": 8,
+        "authenticated_artifact": 8,
+        "restored": 8
+      },
+      "participations": {
+        "same_branch_public": 9,
+        "authenticated_artifact": 9,
+        "restored": 9
+      },
+      "notifications": {
+        "same_branch_public": 21,
+        "authenticated_artifact": 21,
+        "restored": 21
+      }
+    },
+    "session_records_ended_on_restore": 6,
+    "mail_payload_count": 0,
+    "read_only": true,
+    "source_schema_version_embedded": false,
+    "source_postgres_version_embedded": false
+  },
+  "synthetic_credential_restore": {
+    "result": "PASS",
+    "scope": "Disposable local PostgreSQL; synthetic credentials only",
+    "before_restore_session_reset_and_email_tokens_accepted": true,
+    "after_restore_old_session_reset_and_email_tokens_rejected": true,
+    "external_mail_sent": 0
+  },
+  "public_staging": {
+    "checked_utc": "2026-11-18T20:36:23.625727+00:00",
+    "url": "https://joinnow-v3-staging.onrender.com",
+    "revision": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+    "checks": [
+      {
+        "check": "TLS, readiness, exact candidate SHA and static asset",
+        "status": "PASS"
+      },
+      {
+        "check": "registration, login and secure cookies",
+        "status": "PASS"
+      },
+      {
+        "check": "synthetic activity publication and public detail",
+        "status": "PASS"
+      },
+      {
+        "check": "join, vote, resolution notification and RSVP",
+        "status": "PASS"
+      },
+      {
+        "check": "actual staging session replay rejected after logout",
+        "status": "PASS"
+      }
+    ],
+    "result": "PASS",
+    "data": "synthetic only",
+    "production_database_writes": 0,
+    "health_check_path": "/readyz",
+    "same_neon_branch_as_restore": true,
+    "isolated_database": true
+  },
+  "rollback": {
+    "status": "VERIFIED",
+    "utc": "2026-11-18T21:10:17.749202+00:00",
+    "fallback_sha": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+    "backend": "disposable PostgreSQL 17",
+    "schema_version": 20,
+    "checks": [
+      "publish unscheduled event with v4 code",
+      "exact RC archive open on same schema",
+      "recommendations",
+      "activity detail",
+      "authenticated join",
+      "member notification",
+      "v4 reopens and reads previous join"
+    ],
+    "v4_sources_sha256": {
+      "server.py": "e94c916d9fade063b061412af1dce5d7aa36c5664d4f3352bcaead2ec5bd6a8b",
+      "pagination.py": "e65b5a5ece15b7fb61b9d3832aecc3766ee6f7143630f616f9bacf9a2746ca90"
+    },
+    "production_requests": 0
+  },
+  "distance_search": {
+    "before": {
+      "activities": 5000,
+      "clients": 5,
+      "requests": 200,
+      "scenario": "distance",
+      "errors": 0,
+      "p50_seconds": 1.5464,
+      "p95_seconds": 1.6513,
+      "p99_seconds": 1.6899,
+      "maximum_seconds": 1.7364068000024417,
+      "mean_seconds": 1.512316455000182,
+      "first_request_seconds": 0.1251,
+      "requests_per_second": 3.3,
+      "process_cpu_seconds": 130.516,
+      "catalog_p95_seconds": 1.6151,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "after": {
+      "activities": 5000,
+      "clients": 5,
+      "requests": 200,
+      "scenario": "distance",
+      "errors": 0,
+      "p50_seconds": 0.6397,
+      "p95_seconds": 0.6754,
+      "p99_seconds": 0.6947,
+      "maximum_seconds": 0.7039384999952745,
+      "mean_seconds": 0.6125357565000741,
+      "first_request_seconds": 0.0696,
+      "requests_per_second": 8.14,
+      "process_cpu_seconds": 44.625,
+      "catalog_p95_seconds": 0.6679,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "p95_improvement_percent": 59.1,
+    "scope": "Guest search, radius and category, SQLite loopback"
+  },
+  "backup_monitor": {
+    "freshness": {
+      "ok": true,
+      "reason": "fresh",
+      "age_hours": 20.109,
+      "maximum_age_hours": 30,
+      "run_id": 44212214720,
+      "artifact_id": 14386167764,
+      "checked_at_utc": "2026-11-18T21:05:43.715043+00:00"
+    },
+    "latest_scheduled_watchdog": {
+      "id": 44395882980,
+      "event": "schedule",
+      "head_sha": "d4cabe0df4bddd52ba1d0ff57dd0f9fa93da68f8",
+      "created_at": "2026-11-18T20:54:17Z",
+      "updated_at": "2026-11-18T20:54:29Z",
+      "conclusion": "success",
+      "status": "completed",
+      "html_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44395882980"
+    },
+    "recent_successful_schedule_run_ids": [
+      44212214720,
+      43998819938,
+      43771659719,
+      43648289712,
+      43528413064,
+      43330836979,
+      43129778809,
+      42923260772
+    ],
+    "max_gap_approx_hours": 27.0,
+    "rpo_24h_met": false,
+    "complete_rto_measured": false,
+    "independent_channel": "BLOCKED"
+  },
+  "local_tests": {
+    "SQLite": {
+      "passed": 191,
+      "skipped_postgres_only": 7
+    },
+    "PostgreSQL_17": {
+      "passed": 195,
+      "skipped": 0
+    },
+    "browsers": {
+      "chrome": {
+        "started_utc": "2026-11-18T21:12:53.933Z",
+        "finished_utc": "2026-11-18T21:13:16.824Z",
+        "passed_scenarios": 15,
+        "viewport_widths": [
+          1440,
+          768,
+          390,
+          360
+        ],
+        "export_tested_widths": [
+          1440,
+          360
+        ],
+        "console_errors": 0,
+        "network_errors": 0
+      },
+      "msedge": {
+        "started_utc": "2026-11-18T21:12:54.455Z",
+        "finished_utc": "2026-11-18T21:13:18.358Z",
+        "passed_scenarios": 15,
+        "viewport_widths": [
+          1440,
+          768,
+          390,
+          360
+        ],
+        "export_tested_widths": [
+          1440,
+          360
+        ],
+        "console_errors": 0,
+        "network_errors": 0
+      },
+      "firefox": {
+        "started_utc": "2026-11-18T21:12:57.392Z",
+        "finished_utc": "2026-11-18T21:13:32.082Z",
+        "passed_scenarios": 15,
+        "viewport_widths": [
+          1440,
+          768,
+          390,
+          360
+        ],
+        "export_tested_widths": [
+          1440,
+          360
+        ],
+        "console_errors": 0,
+        "network_errors": 0
+      },
+      "webkit": {
+        "started_utc": "2026-11-18T21:12:53.668Z",
+        "finished_utc": "2026-11-18T21:13:33.841Z",
+        "passed_scenarios": 15,
+        "viewport_widths": [
+          1440,
+          768,
+          390,
+          360
+        ],
+        "export_tested_widths": [
+          1440,
+          360
+        ],
+        "console_errors": 0,
+        "network_errors": 0
+      }
+    },
+    "axe": {
+      "verified_screens": 9,
+      "violations": 0
+    }
+  }
+}

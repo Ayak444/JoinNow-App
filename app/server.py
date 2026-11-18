@@ -259,6 +259,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    @staticmethod
+    def search_location(query, sort):
+        origin = coordinates(query.get('latitude'), query.get('longitude'))
+        radius = number(query['radius_km'], 0.1, 500, '搜尋半徑') if query.get('radius_km') else None
+        if (radius is not None or sort == 'distance') and origin is None:
+            raise Problem('請先設定探索起點，再使用距離篩選或排序')
+        include_online = query.get('include_online', '1')
+        if include_online not in ('0', '1'):
+            raise Problem('線上活動篩選值無效')
+        meta = {'has_origin': bool(origin), 'radius_km': radius,
+                'distance_note': '直線距離估算，非導航路程；區域參考點不代表場館入口。'}
+        return origin, radius, include_online == '1', meta
+
     def send_json(self, value, status=200, cookie=None, retry_after=None):
         body = json.dumps(value, ensure_ascii=False).encode()
         self.send_response(status)
@@ -500,6 +513,17 @@ class Handler(BaseHTTPRequestHandler):
             return {'user': self.public_user(user)}, session_cookie(token)
         if path in ('/api/activities', '/api/recommendations') and method == 'GET':
             q = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+            radius_filters = {'category', 'page', 'page_size', 'sort', 'latitude', 'longitude',
+                              'radius_km', 'include_online'}
+            if (path == '/api/activities' and not user and q.get('radius_km') and
+                    q.keys() <= radius_filters and q.get('sort', 'time') in ('time', 'distance')):
+                sort = q.get('sort', 'time')
+                origin, radius, include_online, meta = self.search_location(q, sort)
+                page, paging, unknown = pagination.radius_page(
+                    db, now(), q.get('category', ''), origin, radius, include_online,
+                    sort, pagination.bounds(q))
+                meta['unknown_coordinates_excluded'] = unknown
+                return {'activities': page, 'meta': meta, 'pagination': paging}
             simple_page=(path=='/api/activities' and not user and
                          set(q)<={'category','page','page_size','sort'} and q.get('sort','time')=='time')
             window=pagination.bounds(q) if simple_page else None
@@ -544,18 +568,12 @@ class Handler(BaseHTTPRequestHandler):
                 items = [a for a in items if a['start'] and date_value(a['start']) < upper]
             if q.get('open') == '1':
                 items = [a for a in items if a['joinable'] or a.get('waitlist_available')]
-            origin = coordinates(q.get('latitude'), q.get('longitude'))
-            radius = number(q['radius_km'], 0.1, 500, '搜尋半徑') if q.get('radius_km') else None
             sort = 'recommended' if path.endswith('recommendations') else q.get('sort', 'time')
             if sort not in ('time', 'distance', 'recommended', 'remaining'):
                 raise Problem('排序方式無效')
-            if (radius is not None or sort == 'distance') and origin is None:
-                raise Problem('請先設定探索起點，再使用距離篩選或排序')
-            if q.get('include_online', '1') not in ('0', '1'):
-                raise Problem('線上活動篩選值無效')
-            items, unknown = locate(items, origin, radius, q.get('include_online', '1') == '1')
-            meta = {'unknown_coordinates_excluded': unknown, 'has_origin': bool(origin), 'radius_km': radius,
-                    'distance_note': '直線距離估算，非導航路程；區域參考點不代表場館入口。'}
+            origin, radius, include_online, meta = self.search_location(q, sort)
+            items, unknown = locate(items, origin, radius, include_online)
+            meta['unknown_coordinates_excluded'] = unknown
             highlights=[]
             home=path=='/api/activities' and q.get('home')=='1' and sort=='time'
             if sort=='recommended' or home:
@@ -634,6 +652,22 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}, session_cookie('',0)
         if not user:
             raise Problem('請先登入', 401)
+        if path == '/api/account/export' and method == 'GET':
+            uid = user['id']
+            hosted = [dict(row) for row in db.execute(
+                '''SELECT id,title,description,category,start,end,deadline,location,capacity,conditions,
+                          is_online,status,cancelled_at
+                   FROM activities WHERE host_id=? ORDER BY id''', (uid,))]
+            participations = [dict(row) for row in db.execute(
+                '''SELECT p.activity_id,a.title,a.start,a.end,p.role,p.status,t.status attendance_status
+                   FROM participations p JOIN activities a ON a.id=p.activity_id
+                   LEFT JOIN attendance t ON t.participation_id=p.id
+                   WHERE p.member_id=? ORDER BY p.id''', (uid,))]
+            return {'version':1, 'exported_at':stamp(),
+                    'profile':{key:user[key] for key in ('name','email','bio','email_verified_at')},
+                    'preferences':json.loads(user['preferences']),
+                    'notification_preferences':inbox.settings(db,uid),
+                    'activities':hosted, 'participations':participations}
         moderation.enforce(db,user,path,method,stamp(),data)
         poll = polls.PATH.fullmatch(path)
         if poll:

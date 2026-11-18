@@ -119,7 +119,7 @@ Free 閒置約 15 分鐘會休眠。排程與 worker 在休眠期間停止，待
 
 ## 8. 加密備份與完整還原
 
-PostgreSQL 模式不再假裝把 Render 本機每日副本視為持久備份。維護狀態明確標示 `backup_mode=external_required`；下列是手動離站備份工具，尚不等於異地排程已配置。
+PostgreSQL 模式不再假裝把 Render 本機每日副本視為持久備份。維護狀態明確標示 `backup_mode=external_required`；GitHub 已配置加密排程及 freshness 檢查。最新結果、獨立告警及 RPO／RTO 見 [發布驗收矩陣](../app/docs/PRODUCTION_READINESS_V4.md)。下列是手動離站備份工具。
 
 1. 在自己的電腦建立一個 Git 忽略的私人資料夾，例如 `app/data/cloud-backups`。
 2. 匯出一致性快照，內容包含會員、活動、權限、安全狀態與加密郵件 payload；整份再以 Queue Key 驗證加密。
@@ -130,15 +130,15 @@ PostgreSQL 模式不再假裝把 Render 本機每日副本視為持久備份。�
 
 輸出檔不可已存在，避免覆蓋舊復原點。自行將加密檔保存在另一個受控位置，Queue Key 另存；不要把 Key 放在備份旁或上 GitHub。
 
-3. 演練還原時在 Neon 建立**新的空 branch／資料庫**，另存私有 `.env.restore`，填入該目的端 URI，保留原 Queue Key。
-4. 核對是新目的端後執行；有既存業務資料就會拒絕還原。
+3. 在 Neon Console 分別核對正式與已授權的隔離分支。將隔離分支 Direct URI 填入私有 `.env.restore` 的 `DATABASE_URL`，保留 SSL 參數及原 Queue Key。應用服務可繼續使用 pooled URI。
+4. 在同一私有檔填入 `JOINNOW_RESTORE_DIRECT_HOST`（隔離分支 Direct hostname）、`JOINNOW_PRODUCTION_DIRECT_HOST`（正式分支 Direct hostname）與 `JOINNOW_PG_SCHEMA=restore_自訂後綴`（後綴使用小寫英數及底線）。從 Neon Console 分別取得這兩個主機名。CLI 會比對 URI 與指定的隔離主機、拒絕正式主機或 pooled 連線，並拒絕任何已存在的目的 Schema。
 
 ```powershell
 .venv\Scripts\python.exe app/cloud_data.py --env-file deploy/.env.restore --restore app/data/cloud-backups/backup-20261103.encrypted
 ```
 
-5. 檢查回傳筆數、登入失效及活動資料。還原預設登出所有舊 Session，過去 sending 工作回 queued，待寄 payload 同步恢復。
-6. 本機隔離 PostgreSQL 已測過搬移→加密匯出→新 schema 還原→佇列送出、錯 Key／被修改檔案拒絕；實際 Neon 分支還原與持續異地排程仍需另外記錄證據。
+5. 檢查回傳筆數、登入失效及活動資料。還原預設使舊 Session、密碼重設、信箱驗證／變更與 QR 報到憑證失效。歷史 Session 保留終止時間，sending 工作回 queued，待寄 payload 同步恢復。驗收環境必須先設定 `JOINNOW_MAIL_MODE=disabled`。
+6. 本機 PG17 與真實 Neon PG18 隔離還原均已演練。舊備份的來源與新 Schema 筆數差異見 [對帳結果](../app/docs/PRODUCTION_READINESS_V4.md)。
 
 ## 官方說明
 

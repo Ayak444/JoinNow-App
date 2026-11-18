@@ -127,6 +127,22 @@ async function editSearch(page,title) {
       report.scenarios.push({width,flow:'快速發布、分享、搜尋',actions:width===768?null:width>=768?3:4,robotMs,verified:true});
       if(width===1440)await drill(page,context,id,title,browser);
       if(width===768)await categoryFilter(page,width,title,id);
+      if(width===1440||width===360){
+        current=`account export ${width}`;
+        if(await page.locator('#dialog[open]').count())await close(page);
+        await page.locator('#profile-button').click();
+        const download=page.waitForEvent('download');
+        await page.getByRole('button',{name:'下載我的資料'}).click();
+        const file=await download;
+        assert.equal(file.suggestedFilename(),'joinnow-my-data.json');
+        const exported=JSON.parse(fs.readFileSync(await file.path(),'utf8'));
+        assert.equal(exported.profile.email,'host@joinnow.local');
+        assert.ok(exported.activities.some(row=>row.id===id));
+        assert.equal(Object.hasOwn(exported.profile,'password'),false);
+        assert.equal(JSON.stringify(exported).includes('member@joinnow.local'),false);
+        await screenshot(page,width,'profile-export');
+        report.scenarios.push({width,flow:'從個人設定下載自己的資料',verified:true});
+      }
       await context.close();
     }
     current='guest register and resume';

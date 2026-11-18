@@ -1,11 +1,55 @@
 """Bounded server responses and member-scoped SQL workspace pages."""
-from matching import MatchingError
 from datetime import datetime
 
-def catalog(db,current,category='',window=None):
+from matching import MatchingError, coordinates, haversine
+
+
+def radius_page(db, current, category, origin, radius, include_online, sort, window):
+    # Compute exact distances from a narrow projection before fetching full cards.
+    # Keep NULL locations for the exclusion count, and include online independently.
+    sql = "SELECT id,start,is_online,latitude,longitude FROM activities"
+    args = ()
+    if category:
+        sql += " WHERE category=?"
+        args = (category,)
+    hits, unknown = [], 0
+    for row in db.execute(sql, args):
+        if row['is_online']:
+            if include_online:
+                hits.append((row['id'], row['start'], None))
+            continue
+        point = coordinates(row['latitude'], row['longitude'])
+        if point is None:
+            unknown += 1
+            continue
+        distance = haversine(origin, point)
+        if distance <= radius:
+            hits.append((row['id'], row['start'], round(distance, 2)))
+
+    if sort == 'distance':
+        hits.sort(key=lambda item: (item[2] is None, item[2] or 0, item[1], item[0]))
+    else:
+        hits.sort(key=lambda item: (not item[1], item[1], item[0]))
+
+    page, size = window
+    selection = hits[(page-1)*size:page*size]
+    by_id = {item['id']: item for item in catalog(db, current, ids=[hit[0] for hit in selection])} if selection else {}
+    result = []
+    for activity_id, _, distance in selection:
+        item = by_id.get(activity_id)
+        if item is not None:
+            item.update(distance_km=distance, distance_status='online' if distance is None else 'known', saved=False)
+            result.append(item)
+    return result, metadata(len(hits), *window), unknown
+
+
+def catalog(db,current,category='',window=None,*,ids=None):
     query="SELECT a.*,m.name host_name,(SELECT COUNT(*) FROM waitlist_entries w WHERE w.activity_id=a.id AND w.status='OFFERED' AND w.offer_expires>?) reserved,(SELECT COUNT(*) FROM participations p WHERE p.activity_id=a.id AND p.status='ACTIVE') confirmed FROM activities a JOIN members m ON m.id=a.host_id"
     args=[current.isoformat(timespec='seconds')]
-    if category:
+    if ids is not None:
+        query += ' WHERE a.id IN (' + ','.join('?' for _ in ids) + ')'
+        args.extend(ids)
+    elif category:
         query+=' WHERE a.category=?'
         args.append(category)
     query+=" ORDER BY CASE WHEN a.start='' THEN 1 ELSE 0 END,a.start,a.id"

@@ -45,4 +45,34 @@ class SearchTimeTests(unittest.TestCase):
                 self.assertEqual(code,400,result)
         self.assertEqual(len(self.results(**{'from':'','to':''})),1)
 
+    def test_radius_pages_match_full_pipeline_for_boundary_online_and_unscheduled(self):
+        fixtures = (
+            ('Nearby', 0, 179.98, False, False),
+            ('Across date line', 0, -179.99, False, False),
+            ('Rounded to limit but outside', 0, -179.91004, False, False),
+            ('Outside radius', 0, 178, False, False),
+            ('Unknown coordinates', None, None, False, False),
+            ('Online', None, None, True, False),
+            ('Pending', 0, 179.99, False, True),
+        )
+        for title, latitude, longitude, online, pending in fixtures:
+            payload = self.payload | dict(title=title, latitude=latitude, longitude=longitude, is_online=online)
+            if pending:
+                payload.update(time_pending=True, start='', end='')
+            code, body = self.host.call('/activities', 'POST', payload)
+            self.assertEqual(code, 200, body)
+        client = Client(self.base)
+        for sort in ('time', 'distance'):
+            for include_online in ('0', '1'):
+                query = dict(latitude=0, longitude=180, radius_km=10, category='運動健身',
+                             sort=sort, include_online=include_online, page_size=2)
+                for page in (1, 2, 8):
+                    params = query | {'page':page}
+                    fast = client.call('/activities?'+urlencode(params))
+                    full = client.call('/activities?'+urlencode(params | {'open':'0'}))
+                    self.assertEqual(fast[0], 200, fast)
+                    self.assertEqual(fast, full)
+                    self.assertEqual(fast[1]['meta']['unknown_coordinates_excluded'], 2)
+                    self.assertEqual(fast[1]['pagination']['total'], 3 + int(include_online))
+
 if __name__=='__main__':unittest.main(verbosity=2)

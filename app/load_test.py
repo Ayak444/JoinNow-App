@@ -40,12 +40,13 @@ def main():
                 db.execute("INSERT INTO participations(activity_id,member_id,role) VALUES(?,1,'HOST')",(cur.lastrowid,))
             assert db.execute('SELECT COUNT(*) FROM activities').fetchone()[0]==args.activities
         sql_samples=[]
-        original=server.pagination.catalog
-        def timed_catalog(*params):
+        operation='radius_page' if args.distance and hasattr(server.pagination,'radius_page') else 'catalog'
+        original=getattr(server.pagination,operation)
+        def timed_catalog(*params, **kwargs):
             started=time.perf_counter()
-            try:return original(*params)
+            try:return original(*params, **kwargs)
             finally:sql_samples.append(time.perf_counter()-started)
-        server.pagination.catalog=timed_catalog
+        setattr(server.pagination,operation,timed_catalog)
         http=server.ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
         threading.Thread(target=http.serve_forever,daemon=True).start()
         query={'page':1,'page_size':12,'category':'運動健身'}
@@ -77,7 +78,7 @@ def main():
         finally:
             http.shutdown()
             http.server_close()
-            server.pagination.catalog=original
+            setattr(server.pagination,operation,original)
     samples=sorted(s for s in all_samples if s is not None)
     def pct(values,q):return round(sorted(values)[max(0,math.ceil(len(values)*q)-1)],4) if values else None
     result={'activities':args.activities,'clients':args.clients,'requests':len(all_samples),
