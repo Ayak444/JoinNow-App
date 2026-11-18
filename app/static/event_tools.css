@@ -10,3 +10,6 @@
 .series-preview-note{grid-column:1/-1;margin-top:0}@media(max-width:359px){.series-settings{grid-template-columns:1fr}.series-fields select,.series-fields input{font-size:16px}}
 
 @media(max-width:359px){.scanner-actions>.btn{white-space:nowrap;gap:6px}.scanner-actions>.btn .icon{width:16px;height:16px}}
+
+.scanner-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:20px 0}.scanner-mode-tabs button{background:var(--white);color:var(--green);border:1px solid var(--line);border-radius:6px;padding:12px 8px;min-height:44px;font-size:12px}.scanner-mode-tabs button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--white)}.scanner-mode-tabs button:focus-visible{outline:2px solid var(--green);outline-offset:3px}.checkin-scanner #scanner-camera[hidden],.checkin-scanner #scanner-form[hidden],.checkin-scanner .scanner-actions [hidden]{display:none}.checkin-scanner #scanner-select-photo{min-height:48px}.checkin-ticket #ticket-back{min-height:44px;margin-top:15px;display:inline-flex;align-items:center}.checkin-scanner .scanner-actions:has(#scanner-select-photo:not([hidden])){margin-block:25px}
+@media(max-width:480px){.scanner-mode-tabs{gap:5px}.scanner-mode-tabs button{font-size:11px;padding:11px 5px}.scanner-actions #scanner-select-photo{width:100%;justify-content:center}}

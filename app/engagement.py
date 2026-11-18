@@ -119,7 +119,7 @@ def decorate(db, a, user, current):
 
 
 def route(db, path, method, data, user, current, base, activity, notify, categories):
-    aid_match = re.fullmatch(r'/api/activities/(\d+)/(calendar\.ics|favorite|waitlist)', path)
+    aid_match = re.fullmatch(r'/api/activities/(\d+)/(calendar\.ics|favorite|waitlist|waitlist/refresh)', path)
     wait_match = re.fullmatch(r'/api/waitlist/(\d+)/(review|accept|cancel)', path)
     attendance_match = re.fullmatch(r'/api/participations/(\d+)/attendance', path)
     if not (aid_match or wait_match or attendance_match or path == '/api/follows'):
@@ -141,6 +141,11 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             else:
                 db.execute('DELETE FROM favorites WHERE member_id=? AND activity_id=?', (user['id'], aid))
             return {'ok': True, 'saved': saved}
+        if action == 'waitlist/refresh' and method == 'POST':
+            if a['host_id'] != user['id'] and not db.execute('SELECT 1 FROM waitlist_entries WHERE activity_id=? AND member_id=? LIMIT 1', (aid,user['id'])).fetchone():
+                raise EngagementError('只有發起人或本場候補夥伴可以更新候補狀態',403)
+            sync(db,aid,current,notify)
+            return {'ok':True}
         if action == 'waitlist' and method == 'POST':
             sync(db, aid, current, notify)
             a = activity(db, aid)

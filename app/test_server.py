@@ -84,6 +84,27 @@ class JoinNowTests(unittest.TestCase):
         self.review(application)
         self.assertEqual(self.host.call('/dashboard?tab=hosted&status=needs_review')[1]['pagination']['total'],0)
 
+    def test_explicit_waitlist_refresh_is_private_and_expires_once(self):
+        self.review(self.apply(self.member))
+        self.assertEqual(self.other.call(f'/activities/{self.id}/waitlist/refresh','POST',{})[0],403)
+        code,queued=self.other.call(f'/activities/{self.id}/waitlist','POST',{})
+        self.assertEqual(code,200,queued)
+        self.host.call(f'/waitlist/{queued['id']}/review','POST',{'decision':'APPROVED'})
+        pid=self.member.call(f'/activities/{self.id}')[1]['my_participation']['id']
+        self.member.call(f'/participations/{pid}/leave','POST',{})
+        with server.connect() as db:
+            db.execute('UPDATE waitlist_entries SET offer_expires=? WHERE id=?',((server.now()-timedelta(seconds=1)).isoformat(timespec='seconds'),queued['id']))
+        self.assertEqual(Client(self.base).call(f'/activities/{self.id}/waitlist/refresh','POST',{})[0],401)
+        self.assertEqual(self.other.call(f'/activities/{self.id}/waitlist/refresh','POST',{})[0],200)
+        detail=self.other.call(f'/activities/{self.id}')[1]
+        self.assertEqual(detail['my_waitlist']['status'],'EXPIRED')
+        self.assertEqual(detail['remaining'],1)
+        with server.connect() as db:before=db.execute('SELECT COUNT(*) FROM notifications').fetchone()[0]
+        self.other.call(f'/activities/{self.id}/waitlist/refresh','POST',{})
+        self.host.call(f'/activities/{self.id}/waitlist/refresh','POST',{})
+        with server.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM notifications').fetchone()[0],before)
+        self.assertEqual(self.other.call(f'/activities/{self.id}/apply','POST',{})[0],200)
+
     def test_authentication_and_privacy(self):
         anonymous = Client(self.base)
         self.assertEqual(anonymous.call('/activities', 'POST', self.payload)[0], 401)

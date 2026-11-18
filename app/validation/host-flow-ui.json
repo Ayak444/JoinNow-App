@@ -1,0 +1,1095 @@
+{
+  "checked_at_utc": "2026-11-18T05:04:57.319Z",
+  "scope": "Real isolated HTTP waitlist, offer, host review and QR decoding; expiry and camera fixtures are local controlled tests",
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "offer-expired",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "offer-expired",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "review-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "waitlist-waiting",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "host-qualification",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "waitlist-approved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "offer-reserved",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "offer-expired",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "ticket-return-action",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "scanner-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "manual-preview",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "checkin-confirmed",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "photo-repeat-safe",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "member-checked-in",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "state": "attendance-keeps-place",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    }
+  ],
+  "checks": [
+    "chrome/1440: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "chrome/1440: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "chrome/768: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "chrome/768: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "chrome/390: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "chrome/390: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "chrome/320: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "chrome/320: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "msedge/1440: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "msedge/1440: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "msedge/768: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "msedge/768: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "msedge/390: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "msedge/390: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "msedge/320: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "msedge/320: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "firefox/1440: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "firefox/1440: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "firefox/768: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "firefox/768: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "firefox/390: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "firefox/390: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance",
+    "firefox/320: qualification never joins; reserved offer requires confirmation; host keeps review context",
+    "firefox/320: direct workbench, short-code preview, confirm and real PNG decoding persist correctly without duplicate attendance"
+  ],
+  "errors": [],
+  "camera_cleanup": [
+    {
+      "channel": "chrome",
+      "scope": "virtual canvas stream",
+      "stopped_on_mode_switch": true
+    },
+    {
+      "channel": "chrome",
+      "scope": "virtual canvas stream",
+      "stopped_on_close": true
+    },
+    {
+      "channel": "msedge",
+      "scope": "virtual canvas stream",
+      "stopped_on_mode_switch": true
+    },
+    {
+      "channel": "msedge",
+      "scope": "virtual canvas stream",
+      "stopped_on_close": true
+    },
+    {
+      "channel": "firefox",
+      "scope": "virtual canvas stream",
+      "stopped_on_mode_switch": true
+    },
+    {
+      "channel": "firefox",
+      "scope": "virtual canvas stream",
+      "stopped_on_close": true
+    }
+  ],
+  "ok": true
+}

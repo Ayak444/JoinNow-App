@@ -12,3 +12,7 @@
 
 body:has(.profile-save-bar.is-dirty) #toast,body:has(#activity-form) #toast{bottom:115px}
 @media(max-width:760px){body:has(.profile-save-bar.is-dirty) #toast,body:has(#activity-form) #toast{bottom:140px}}
+
+/* Host actions retain one clear destination after each review. */
+.host-flow{border:1px solid #d3dfc5;border-radius:9px;background:#edf3e2;padding:18px;margin:18px 0 24px}.host-flow>div>p{font-size:11px;line-height:1.8;color:var(--muted);margin:9px 0 15px}.host-flow-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.host-flow-links button{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:48px;padding:12px 10px;background:var(--white);border:1px solid #d1dcc5;border-radius:6px;font-size:11px;color:var(--green);text-align:left}.host-flow-links b{font-size:12px;margin-left:auto}.host-flow-links .icon{width:12px;height:12px}.host-flow-links [aria-pressed=true]{background:var(--green);color:var(--white);border-color:var(--green)}.host-flow-links button:focus-visible{outline:2px solid var(--green);outline-offset:3px}#management h3{scroll-margin-top:25px}.workspace-row-action [data-workspace-scanner]{white-space:nowrap}
+@media(max-width:650px){.host-flow-links{grid-template-columns:1fr 1fr}.host-flow{padding:14px}.host-flow-links button{padding:11px 9px;min-height:48px;font-size:11px}}

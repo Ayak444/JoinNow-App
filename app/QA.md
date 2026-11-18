@@ -358,3 +358,6 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 20 份相關前端資產與本機內容一致，首頁／健康端點 GET／HEAD 正常，Python 與驗收私有路徑 404；上線後觀察期間無應用程式 error 日誌。本機 8000 已先備份資料並確認無待寄郵件，再載入原私有設定重啟新版路由。沒有新增資料表、外部服務或環境變數。
 
 證據：`validation/account-release.json`、`account-journey-ui.json`、`account-public-acceptance.json`、`account-public-ui.json`、`account-deployment.json`。仍需實體手機與 Safari 確認，既有營運未完成項目見 REMAINING.md。
+
+
+2026-11-18：候補、QR 報到及主辦管理優化已實作。本機 147 畫面、24 項操作與 169 回歸案例完成，規則及重現見 [HOST_FLOW_REVIEW.md](HOST_FLOW_REVIEW.md)。公開結果待補記。
