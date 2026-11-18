@@ -305,7 +305,143 @@
       "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
     },
     "p95_improvement_percent": 59.1,
-    "scope": "Guest search, radius and category, SQLite loopback"
+    "scope": "Guest search, radius and category, SQLite loopback",
+    "query_profile": {
+      "dataset": "5000 local rows, category and radius, dense within radius",
+      "explain": {
+        "original_full_cards": [
+          "SEARCH a USING INDEX activities_category_time (category=?)",
+          "SEARCH m USING INTEGER PRIMARY KEY (rowid=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH w USING INDEX waitlist_activity (activity_id=? AND status=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH p USING COVERING INDEX one_active (activity_id=?)"
+        ],
+        "projection": [
+          "SEARCH activities USING INDEX activities_category_time (category=?)"
+        ]
+      },
+      "original": {
+        "calls": 1300071,
+        "seconds": 0.7275,
+        "hotspots": [
+          {
+            "function": "catalog",
+            "calls": 10,
+            "self_seconds": 0.23655
+          },
+          {
+            "function": "<method 'fetchall' of 'sqlite3.Cursor' objects>",
+            "calls": 10,
+            "self_seconds": 0.14879
+          },
+          {
+            "function": "locate",
+            "calls": 10,
+            "self_seconds": 0.07228
+          },
+          {
+            "function": "haversine",
+            "calls": 50000,
+            "self_seconds": 0.07042
+          },
+          {
+            "function": "number",
+            "calls": 100000,
+            "self_seconds": 0.0445
+          },
+          {
+            "function": "coordinates",
+            "calls": 50000,
+            "self_seconds": 0.01738
+          },
+          {
+            "function": "<built-in method fromisoformat>",
+            "calls": 100000,
+            "self_seconds": 0.01697
+          }
+        ]
+      },
+      "updated": {
+        "calls": 1051091,
+        "seconds": 0.3103,
+        "hotspots": [
+          {
+            "function": "radius_page",
+            "calls": 10,
+            "self_seconds": 0.07874
+          },
+          {
+            "function": "haversine",
+            "calls": 50000,
+            "self_seconds": 0.07013
+          },
+          {
+            "function": "number",
+            "calls": 100000,
+            "self_seconds": 0.04465
+          },
+          {
+            "function": "coordinates",
+            "calls": 50000,
+            "self_seconds": 0.01721
+          },
+          {
+            "function": "<built-in method builtins.isinstance>",
+            "calls": 200000,
+            "self_seconds": 0.01535
+          },
+          {
+            "function": "<built-in method builtins.round>",
+            "calls": 50000,
+            "self_seconds": 0.01535
+          },
+          {
+            "function": "<built-in method math.sin>",
+            "calls": 100000,
+            "self_seconds": 0.00943
+          }
+        ]
+      }
+    },
+    "category_500": {
+      "activities": 500,
+      "clients": 20,
+      "requests": 100,
+      "scenario": "category",
+      "errors": 0,
+      "p50_seconds": 0.0269,
+      "p95_seconds": 0.0553,
+      "p99_seconds": 0.5288,
+      "maximum_seconds": 0.5310467000017525,
+      "mean_seconds": 0.04972719499986852,
+      "first_request_seconds": 0.0525,
+      "requests_per_second": 169.13,
+      "process_cpu_seconds": 0.5,
+      "catalog_p95_seconds": 0.0246,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "distance_10000": {
+      "activities": 10000,
+      "clients": 5,
+      "requests": 200,
+      "scenario": "distance",
+      "errors": 0,
+      "p50_seconds": 0.7229,
+      "p95_seconds": 0.8866,
+      "p99_seconds": 1.0036,
+      "maximum_seconds": 1.031460900005186,
+      "mean_seconds": 0.7292454830001589,
+      "first_request_seconds": 0.0895,
+      "requests_per_second": 6.85,
+      "process_cpu_seconds": 61.078,
+      "catalog_p95_seconds": 0.8819,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    }
   },
   "backup_monitor": {
     "freshness": {
@@ -340,7 +476,11 @@
     "max_gap_approx_hours": 27.0,
     "rpo_24h_met": false,
     "complete_rto_measured": false,
-    "independent_channel": "BLOCKED"
+    "independent_channel": "SUCCESS_SIGNAL_VERIFIED_EMAIL_NOT_RUN",
+    "independent_success_signal": "VERIFIED",
+    "independent_email": "NOT_RUN",
+    "manual_backup_run": 44399946205,
+    "manual_artifact": 14470869867
   },
   "local_tests": {
     "SQLite": {
@@ -425,5 +565,88 @@
       "verified_screens": 9,
       "violations": 0
     }
-  }
+  },
+  "ci_initial_candidate": {
+    "sha": "fde3f1577cb115b5586cb145276185af873f840c",
+    "run_id": 44399479636,
+    "status": "not_passed",
+    "reason": "Firefox Linux system dependency installation exceeded the job timeout"
+  },
+  "staging_preparation": {
+    "project_id": "royal-brook-71194935",
+    "branch_id": "br-late-morning-b3f3120z",
+    "verified_application_table_count": 0,
+    "render_binding_status": "BLOCKED",
+    "reason": "Awaiting the private direct DSN and approval before changing DATABASE_URL"
+  },
+  "rollback_pg18": {
+    "status": "VERIFIED",
+    "utc": "2026-11-18T21:21:54.393615+00:00",
+    "fallback_sha": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+    "backend": "disposable PostgreSQL 18.3",
+    "schema_version": 20,
+    "checks": [
+      "publish unscheduled event with v4 code",
+      "exact RC archive open on same schema",
+      "recommendations",
+      "activity detail",
+      "authenticated join",
+      "member notification",
+      "v4 reopens and reads previous join"
+    ],
+    "v4_sources_sha256": {
+      "server.py": "e94c916d9fade063b061412af1dce5d7aa36c5664d4f3352bcaead2ec5bd6a8b",
+      "pagination.py": "e65b5a5ece15b7fb61b9d3832aecc3766ee6f7143630f616f9bacf9a2746ca90"
+    },
+    "production_requests": 0
+  },
+  "synthetic_rto": {
+    "status": "VERIFIED",
+    "scope": "synthetic PostgreSQL 18.3 loopback only, artifact already available",
+    "start": "verify already available encrypted artifact",
+    "end": "readiness and detail of restored activity",
+    "elapsed_seconds": 0.91,
+    "same_schema_refused": true,
+    "released_traffic_changed": false,
+    "production_rto_measured": false
+  },
+  "local_https_smoke": {
+    "scope": "Disposable local Docker with Caddy TLS and synthetic SQLite accounts",
+    "revision": "fde3f1577cb115b5586cb145276185af873f840c",
+    "checks": [
+      {
+        "name": "/healthz",
+        "result": "PASS"
+      },
+      {
+        "name": "/readyz",
+        "result": "PASS"
+      },
+      {
+        "name": "revision",
+        "result": "PASS"
+      },
+      {
+        "name": "registration, login and secure cookies",
+        "result": "PASS"
+      },
+      {
+        "name": "activity publication and anonymous exploration",
+        "result": "PASS"
+      },
+      {
+        "name": "atomic registration, notification and removal",
+        "result": "PASS"
+      },
+      {
+        "name": "moderator access, review and member isolation",
+        "result": "PASS"
+      },
+      {
+        "name": "host cancellation",
+        "result": "PASS"
+      }
+    ]
+  },
+  "updated_at_utc": "2026-11-18T21:28:24.156602+00:00"
 }

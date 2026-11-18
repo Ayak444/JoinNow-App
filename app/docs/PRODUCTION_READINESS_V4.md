@@ -9,16 +9,17 @@
 |本輪本機回歸|VERIFIED|SQLite 191 通過、7 項 PostgreSQL 專用跳過；PostgreSQL 17 區隔環境 195 通過、零跳過。Chrome／Edge／Firefox／WebKit 各 15 個情境通過，新下載功能在 1440／360px 完成下載及內容驗證。axe 9 組檢查無違規。|
 |候選標籤 GitHub release-gate|VERIFIED|[Run 44386708708](https://github.com/Ayak444/JoinNow-App/actions/runs/44386708708) 的 SQLite、PostgreSQL 17、瀏覽器、容器、稽核與 release-gate 都屬於 `48d8a15`。|
 |公開 Staging|VERIFIED|[版本](https://joinnow-v3-staging.onrender.com/versionz) 與 [readiness](https://joinnow-v3-staging.onrender.com/readyz) 再查皆正常。Render live `dep-dbv0o18m7kps739sukrg`，自動部署關閉，平台健康檢查 `/readyz`。HTTPS、註冊、登入、安全 Cookie、發布、報名、投票、通知、出席確認與登出重放已在此 SHA 演練。|
-|Staging 獨立 Neon 分支|BLOCKED|現有 Staging 使用同一隔離分支上的另一個空白資料庫、專用角色與金鑰。已測試 Staging 角色無權存取真實還原 Schema。另建獨立分支及切換連線仍未驗收。|
+|Staging 獨立 Neon 分支|BLOCKED|現有 Staging 使用同一隔離分支上的另一個空白資料庫、專用角色與金鑰。已測試 Staging 角色無權存取真實還原 Schema。已在獨立 Neon Free 專案 JoinNow Staging 建好空白 `staging` 分支並讀取表清單。待填入私有 Direct URI 並取得明確切換核准。|
 |真實備份還原與對帳|VERIFIED|[備份 44212214720](https://github.com/Ayak444/JoinNow-App/actions/runs/44212214720)，Artifact 14386167764。PostgreSQL 18 隔離分支 `restore-qa-20261104`，私人 Schema `restore_v3_962ecf103f01`，版本 20。首次還原採 Direct TLS verify-full，本輪以唯讀交易複核。|
 |舊版回滾相容性|FAILED|在同一合成資料上，`d4cabe0` 的推薦與待協調活動詳情回 400。健康檢查回 200。|
-|候選回滾演練|VERIFIED|用一次性 PostgreSQL 17 在版本 20 先發布待協調資料，再切入由 Git 封存的 `48d8a15`。推薦、詳情、報名及通知通過，切回較新程式後仍讀得到新報名。|
+|候選回滾演練|VERIFIED|用一次性 PostgreSQL 17 與 18.3 在版本 20 先發布待協調資料，再切入由 Git 封存的 `48d8a15`。推薦、詳情、報名及通知通過，切回較新程式後仍讀得到新報名。|
+|本輪 GitHub CI 首跑|FAILED|[Run 44399479636](https://github.com/Ayak444/JoinNow-App/actions/runs/44399479636) 的 SQLite、PostgreSQL、容器、Chrome、稽核通過。Firefox 安裝 Ubuntu 系統套件逾時。後續把 Firefox 和 WebKit 移到 Windows runner，保留原有測試與 release-gate。|
 |可信審核、憑證撤銷、資料下載|VERIFIED|本機回歸涵蓋加入限制、私人附件、申訴撤銷、稽核、審查者本人案件、同案並行處分、備份還原憑證清除與會員範圍匯出。|
-|距離查詢|VERIFIED|相同合成資料 5,000 場、5 並行、200 次 HTTP 查詢，SQLite P95 1.6513 → 0.6754 秒。兩次皆零錯誤。日期線、四捨五入邊界、無座標、線上及待定活動組合與既有慢路徑一致。|
+|距離查詢|VERIFIED|相同合成資料 5,000 場、5 並行、200 次 HTTP 查詢，SQLite P95 1.6513 → 0.6754 秒。兩次皆零錯誤。日期線、四捨五入邊界、無座標、線上及待定活動組合與既有慢路徑一致。10,000 場、5 並行、200 請求 P95 0.8866 秒、零錯誤。|
 |備份排程與 GitHub freshness|VERIFIED|[備份](https://github.com/Ayak444/JoinNow-App/actions/runs/44212214720) 和 [freshness](https://github.com/Ayak444/JoinNow-App/actions/runs/44395882980) 最新排程完成。查核時 Artifact 約 20.11 小時。|
-|獨立備份告警|BLOCKED|查核時未確認 `JOINNOW_BACKUP_PING_URL` 已設置，需 Healthchecks Email 通道和一次端到端失敗／復原驗收。既有 GitHub 失敗 Email 曾確認送達。|
+|獨立備份告警|BLOCKED|[真實備份 Run 44399946205](https://github.com/Ayak444/JoinNow-App/actions/runs/44399946205) 已認證加密檔並收到 Healthchecks 成功確認。獨立 Email 測試依使用者安排稍後測。既有 GitHub 失敗 Email 曾確認送達。|
 |RPO 24 小時|FAILED|最近八次成功排程的最長間隔約 27 小時。30 小時 freshness 門檻可偵測延遲，24 小時目標需實際持續達成。|
-|目標 RTO 60 分鐘|NOT_RUN|Neon 私有 Schema 還原步驟實測 25.39 秒。完整 RTO 從通報到服務可用，還包括取回加密檔、準備金鑰、核對端點、應用切換與 smoke。|
+|目標 RTO 60 分鐘|NOT_RUN|Neon 私有 Schema 還原步驟實測 25.39 秒。完整 RTO 從通報到服務可用，還包括取回加密檔、準備金鑰、核對端點、應用切換與 smoke。本機 PostgreSQL 18.3 合成演練自已取得的加密檔到應用可讀為 0.91 秒。|
 |實體裝置與讀屏|BLOCKED|[實機驗收表](DEVICE_ACCEPTANCE.md)。模擬手機、WebKit 與 axe 的範圍各自記錄。|
 |真人 30 秒|BLOCKED|待 5～10 位測試者按 [真人試驗](USABILITY_TRIAL.md) 計時。|
 |個資刪除|NOT_RUN|資料下載已建立。帳號刪除須完整處理進行中活動、稽核留存、登入撤銷和備份再還原後的匿名化。目前尚未實作刪除。|
