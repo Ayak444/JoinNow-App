@@ -107,3 +107,6 @@ UptimeRobot HEAD 501 已修正並部署為 Live（07a8065）；首頁及 /readyz
 本輪沒有 schema 或郵件排程調整；最新同來源的定時加密備份與 freshness 檢查 success，不額外觸發付費資源。這是 workflow 狀態核對，沒有冒充本輪重新下載備份及還原演練。原本的實體手機／Safari、行事曆實機匯入與獨立外部告警仍依 REMAINING.md 保留。
 
 證據：`validation/journey-release.json`、`journey-ui.json`、`journey-public.json`、`journey-public-ui.json`、`journey-deployment.json`。本機 8000 已載入原私有設定並提供新版模組。
+
+
+2026-11-18：發布活動、通知中心與個人設定的操作優化已實作，詳見 [使用旅程檢視](ACCOUNT_JOURNEY_REVIEW.md) 與 `validation/account-journey-ui.json`。本機 123 畫面／39 項操作及 168 回歸案例完成；公開結果待補記。

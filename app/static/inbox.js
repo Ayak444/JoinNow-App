@@ -3,14 +3,14 @@ const kinds={all:'全部消息',application:'申請與審核',activity:'活動�
 const symbols={application:'people',activity:'compass',reminder:'clock',general:'spark'};
 
 export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect}) {
-  let filter='all',kind='all',items=[],cursor=null,latest=0,generation=0,loading=false,owner=null;
+  let filter='all',kind='all',items=[],cursor=null,latest=0,generation=0,loading=false,owner=null,marking=false;
   const current=id=>state.view==='notifications'&&state.user?.id===id;
   const query=before=>new URLSearchParams({read:filter,kind,...(before?{before}:{}),limit:20});
   function notice(summary){
     if(state.view!=='notifications')return;
     const unread=document.querySelector('#inbox-unread-count');if(unread)unread.textContent=summary.unread;
     const total=document.querySelector('#inbox-total-count');if(total)total.textContent=summary.total;
-    const markAll=document.querySelector('#inbox-read-all');if(markAll)markAll.disabled=!summary.unread;
+    const markAll=document.querySelector('#inbox-read-all');if(markAll)markAll.disabled=marking||!summary.unread;
     const banner=document.querySelector('#inbox-new');if(banner)banner.hidden=summary.latest_id<=latest;
     const connection=document.querySelector('#inbox-connection');if(connection)connection.textContent='開啟頁面時每 30 秒檢查新消息';
   }
@@ -42,13 +42,15 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
       if(!restore&&focused.id)restore='#'+focused.id;
     }
     document.querySelector('#main').innerHTML=`<section class="wrap page inbox-page"><div class="inbox-heading"><div><div class="eyebrow">EVERY PLAN, KEPT IN THE LOOP</div><h1>把每次相約，放在心上。</h1><p class="subtitle">申請的回音、計畫的變動，還有一起出發前的小提醒。</p></div><button id="inbox-settings" class="btn outline">${icon('clock')}提醒設定</button></div>
-      <div class="inbox-overview"><div><span>待你留意</span><b id="inbox-unread-count">${data.summary.unread}</b><small>則未讀消息</small></div><div><span>每一個進展</span><b id="inbox-total-count">${data.summary.total}</b><small>則已保存通知</small></div><p>${icon('spark')}好計畫的每一步，<br>都值得被好好接住。</p></div>
-      <div class="inbox-layout"><section aria-label="通知列表"><div class="inbox-toolbar"><div class="inbox-read-tabs" role="group" aria-label="已讀篩選"><button data-inbox-read="all" aria-pressed="${filter==='all'}">全部</button><button data-inbox-read="unread" aria-pressed="${filter==='unread'}">未讀</button></div><div><button class="text-link" id="inbox-refresh">重新整理</button><button class="text-link" id="inbox-read-all" ${data.summary.unread?'':'disabled'}>全部標為已讀</button></div></div><div class="inbox-kind-tabs" role="group" aria-label="通知類型">${Object.entries(kinds).map(([k,label])=>`<button data-inbox-kind="${k}" aria-pressed="${kind===k}">${label}</button>`).join('')}</div>
+      <div class="inbox-overview"><button type="button" id="inbox-show-unread" aria-label="查看所有未讀通知"><span>待你留意 ${icon('arrow')}</span><b id="inbox-unread-count">${data.summary.unread}</b><small>則未讀消息</small></button><button type="button" id="inbox-show-all" aria-label="查看全部通知"><span>每一個進展 ${icon('arrow')}</span><b id="inbox-total-count">${data.summary.total}</b><small>則已保存通知</small></button><p>${icon('spark')}好計畫的每一步，<br>都值得被好好接住。</p></div>
+      <div class="inbox-layout"><section aria-label="通知列表"><div class="inbox-toolbar"><div class="inbox-read-tabs" role="group" aria-label="已讀篩選"><button data-inbox-read="all" aria-pressed="${filter==='all'}">全部</button><button data-inbox-read="unread" aria-pressed="${filter==='unread'}">未讀</button></div><div><button class="text-link" id="inbox-refresh">重新整理</button><button class="text-link" id="inbox-read-all" ${data.summary.unread?'':'disabled'} aria-describedby="inbox-bulk-help">所有通知標為已讀</button></div></div><p class="inbox-bulk-help" id="inbox-bulk-help">標記全部會包含其他類型及尚未載入的較早通知；之後的新消息不受影響。</p><div class="inbox-kind-tabs" role="group" aria-label="通知類型">${Object.entries(kinds).map(([k,label])=>`<button data-inbox-kind="${k}" aria-pressed="${kind===k}">${label}</button>`).join('')}</div>
       <button class="inbox-new" id="inbox-new" ${data.summary.latest_id>latest?'':'hidden'}>有新消息，點此更新 ${icon('arrow')}</button><p class="help" id="inbox-connection">開啟頁面時每 30 秒檢查新消息</p><div id="inbox-list">${items.length?rows():`<div class="empty"><b>${filter==='unread'?'目前的消息，都照顧到了。':'這裡，留給下一個好消息。'}</b>${filter==='unread'?'這個篩選下沒有未讀通知；可切換全部查看歷史。':'申請結果、活動異動與出發提醒，會依序保存在這裡。'}</div>`}</div>${cursor?'<div class="inbox-pagination"><button class="btn" id="inbox-more">載入較早消息</button></div>':''}</section>
-      <aside class="inbox-aside"><div class="upcoming-heading"><span class="eyebrow">ON YOUR HORIZON</span><h2>下一次，一起出發。</h2><p>未來七天，最多顯示三場</p></div>${data.upcoming.length?data.upcoming.map(a=>`<button class="upcoming-card" data-upcoming="${a.id}"><span>${icon('clock')}${esc(date(a.start))}</span><b>${esc(a.title)}</b><small>${icon('pin')}${esc(a.location)}</small><span class="upcoming-bottom">${a.role==='HOST'?'由你發起':'已確認參與'}${a.role==='HOST'&&a.pending?' · '+a.pending+' 筆待審':''}${icon('arrow')}</span></button>`).join(''):'<p class="upcoming-empty">目前七天內沒有已確認的活動。<br>到探索活動，留一點時間給下一次相遇。</p>'}<div class="inbox-delivery-note">${icon('clock')}<p>提醒會保存在站內。服務運作時每分鐘檢查，關閉網站後可回來查看；目前不寄送郵件或瀏覽器推播。</p></div></aside></div></section>`;
+      <aside class="inbox-aside"><details id="inbox-upcoming" ${matchMedia('(min-width:761px)').matches?'open':''}><summary><span>接下來 7 天</span><b>${data.upcoming.length} 場預覽</b><span aria-hidden="true">＋</span></summary><div class="inbox-upcoming-content"><div class="upcoming-heading"><span class="eyebrow">ON YOUR HORIZON</span><h2>下一次，一起出發。</h2><p>未來七天，最多顯示三場</p></div>${data.upcoming.length?data.upcoming.map(a=>`<button class="upcoming-card" data-upcoming="${a.id}"><span>${icon('clock')}${esc(date(a.start))}</span><b>${esc(a.title)}</b><small>${icon('pin')}${esc(a.location)}</small><span class="upcoming-bottom">${a.role==='HOST'?'由你發起':'已確認參與'}${a.role==='HOST'&&a.pending?' · '+a.pending+' 筆待審':''}${icon('arrow')}</span></button>`).join(''):'<p class="upcoming-empty">目前七天內沒有已確認的活動。<br>到探索活動，留一點時間給下一次相遇。</p>'}<div class="inbox-delivery-note">${icon('clock')}<p>提醒會保存在站內。服務運作時每分鐘檢查，關閉網站後可回來查看；目前不寄送郵件或瀏覽器推播。</p></div></div></details></aside></div></section>`;
     document.querySelector('#inbox-settings').onclick=preferences;
+    const shortcut=async value=>{filter=value;kind='all';await show();if(!current(state.user?.id))return;const list=document.querySelector('#inbox-list');if(list){list.tabIndex=-1;list.scrollIntoView({block:'start',behavior:'instant'});list.focus({preventScroll:true});}};
+    document.querySelector('#inbox-show-unread').onclick=()=>shortcut('unread');document.querySelector('#inbox-show-all').onclick=()=>shortcut('all');
     document.querySelector('#inbox-refresh').onclick=()=>show();document.querySelector('#inbox-new').onclick=()=>show();
-    document.querySelector('#inbox-read-all').onclick=async()=>{try{await api('/notifications/read','POST',{through_id:latest});await refreshUnread();await show();}catch(e){toast(e.message);}};
+    document.querySelector('#inbox-read-all').onclick=async()=>{if(marking)return;marking=true;const button=document.querySelector('#inbox-read-all');button.disabled=true;try{await api('/notifications/read','POST',{through_id:latest});await refreshUnread();await show();toast('這批與更早的所有類型通知已標為已讀。');}catch(e){toast(e.message);}finally{marking=false;if(button.isConnected)button.disabled=false;}};
     document.querySelectorAll('[data-inbox-read]').forEach(b=>b.onclick=()=>{filter=b.dataset.inboxRead;show();});
     document.querySelectorAll('[data-inbox-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.inboxKind;show();});
     document.querySelectorAll('[data-notice-toggle]').forEach(b=>b.onclick=()=>toggle(Number(b.dataset.noticeToggle),b.dataset.read==='1'));
@@ -80,5 +82,5 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
       form.onsubmit=async e=>{e.preventDefault();if(form.dataset.submitting==='true')return;form.dataset.submitting='true';const button=form.querySelector('[type=submit]');button.disabled=true;try{await api('/notifications/settings','PATCH',{start_reminders:form.elements.start_reminders.checked,lead_minutes:Number(form.elements.lead_minutes.value),recruitment_reminders:form.elements.recruitment_reminders.checked});if(form.isConnected&&state.user?.id===memberId){document.querySelector('#dialog').close();toast('提醒設定已儲存');}}catch(e){if(form.isConnected)form.querySelector('.form-error').textContent=e.message;}finally{delete form.dataset.submitting;button.disabled=false;}};
     }catch(e){toast(e.message);}
   }
-  return {show,notice,disconnected};
+  return {show,notice,disconnected,preferences};
 }

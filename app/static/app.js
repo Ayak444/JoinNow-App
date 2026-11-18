@@ -1,3 +1,4 @@
+import {mountPublishingAssist} from './publishing.js';
 import {mountJourneyActions} from './journey.js';
 import {createEventTools} from './event_tools.js';
 import {createEngagement} from './engagement.js';
@@ -109,10 +110,10 @@ function activityForm(a=null,{copy=false}={}) {
   const editing=!!a&&!copy;let submissionSignature='',submissionKey='';
   if(!state.user){auth();return;}
   const start=localDate(Date.now()+86400000),end=localDate(Date.now()+93600000),deadline=localDate(Date.now()+82800000);
-  modal(editing?'編輯這場活動':copy?'把好計畫，再相約一次':'讓想法，開始成行',`<p class="dialog-lead">說說你的計畫，讓剛好有空的夥伴找到你。</p>${a?'':draftPanel()}<p class="help">名額包含發起人，時間皆為臺北時間。</p>${copy?`<div class="copy-notice">從「${esc(a.title)}」保留內容。日期已清空，請重新確認新日期、集合地點與總名額。原成員、申請、候補及出席紀錄都不會帶入。</div>`:''}${editing&&a.series?'<p class="help">這次只修改目前這一場，其他系列場次不受影響。</p>':''}<form id="activity-form"><div class="form-grid"><h3 class="form-section-heading wide"><span>01</span>先說說，你的計畫。</h3>
+  modal(editing?'編輯這場活動':copy?'把好計畫，再相約一次':'讓想法，開始成行',`<p class="dialog-lead">說說你的計畫，讓剛好有空的夥伴找到你。</p>${a?'':`<details class="publish-assistant"><summary>用一句話協助填寫 ${icon('spark')}<small>選用</small></summary>${draftPanel()}</details>`}<p class="help">名額包含發起人，時間皆為臺北時間。</p>${copy?`<div class="copy-notice">從「${esc(a.title)}」保留內容。日期已清空，請重新確認新日期、集合地點與總名額。原成員、申請、候補及出席紀錄都不會帶入。</div>`:''}${editing&&a.series?'<p class="help">這次只修改目前這一場，其他系列場次不受影響。</p>':''}<form id="activity-form"><div class="form-grid"><h3 class="form-section-heading wide"><span>01</span>先說說，你的計畫。</h3>
     ${field('活動名稱','title','text',a?.title||'','wide')}
     <label class="field">活動類型<select name="category" required>${options(state.categories,a?.category||state.categories[0],null)}</select></label>
-    <label class="field">需求時程<select name="urgency">${Object.entries(urgency).map(([k,v])=>`<option value="${k}" ${a?.urgency===k?'selected':''}>${v}</option>`).join('')}</select></label>
+    <label class="field">需求時程<select name="urgency">${Object.entries(urgency).map(([k,v])=>`<option value="${k}" ${(a?.urgency||'soon')===k?'selected':''}>${v}</option>`).join('')}</select></label>
     <h3 class="form-section-heading wide"><span>02</span>留一段時間，一起成行。</h3>
     ${field('開始時間','start','datetime-local',a?(copy?'':localDate(a.start)):start)}${field('結束時間','end','datetime-local',a?(copy?'':localDate(a.end)):end)}
     ${field('申請截止','deadline','datetime-local',a?(copy?'':localDate(a.deadline)):deadline)}${field('總名額（含你自己）','capacity','number',a?.capacity||4)}
@@ -134,6 +135,7 @@ function activityForm(a=null,{copy=false}={}) {
     const preview=()=>{const series=form.elements.publish_mode.value==='series',settings=$('#series-settings');settings.hidden=!series;form.elements.series_interval.disabled=!series;form.elements.series_count.disabled=!series;form.elements.series_count.required=series;if(!series)return;const count=Number(form.elements.series_count.value),weeks=Number(form.elements.series_interval.value),parse=value=>new Date(value+(value.length===16?':00':'')+'+08:00').getTime(),start=parse(form.elements.start.value),end=parse(form.elements.end.value),deadline=parse(form.elements.deadline.value);if(![start,end,deadline].every(Number.isFinite)||!Number.isInteger(count)||count<2||count>12){$('#series-preview').innerHTML='<p class="help">填好第一場的開始、結束、截止時間與 2～12 場次數，這裡會列出完整日期。</p>';return;}const offset=weeks*7*86400000,range=(from,to)=>{const first=new Date(from).toISOString(),last=new Date(to).toISOString(),day=v=>new Date(new Date(v).getTime()+8*3600000).toISOString().slice(0,10);return day(first)===day(last)?date(first)+' – '+new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(last)):date(first)+' → '+date(last);};$('#series-preview').innerHTML=`<ol>${Array.from({length:count},(_,i)=>`<li><b>${String(i+1).padStart(2,'0')}</b><div>${esc(range(start+i*offset,end+i*offset))}<small>申請截止：${esc(date(new Date(deadline+i*offset).toISOString()))}</small></div></li>`).join('')}</ol>`;};
     for(const key of ['publish_mode','series_interval','series_count','start','end','deadline'])form.elements[key].addEventListener('input',preview);preview();
   }
+  mountPublishingAssist({form,editing,localDate});
   const online=()=>{$('#activity-coordinates').disabled=form.elements.is_online.checked;$('#activity-coordinates').classList.toggle('disabled',form.elements.is_online.checked);};
   form.elements.is_online.onchange=online;online();
   if(!a)mountDraftAssistant({form,api,esc,localDate,online});
@@ -160,7 +162,7 @@ const sessionsUI=createSessions({state,api,esc,navigate,auth,modal,refreshAccoun
 const emailUI=createEmail({state,api,esc,navigate,auth,modal,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const recoveryUI=createRecovery({state,api,esc,modal,auth,navigate,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const securityUI=createSecurity({state,api,esc,navigate,toast,modal,recover:async()=>{if(await securityUI.canLeave())await recoveryUI.forgot(state.user?.email||'');}});
-const profileUI=createProfile({state,api,esc,localDate,refreshAccount,navigate,toast,modal});
+const profileUI=createProfile({state,api,esc,localDate,refreshAccount,navigate,toast,modal,notificationSettings:async()=>{await navigate('notifications');if(state.view==='notifications')await inboxUI.preferences();}});
 const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows:()=>engagementUI.follows(),showTicket:id=>eventsUI.ticketFor(id)});
 const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,refreshWorkspace:()=>state.view==='dashboard'?workspaceUI.show():Promise.resolve()});
 const eventsUI=createEventTools({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,onDispose:interfaceUI.onDispose,toast,detail,activityForm,refreshUnread});

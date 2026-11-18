@@ -5,3 +5,10 @@
 @media(prefers-reduced-motion:reduce){.card-bookmark,.workspace-stats>button{transition:none}.card-bookmark:hover{transform:none}}
 
 .event-tools-actions:empty{display:none}
+
+/* Publish only what is needed; advanced assistance remains opt-in. */
+.publish-assistant{border:1px solid var(--line);border-radius:9px;background:#f1f5e9;margin:18px 0}.publish-assistant>summary{display:flex;align-items:center;gap:9px;padding:16px 18px;cursor:pointer;font-size:14px;font-weight:600;min-height:52px}.publish-assistant>summary::before{content:'＋';font-size:18px;font-weight:400}.publish-assistant[open]>summary::before{content:'−'}.publish-assistant>summary small{margin-left:auto;font-size:10px;font-weight:400;color:var(--muted)}.publish-assistant>.draft-assistant{margin:0;border:0;border-top:1px solid var(--line);border-radius:0}.publish-assistant>.draft-divider{display:none}.publish-time-tools{border:1px solid #d8e3cb;background:#f1f5e9;border-radius:8px;padding:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.publish-time-tools>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.publish-time-tools span{font-size:11px;color:var(--muted);margin-right:5px}.publish-time-tools button{border:1px solid #cfdbc1;border-radius:6px;background:var(--white);color:var(--green);padding:9px 12px;font-size:11px;min-height:40px}.publish-time-tools button:hover{background:#e4edda}.publish-time-tools p{font-size:10px;line-height:1.9;color:var(--muted);margin:0;flex-basis:100%}.publish-time-tools button:focus-visible,.publish-assistant>summary:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:480px){.publish-assistant>summary{font-size:13px;padding:14px}.publish-time-tools{padding:12px;gap:10px}.publish-time-tools>div>span{width:100%}.publish-time-tools button{min-height:44px}.publish-time-tools>button{width:100%}}
+
+body:has(.profile-save-bar.is-dirty) #toast,body:has(#activity-form) #toast{bottom:115px}
+@media(max-width:760px){body:has(.profile-save-bar.is-dirty) #toast,body:has(#activity-form) #toast{bottom:140px}}

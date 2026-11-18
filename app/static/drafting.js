@@ -9,7 +9,7 @@ export async function mountDraftAssistant({form,api,esc,localDate,online}) {
   if(!input)return;
   const names=['title','category','start','end','deadline','location','capacity','description','conditions','is_online','latitude','longitude'];
   const snapshot=()=>Object.fromEntries(names.map(k=>[k,form.elements[k].type==='checkbox'?form.elements[k].checked:form.elements[k].value]));
-  const write=values=>{for(const [key,value] of Object.entries(values)){const el=form.elements[key];if(el.type==='checkbox')el.checked=value;else el.value=value;}online();};
+  const write=values=>{for(const [key,value] of Object.entries(values)){const el=form.elements[key];if(el.type==='checkbox')el.checked=value;else el.value=value;}online();form.dispatchEvent(new Event('publish:replaced'));};
   document.querySelectorAll('[data-draft-example]').forEach(b=>b.onclick=()=>{input.value=b.dataset.draftExample;input.focus();});
   form.addEventListener('input',e=>e.target.classList.remove('assisted-field'));
   try {
