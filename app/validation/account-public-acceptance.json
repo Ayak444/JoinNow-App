@@ -1,0 +1,16 @@
+{
+  "checked_at_utc": "2026-11-18T04:42:40.976693+00:00",
+  "source_commit": "f1085a89c382c345a0bcfa59aa135342b13f222e",
+  "url": "https://joinnow-app.onrender.com",
+  "ok": true,
+  "error_type": null,
+  "synthetic_members": 2,
+  "synthetic_activities": 6,
+  "synthetic_data_removed": true,
+  "public_browser_cases": 60,
+  "interaction_checks": 18,
+  "ai_requests": 0,
+  "mail_flows_invoked": false,
+  "existing_member_data_modified": false,
+  "scope": "Chrome Edge Firefox, desktop and phone viewport; actual UI publishing profile/reminder save and inbox writes on synthetic actors only"
+}

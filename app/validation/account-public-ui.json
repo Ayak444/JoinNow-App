@@ -1,0 +1,509 @@
+{
+  "checked_at_utc": "2026-11-18T04:41:58.370Z",
+  "scope": "Real public HTTPS publishing, inbox and profile flows with synthetic accounts; no mocked responses; AI and mail flows excluded",
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "publish-manual-first",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "publish-time-shortcuts",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "published",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "profile-compact",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "profile-dirty-save",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "profile-leave-guard",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "reminder-direct",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "upcoming-accessible",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "unread-shortcut",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "state": "all-read",
+      "pageOverflow": false,
+      "dialogOverflow": false,
+      "dirtySaveVisible": true
+    }
+  ],
+  "checks": [
+    "chrome/1440: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "chrome/1440: saved profile persisted; reminder shortcut honors unsaved guard",
+    "chrome/1440: unread shortcut clears kind scope; bulk read updates actual inbox",
+    "chrome/390: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "chrome/390: saved profile persisted; reminder shortcut honors unsaved guard",
+    "chrome/390: unread shortcut clears kind scope; bulk read updates actual inbox",
+    "msedge/1440: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "msedge/1440: saved profile persisted; reminder shortcut honors unsaved guard",
+    "msedge/1440: unread shortcut clears kind scope; bulk read updates actual inbox",
+    "msedge/390: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "msedge/390: saved profile persisted; reminder shortcut honors unsaved guard",
+    "msedge/390: unread shortcut clears kind scope; bulk read updates actual inbox",
+    "firefox/1440: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "firefox/1440: saved profile persisted; reminder shortcut honors unsaved guard",
+    "firefox/1440: unread shortcut clears kind scope; bulk read updates actual inbox",
+    "firefox/390: untouched suggestions follow start; custom end preserved and invalid order identified",
+    "firefox/390: saved profile persisted; reminder shortcut honors unsaved guard",
+    "firefox/390: unread shortcut clears kind scope; bulk read updates actual inbox"
+  ],
+  "errors": [],
+  "draft_requests": 0,
+  "ok": true
+}

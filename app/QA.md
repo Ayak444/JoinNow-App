@@ -346,4 +346,15 @@ CLI 原生 Gemini 生成通過五項條件；載入私有 env-file 後重啟網�
 證據：`validation/journey-release.json`、`journey-ui.json`、`journey-public.json`、`journey-public-ui.json`、`journey-deployment.json`。本機 8000 已載入原私有設定並提供新版模組。
 
 
-2026-11-18：發布活動、通知中心與個人設定的操作優化已實作，詳見 [使用旅程檢視](ACCOUNT_JOURNEY_REVIEW.md) 與 `validation/account-journey-ui.json`。本機 123 畫面／39 項操作及 168 回歸案例完成；公開結果待補記。
+2026-11-18：發布活動、通知中心與個人設定的操作優化已實作，詳見 [使用旅程檢視](ACCOUNT_JOURNEY_REVIEW.md) 與 `validation/account-journey-ui.json`。本機 123 畫面／39 項操作及 168 回歸案例完成；公開結果已通過，詳見本頁最終驗收。
+
+
+## 最終公開上線與驗收 · 2026-11-18
+
+來源 `f1085a89c382c345a0bcfa59aa135342b13f222e` 已推送，Render `dep-dbuiom2fngtc73cu0vcg` 已 Live。[四項 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/44238598541) 全 success：Linux／Windows 各執行 168 案例（162 通過、6 個 PostgreSQL 專用跳過），PostgreSQL 165 案例全通過，容器建置成功。
+
+本機最終版 123 畫面／39 項操作通過。公開 HTTPS 以 Chrome／Edge／Firefox、1440／390px 實際登入並完成發布、保存個人資料、提醒直達／保護／保存、近期活動收合、未讀篩選及全部已讀，共 60 畫面／18 項互動通過，無回應替換、無 JS 錯誤及橫向溢出。2 個獨立 .invalid 合成帳號及 6 場活動均已精確清除，沒有修改既有會員；公開驗收未呼叫 AI 或郵件流程。
+
+20 份相關前端資產與本機內容一致，首頁／健康端點 GET／HEAD 正常，Python 與驗收私有路徑 404；上線後觀察期間無應用程式 error 日誌。本機 8000 已先備份資料並確認無待寄郵件，再載入原私有設定重啟新版路由。沒有新增資料表、外部服務或環境變數。
+
+證據：`validation/account-release.json`、`account-journey-ui.json`、`account-public-acceptance.json`、`account-public-ui.json`、`account-deployment.json`。仍需實體手機與 Safari 確認，既有營運未完成項目見 REMAINING.md。

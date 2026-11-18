@@ -1,0 +1,84 @@
+{
+  "checked_at_utc": "2026-11-18T04:43:26.471520+00:00",
+  "source_commit": "f1085a89c382c345a0bcfa59aa135342b13f222e",
+  "deployment": {
+    "id": "dep-dbuiom2fngtc73cu0vcg",
+    "status": "live"
+  },
+  "ci": {
+    "id": 44238598541,
+    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44238598541",
+    "jobs": [
+      {
+        "id": 134580649864,
+        "name": "postgres",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134580650094,
+        "name": "tests (windows-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134580650150,
+        "name": "container",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134580650213,
+        "name": "tests (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "ci_summary": {
+    "linux": {
+      "executed": 168,
+      "passed": 162,
+      "skipped": 6
+    },
+    "windows": {
+      "executed": 168,
+      "passed": 162,
+      "skipped": 6
+    },
+    "postgres": {
+      "executed": 165,
+      "passed": 165
+    },
+    "container": "success"
+  },
+  "local_ui": {
+    "cases": 123,
+    "checks": 39,
+    "draft_requests": 3,
+    "draft_scope": "isolated local rule parser only"
+  },
+  "public_ui": {
+    "cases": 60,
+    "checks": 18,
+    "browsers": [
+      "Chrome",
+      "Edge",
+      "Firefox"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "mocked_responses": false,
+    "ai_requests": 0
+  },
+  "synthetic_data_removed": true,
+  "runtime": {
+    "checked_from_utc": "2026-11-18T04:41:23Z",
+    "checked_until_utc": "2026-11-18T04:43:12.459472973Z",
+    "matching_application_error_logs": 0,
+    "has_more": false
+  },
+  "physical_phone_or_safari_claimed": false
+}

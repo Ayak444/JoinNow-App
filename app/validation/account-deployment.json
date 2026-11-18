@@ -1,0 +1,177 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "source_commit": "f1085a89c382c345a0bcfa59aa135342b13f222e",
+  "deploy_id": "dep-dbuiom2fngtc73cu0vcg",
+  "checked_at_utc": "2026-11-18T04:41:38.205091+00:00",
+  "assets": [
+    {
+      "name": "publishing.js",
+      "sha256": "61690847d5e2b1571fa6edf1c8246625803dbfef3083509556332edff059588d",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "journey.js",
+      "sha256": "b264f48449dc1ee89a40780cc61124ae766ef3aaac09d426e60589c4c041de44",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "journey.css",
+      "sha256": "9a700623cd6ca3b2a11cb8d01a3257f3897e21a82df6e487e275cb2eb90a3c8d",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "inbox.css",
+      "sha256": "7d62864d86f5ea1a4574f8a98b2b48fcf9b356cd1ae1970a1a33c4230d44f872",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "profile.js",
+      "sha256": "119ab2b13dcdde62161e234f6da69fc86ffd1790dd76ec9117eba76e4cfeefdd",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "drafting.js",
+      "sha256": "2f33599fc799131061c6f8b5a7106175fe37a459d0d21217b27e65fbabd147d3",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "event_tools.js",
+      "sha256": "20064448232e2c33c53c30fc9c51810f4d25222acf93a7dcef41728a97ad2e46",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "event_tools.css",
+      "sha256": "16f7f7101a2f8e5e804d2b5a70c75ebc89f94d8fde216df200db515a76068422",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "vendor-jsqr.js",
+      "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "engagement.js",
+      "sha256": "23622741c3c03caf567fcf9f888dd78569e713d956c28f05514fa5f3487cfb2b",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "engagement.css",
+      "sha256": "9f989566ae4a319ebf43e594eda020793f5e7dc058daeb3df6a6e91ec5a7adbb",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "app.js",
+      "sha256": "f2697569cc254efa827616603f22b164529bc830f52ce67ccf4eee93bb0b6f92",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "interface.js",
+      "sha256": "428bc0063e04cae5b9ceede82944e6805b1926412ce38b5f37a4d32c0278ae72",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "style.css",
+      "sha256": "546f8becdcce5d75d2e3a9442f85dccd833109cafe26e90f5913c71a62b497e6",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "discovery.js",
+      "sha256": "969d147ea3de72e8f1a3dc906d8f65272126b346044076358a18602e2660d521",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "inbox.js",
+      "sha256": "5756da324d39589149642070f22e0f6b10d2ce8b98af50ade5a28b9b4e2eee51",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "workspace.js",
+      "sha256": "1033dc99687c71dd1e54323b659063b15e72201a2b24e78c3e5b31c13e57dd10",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "profile.css",
+      "sha256": "2e080fd716f25256d86ce281f7ddac8dbc6654fff9893d596fce5f7e72b6d73e",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "recovery.css",
+      "sha256": "36b45eb09b87c6bc30fa115d1398736b7f3a8260569d054d1e70dddf3c20540a",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "index.html",
+      "sha256": "fa25411e943cec10d846c7b63ca61c150b6348e67fd1d23f06489943f77a7edf",
+      "content_type": "text/html",
+      "matches_local": true
+    }
+  ],
+  "checks": [
+    {
+      "path": "/readyz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/readyz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/event_tools.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-event-tools.cjs",
+      "status": 404
+    },
+    {
+      "path": "/design_qa_server.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-design-matrix.cjs",
+      "status": 404
+    }
+  ],
+  "ok": true
+}

@@ -20,4 +20,15 @@ AI 的三次驗收在隔離本機規則模式執行，不呼叫真實付費模�
 
 重現：啟動 `python app/design_qa_server.py --port 8013`，準備既有 Playwright 與瀏覽器後執行 `node app/validation/check-account-journey.cjs`；只允許隔離 127.0.0.1 資料。可設定 PLAYWRIGHT_BROWSERS_PATH 與 JOINNOW_ACCOUNT_QA_OUT。不得對正式站直接執行這支合成資料腳本。
 
-公開部署與實際 HTTPS 驗收另行補記。自動尺寸測試不等同實體手機、Safari 或鏡頭驗收；既有剩餘營運項目仍見 REMAINING.md。
+公開部署與 HTTPS 實際操作已完成，見本頁最終驗收。自動尺寸測試不等同實體手機、Safari 或鏡頭驗收；既有剩餘營運項目仍見 REMAINING.md。
+
+
+## 最終公開上線與驗收 · 2026-11-18
+
+來源 `f1085a89c382c345a0bcfa59aa135342b13f222e` 已推送，Render `dep-dbuiom2fngtc73cu0vcg` 已 Live。[四項 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/44238598541) 全 success：Linux／Windows 各執行 168 案例（162 通過、6 個 PostgreSQL 專用跳過），PostgreSQL 165 案例全通過，容器建置成功。
+
+本機最終版 123 畫面／39 項操作通過。公開 HTTPS 以 Chrome／Edge／Firefox、1440／390px 實際登入並完成發布、保存個人資料、提醒直達／保護／保存、近期活動收合、未讀篩選及全部已讀，共 60 畫面／18 項互動通過，無回應替換、無 JS 錯誤及橫向溢出。2 個獨立 .invalid 合成帳號及 6 場活動均已精確清除，沒有修改既有會員；公開驗收未呼叫 AI 或郵件流程。
+
+20 份相關前端資產與本機內容一致，首頁／健康端點 GET／HEAD 正常，Python 與驗收私有路徑 404；上線後觀察期間無應用程式 error 日誌。本機 8000 已先備份資料並確認無待寄郵件，再載入原私有設定重啟新版路由。沒有新增資料表、外部服務或環境變數。
+
+證據：`validation/account-release.json`、`account-journey-ui.json`、`account-public-acceptance.json`、`account-public-ui.json`、`account-deployment.json`。仍需實體手機與 Safari 確認，既有營運未完成項目見 REMAINING.md。
