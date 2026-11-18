@@ -1,0 +1,1114 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "checked_at_utc": "2026-11-18T04:17:50.614Z",
+  "scope": "Deployed public anonymous UI; no response-body or script overrides; invalid-format synthetic mail links only; mutation guard enabled",
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "explore",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "login",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 264.53125,
+        "width": 690,
+        "height": 470.9375,
+        "top": 264.53125,
+        "right": 1065,
+        "bottom": 735.46875,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "register",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 242.234375,
+        "right": 1065,
+        "bottom": 757.75,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "forgot",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "change-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "explore",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "login",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 186.53125,
+        "width": 690,
+        "height": 470.9375,
+        "top": 186.53125,
+        "right": 729,
+        "bottom": 657.46875,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "register",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 164.234375,
+        "right": 729,
+        "bottom": 679.75,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "forgot",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "verify-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "change-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "reset-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "explore",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "login",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.765625,
+        "width": 354,
+        "height": 478.453125,
+        "top": 182.765625,
+        "right": 372,
+        "bottom": 661.21875,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "register",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 354,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 372,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "forgot",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "verify-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "change-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "reset-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "explore",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "login",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.765625,
+        "width": 284,
+        "height": 478.453125,
+        "top": 182.765625,
+        "right": 302,
+        "bottom": 661.21875,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "register",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 284,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 302,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "forgot",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "verify-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "change-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "reset-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "explore",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "login",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 264.53125,
+        "width": 690,
+        "height": 470.9375,
+        "top": 264.53125,
+        "right": 1065,
+        "bottom": 735.46875,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "register",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 242.234375,
+        "right": 1065,
+        "bottom": 757.75,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "forgot",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "change-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "explore",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "login",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 186.53125,
+        "width": 690,
+        "height": 470.9375,
+        "top": 186.53125,
+        "right": 729,
+        "bottom": 657.46875,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "register",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.234375,
+        "width": 690,
+        "height": 515.515625,
+        "top": 164.234375,
+        "right": 729,
+        "bottom": 679.75,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "forgot",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "verify-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "change-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "reset-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "explore",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "login",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.765625,
+        "width": 354,
+        "height": 478.453125,
+        "top": 182.765625,
+        "right": 372,
+        "bottom": 661.21875,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "register",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 354,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 372,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "forgot",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "verify-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "change-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "reset-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "explore",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "login",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.765625,
+        "width": 284,
+        "height": 478.453125,
+        "top": 182.765625,
+        "right": 302,
+        "bottom": 661.21875,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "register",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.875,
+        "width": 284,
+        "height": 510.234375,
+        "top": 166.875,
+        "right": 302,
+        "bottom": 677.109375,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "forgot",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "verify-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "change-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "reset-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "explore",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "login",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 264.5,
+        "width": 690,
+        "height": 471,
+        "top": 264.5,
+        "right": 1065,
+        "bottom": 735.5,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "register",
+      "viewport_width": 1440,
+      "overflow": false,
+      "dialog": {
+        "x": 375,
+        "y": 242.1999969482422,
+        "width": 690,
+        "height": 515.5999755859375,
+        "top": 242.1999969482422,
+        "right": 1065,
+        "bottom": 757.7999725341797,
+        "left": 375
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "forgot",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "verify-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "change-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "reset-invalid",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 1440,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "explore",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "login",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 186.5,
+        "width": 690,
+        "height": 471,
+        "top": 186.5,
+        "right": 729,
+        "bottom": 657.5,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "register",
+      "viewport_width": 768,
+      "overflow": false,
+      "dialog": {
+        "x": 39,
+        "y": 164.1999969482422,
+        "width": 690,
+        "height": 515.5999755859375,
+        "top": 164.1999969482422,
+        "right": 729,
+        "bottom": 679.7999725341797,
+        "left": 39
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "forgot",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "verify-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "change-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "reset-invalid",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 768,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "explore",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "login",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.75,
+        "width": 354,
+        "height": 478.5,
+        "top": 182.75,
+        "right": 372,
+        "bottom": 661.25,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "register",
+      "viewport_width": 390,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.85000610351562,
+        "width": 354,
+        "height": 510.29998779296875,
+        "top": 166.85000610351562,
+        "right": 372,
+        "bottom": 677.1499938964844,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "forgot",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "verify-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "change-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "reset-invalid",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 390,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "explore",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "anonymous-activity-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "login",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 182.75,
+        "width": 284,
+        "height": 478.5,
+        "top": 182.75,
+        "right": 302,
+        "bottom": 661.25,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "register",
+      "viewport_width": 320,
+      "overflow": false,
+      "dialog": {
+        "x": 18,
+        "y": 166.85000610351562,
+        "width": 284,
+        "height": 510.29998779296875,
+        "top": 166.85000610351562,
+        "right": 302,
+        "bottom": 677.1499938964844,
+        "left": 18
+      },
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "forgot",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "verify-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "change-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "reset-invalid",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "anonymous-notification-gate",
+      "viewport_width": 320,
+      "overflow": false,
+      "has_fragment": false
+    }
+  ],
+  "errors": [],
+  "blocked_mutations": [],
+  "ok": true
+}

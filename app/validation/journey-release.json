@@ -1,0 +1,97 @@
+{
+  "checked_at_utc": "2026-11-18T04:19:41.533286+00:00",
+  "source_commit": "2b4b1c145ab58f8d5473a285e1f0b68ff480e348",
+  "deployment": {
+    "id": "dep-dbuidbm7bikc73a212f0",
+    "status": "live"
+  },
+  "ci": {
+    "id": 44150777307,
+    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44150777307",
+    "jobs": [
+      {
+        "id": 134278180751,
+        "name": "tests (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134278180992,
+        "name": "tests (windows-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134278181017,
+        "name": "postgres",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134278181158,
+        "name": "container",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "ci_summary": {
+    "linux": {
+      "executed": 168,
+      "passed": 162,
+      "skipped": 6
+    },
+    "windows": {
+      "executed": 168,
+      "passed": 162,
+      "skipped": 6
+    },
+    "postgres": {
+      "executed": 165,
+      "passed": 165
+    },
+    "container": "success"
+  },
+  "local_ui": {
+    "cases": 87,
+    "interaction_checks": 9,
+    "response_mocks": false
+  },
+  "public_ui": {
+    "cases": 108,
+    "page_errors": 0,
+    "blocked_mutations": 0
+  },
+  "public_api": {
+    "checks": 25,
+    "synthetic_members": 2,
+    "synthetic_activities": 5,
+    "cleaned_up": true,
+    "mail_or_ai_calls": 0
+  },
+  "runtime": {
+    "checked_from_utc": "2026-11-18T04:17:15Z",
+    "checked_until_utc": "2026-11-18T04:19:26.957037512Z",
+    "matching_application_error_logs": 0,
+    "has_more": false
+  },
+  "recent_scheduled_operations": [
+    {
+      "id": 44212214720,
+      "name": "JoinNow encrypted backup",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44212214720",
+      "created_at": "2026-11-18T00:58:56Z"
+    },
+    {
+      "id": 44178813526,
+      "name": "JoinNow backup freshness",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44178813526",
+      "created_at": "2026-11-17T21:20:41Z"
+    }
+  ],
+  "physical_phone_or_safari_claimed": false
+}

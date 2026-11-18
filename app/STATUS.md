@@ -13,7 +13,7 @@
 | Gemini | 公開 Render 真實回應為 gemini，非本機回退；沒有發布活動。首次暫時回退後重試成功，保留透明回退提示與安全診斷 |
 | Brevo／公開郵件 | 信箱驗證、密碼重設、信箱變更與舊信箱通知均已真實收件；新登入成功、舊憑證及重用連結拒絕；Neon 核對同會員與 token 消耗。人工平台為 Windows Chrome／Edge |
 | 備份／還原 | 驗收後一致性加密備份與認證解密完成；獨立 Neon 分支空 schema 還原、15 表內容核對、Session 清除、序號、隔離 HTTP、跨程序合成佇列與非空拒絕均通過；GitHub 私有每日加密備份及六小時新鮮度檢查已啟用，實際 GitHub 成品下載／獨立 Neon 還原及告警收件通過；首個定時觸發與跨平台監控另待觀察 |
-| 測試／Git | 最新功能來源 bec8f9d 已推送且 Render Live；四項 CI success，QR／複製／系列公開 API、156 本機畫面、108 公開畫面與 22 表加密備份通過。 |
+| 測試／Git | 最新使用旅程來源 2b4b1c1 已推送且 Render Live；四項 CI、87 本機／108 公開畫面、25 公開 API 驗收通過。 |
 
 驗收紀錄見 [render-deployment.json](validation/render-deployment.json)，完整步驟見 [Neon／Render 手冊](../deploy/POSTGRES_RENDER.md)，剩餘事項見 [REMAINING.md](REMAINING.md)。合成帳號、合成工作與私有測試 Session 檔均已清除，沒有修改其他會員的帳號。
 
@@ -95,4 +95,15 @@ UptimeRobot HEAD 501 已修正並部署為 Live（07a8065）；首頁及 /readyz
 仍需實機確認：iPhone／Android 的相機授權、鏡頭對焦及照片選取、Safari 完整流程；既有行事曆 Apple／Google／Outlook 實際匯入亦維持待實機驗收。免費 Render 冷啟動與既有獨立告警設定不因本輪功能而變成已完成。
 
 
-2026-11-18：使用者旅程優化已實作。登入接續、固定主要操作、待審摘要捷徑、組合搜尋及卡片收藏入口，見 [使用旅程檢視](USER_JOURNEY_REVIEW.md) 與 `validation/journey-ui.json`。本機 87 畫面與 168 回歸案例完成；公開部署結果另行記錄。
+2026-11-18：使用者旅程優化已實作。登入接續、固定主要操作、待審摘要捷徑、組合搜尋及卡片收藏入口，見 [使用旅程檢視](USER_JOURNEY_REVIEW.md) 與 `validation/journey-ui.json`。本機 87 畫面與 168 回歸案例完成；公開部署與驗收已完成，詳見本頁最終公開驗收。
+
+
+## 最終公開驗收 · 2026-11-18
+
+來源 `2b4b1c145ab58f8d5473a285e1f0b68ff480e348`，Render `dep-dbuidbm7bikc73a212f0` 已 Live。[四項 CI](https://github.com/Ayak444/JoinNow-App/actions/runs/44150777307) 全 success：Linux／Windows 各 168 案例（162 通過、6 個 PostgreSQL 專用跳過）；PostgreSQL 165 案例全通過；容器建置成功。本機最終版 87 畫面及 9 項互動斷言通過。
+
+公開站驗收 25 項真實 API，新增待審篩選驗證只回傳當事人活動；連同 QR、複製、系列等既有流程通過。2 個 .invalid 合成帳號、5 場專用活動均已清除，未修改既有會員，未呼叫郵件或 AI。Chrome／Edge／Firefox × 1440／768／390／320px 的 108 匿名畫面通過，沒有 JS 錯誤、橫向溢出或業務寫入。17 份前端資產與本機一致，健康端點正常；上線後觀察期間沒有應用程式 error 日誌。
+
+本輪沒有 schema 或郵件排程調整；最新同來源的定時加密備份與 freshness 檢查 success，不額外觸發付費資源。這是 workflow 狀態核對，沒有冒充本輪重新下載備份及還原演練。原本的實體手機／Safari、行事曆實機匯入與獨立外部告警仍依 REMAINING.md 保留。
+
+證據：`validation/journey-release.json`、`journey-ui.json`、`journey-public.json`、`journey-public-ui.json`、`journey-deployment.json`。本機 8000 已載入原私有設定並提供新版模組。
