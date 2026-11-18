@@ -18,7 +18,7 @@ class MonitorTests(unittest.TestCase):
         with response:return response.status,response.headers,response.read()
 
     def test_disconnected_client_does_not_trigger_second_response(self):
-        for error in (BrokenPipeError,ConnectionResetError,TimeoutError):
+        for error in (BrokenPipeError,ConnectionResetError,ConnectionAbortedError,TimeoutError):
             with self.subTest(error=error.__name__):
                 handler=server.Handler.__new__(server.Handler)
                 handler.path='/healthz';handler.command='GET';handler.close_connection=False

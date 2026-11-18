@@ -425,7 +425,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_json(result[0], cookie=result[1])
                 else:
                     self.send_json(result)
-        except (BrokenPipeError,ConnectionResetError,TimeoutError):
+        except (ConnectionError,TimeoutError):
             # A disconnected client cannot receive a second error response.
             self.close_connection=True
         except auth_guard.Blocked as error:

@@ -18,7 +18,15 @@ async function call(context,url,method='GET',data,status=200){
 function track(page) {
   page.on('pageerror',error=>report.errors.push({current,error:error.stack||error.message}));
   page.on('console',msg=>{if(msg.type()==='error')report.errors.push({current,error:msg.text()});});
-  page.on('requestfailed',request=>{if(request.failure()?.errorText!=='net::ERR_ABORTED')report.network.push({current,url:new URL(request.url()).pathname,error:request.failure()});});
+  page.on('requestfailed',request=>{
+    const failure=request.failure();
+    const entry={current,url:new URL(request.url()).pathname,error:failure};
+    if(['net::ERR_ABORTED','Load request cancelled','NS_BINDING_ABORTED'].includes(failure?.errorText)){
+      (report.cancelledRequests??=[]).push(entry);
+    }else{
+      report.network.push(entry);
+    }
+  });
   page.on('response',response=>{if(response.status()>=400)report.network.push({current,url:new URL(response.url()).pathname,status:response.status()});});
 }
 async function screenshot(page,width,name) {
