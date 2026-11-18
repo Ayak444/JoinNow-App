@@ -227,3 +227,15 @@ CREATE INDEX IF NOT EXISTS case_attachment_expiry ON case_attachments(expires);
 CREATE TABLE IF NOT EXISTS image_upload_budget (member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE, day TEXT NOT NULL, uses INTEGER NOT NULL);
 
 CREATE INDEX IF NOT EXISTS activities_category_time ON activities(category,(CASE WHEN start='' THEN 1 ELSE 0 END),start,id);
+
+CREATE TABLE IF NOT EXISTS product_metrics_preferences (
+ member_id INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS product_metrics_budget (
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ day TEXT NOT NULL, uses INTEGER NOT NULL CHECK(uses BETWEEN 1 AND 80),
+ PRIMARY KEY(member_id,day)
+);
+CREATE TABLE IF NOT EXISTS product_metrics_daily (
+ day TEXT NOT NULL, event TEXT NOT NULL, total INTEGER NOT NULL CHECK(total>0), PRIMARY KEY(day,event)
+);

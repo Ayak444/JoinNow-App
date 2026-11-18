@@ -166,19 +166,29 @@ class PostgresPersistenceTests(unittest.TestCase):
             db.execute("INSERT INTO activity_composition VALUES(?,'draft',?,'2026-11-16')",(uid,'{"revision":"backup","fields":{"title":"private"}}'))
             db.execute("INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id) VALUES(?,?,'chat','private note','2026-11-16',?)",(aid,uid,str(uuid.uuid4())))
             db.execute('INSERT INTO participation_confirmations VALUES(?,?)',(pid,'2026-11-16'))
+            guest=db.execute("INSERT INTO members(email,name,password) VALUES('attachment-synthetic@example.invalid','Participant','placeholder')").lastrowid
+            case=db.execute("""INSERT INTO moderation_cases(reporter_id,subject_id,activity_id,kind,description,evidence,created)
+                VALUES(?,?,?,'harassment','synthetic','synthetic','2026-11-16')""",(guest,uid,aid)).lastrowid
+            db.execute("INSERT INTO activity_covers VALUES(?,?,'2026-11-16')",(aid,'U1lOVEhFVElD'))
+            db.execute("INSERT INTO case_attachments VALUES(?,?,'2027-01-01')",(case,'U1lOVEhFVElD'))
+            db.execute("INSERT INTO poll_options VALUES(?,'2027-01-01T12:00:00+08:00','2027-01-01T14:00:00+08:00')",(aid,))
+            db.execute("INSERT INTO poll_votes VALUES(?,'2027-01-01T12:00:00+08:00',?,'maybe')",(aid,guest))
+            db.execute("INSERT INTO member_blocks VALUES(?,?)",(guest,uid))
+            db.execute("INSERT INTO event_feedback VALUES(?,?,'good','yes','synthetic','2026-11-16')",(aid,guest))
+            db.execute("INSERT INTO product_metrics_daily VALUES('2026-11-16','home',1)")
         bundle=Path(self.temp.name)/'series.encrypted';cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
-        self.assertEqual(len(payload['tables']),36);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
+        self.assertEqual(len(payload['tables']),39);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
         for previous in (False,True):
             target='joinnow_series_restore_'+uuid.uuid4().hex;snapshot=copy.deepcopy(payload)
             if previous:
-                for name in cloud_data.EVENT_TABLES|cloud_data.COMPOSITION_TABLES|cloud_data.MODERATION_TABLES|cloud_data.COMMUNITY_TABLES|cloud_data.V3_TABLES:snapshot['tables'].pop(name)
+                for name in cloud_data.EVENT_TABLES|cloud_data.COMPOSITION_TABLES|cloud_data.MODERATION_TABLES|cloud_data.COMMUNITY_TABLES|cloud_data.V3_TABLES|cloud_data.METRICS_TABLES:snapshot['tables'].pop(name)
             os.environ['JOINNOW_PG_SCHEMA']=target
             try:
                 database.initialize();counts=cloud_data.import_snapshot(snapshot)
                 self.assertEqual(counts['checkin_tickets'],0)
                 self.assertEqual(counts['activity_series'],0 if previous else 1)
                 self.assertEqual(counts['series_occurrences'],0 if previous else 1)
-                for table in ('activity_composition','activity_messages','participation_confirmations'):
+                for table in ('activity_composition','activity_messages','participation_confirmations','activity_covers','case_attachments','poll_options','poll_votes','member_blocks','event_feedback','product_metrics_daily'):
                     self.assertEqual(counts[table],0 if previous else 1)
             finally:
                 with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')

@@ -46,6 +46,29 @@ class MonitorTests(unittest.TestCase):
                 self.assertEqual((code, json.loads(body)), (200, {'service': 'JoinNow', 'revision': expected}))
                 self.assertEqual(self.request('/versionz', 'HEAD')[2], b'')
 
+    def test_share_preview_uses_public_status_only(self):
+        import server
+        from datetime import timedelta
+        start=server.now()+timedelta(days=5)
+        with server.connect() as db:
+            uid=db.execute("INSERT INTO members(name,email,password) VALUES('Secret name','share@example.invalid','unused')").lastrowid
+            aid=db.execute("""INSERT INTO activities(host_id,title,description,category,location,start,end,deadline,capacity,urgency)
+                VALUES(?,?,?,?,?,?,?,?,?,?)""",(uid,'Private title','Private description','其他','Private location',
+                start.isoformat(),(start+timedelta(hours=1)).isoformat(),(start-timedelta(hours=1)).isoformat(),4,'soon')).lastrowid
+        path='/?activity='+str(aid)
+        try:
+            self.assertIn('開放報名',self.request(path,'GET')[2].decode())
+            with server.connect() as db:db.execute("UPDATE activities SET status='CLOSED',cancelled_at=? WHERE id=?",(server.stamp(),aid))
+            page=self.request(path,'GET')[2].decode()
+            self.assertIn('活動已取消',page)
+            self.assertNotIn('Private',page)
+            self.assertNotIn('Secret name',page)
+            self.assertEqual(self.request(path,'HEAD')[2],b'')
+        finally:
+            with server.connect() as db:
+                db.execute('DELETE FROM activities WHERE id=?',(aid,))
+                db.execute('DELETE FROM members WHERE id=?',(uid,))
+
     def test_head_health_preserves_success_and_failure(self):
         # The unit-test HTTP server does not run the production mail worker.
         with patch('server.operations.health',return_value={'ok':True}):

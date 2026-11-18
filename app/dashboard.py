@@ -34,3 +34,27 @@ def workspace(db,user_id,current,activity):
     return {'hosted':hosted,'applications':applications,'participations':participations,'joined':joined,
             'summary':{'hosted':len(hosted),'upcoming':len(upcoming),'waiting':sum(j['status']=='PENDING' for j in applications),
                        'to_review':sum(a['pending_count'] for a in hosted),'completed':sum(p['status']=='ACTIVE' and p['phase']=='completed' for p in participations)}}
+
+def next_actions(db, member, current):
+    """Surface only outstanding actions with the closest deadline first."""
+    clock=current.isoformat(timespec='seconds')
+    polls=db.execute("""SELECT a.id,a.title,a.deadline due,'poll' kind FROM activities a
+        JOIN participations p ON p.activity_id=a.id
+        WHERE p.member_id=? AND p.status='ACTIVE' AND a.status<>'COMPLETED'
+        AND a.cancelled_at IS NULL AND a.start='' AND a.deadline>?
+        AND EXISTS(SELECT 1 FROM poll_options o WHERE o.activity_id=a.id AND o.start>?
+          AND NOT EXISTS(SELECT 1 FROM poll_votes v
+            WHERE v.activity_id=o.activity_id AND v.start=o.start AND v.member_id=p.member_id))
+        ORDER BY a.deadline LIMIT 4""",(member,clock,clock)).fetchall()
+    attendance=db.execute("""SELECT a.id,a.title,a.start due,'rsvp' kind FROM activities a
+        JOIN participations p ON p.activity_id=a.id
+        WHERE p.member_id=? AND p.role<>'HOST' AND p.status='ACTIVE'
+        AND a.status<>'COMPLETED' AND a.cancelled_at IS NULL AND a.start>?
+        AND NOT EXISTS(SELECT 1 FROM participation_confirmations c WHERE c.participation_id=p.id)
+        ORDER BY a.start LIMIT 4""",(member,clock)).fetchall()
+    offers=db.execute("""SELECT a.id,a.title,w.offer_expires due,'offer' kind
+        FROM waitlist_entries w JOIN activities a ON a.id=w.activity_id
+        WHERE w.member_id=? AND w.status='OFFERED' AND w.offer_expires>?
+        AND a.status='OPEN' AND a.cancelled_at IS NULL AND a.deadline>?
+        ORDER BY w.offer_expires LIMIT 4""",(member,clock,clock)).fetchall()
+    return sorted((dict(row) for row in [*polls,*attendance,*offers]),key=lambda x:(x['due'],x['id']))[:4]

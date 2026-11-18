@@ -98,8 +98,10 @@ class CoordinationTests(TestCase):
         img=picture()
         self.assertEqual(self.member.call(url,'POST',img)[0],403)
         self.assertEqual(self.host.call(url,'POST',img)[0],200)
-        for invalid in (img|{'type':'image/png'},img|{'content':'invalid'},img|{'type':'image/svg+xml'},img|{'content':'A'*2_800_100}):
-            self.assertIn(self.host.call(url,'POST',invalid)[0],(400,413))
+        for invalid in (img|{'type':'image/png'},img|{'content':'invalid'},img|{'type':'image/svg+xml'}):
+            self.assertEqual(self.host.call(url,'POST',invalid)[0],400)
+        # The server rejects a declared oversize before reading the body.
+        self.assertEqual(self.host.call(url,'POST',headers={'Content-Length':'2800100','X-JoinNow':'1'})[0],413)
         saved=Client(self.base).call(url)[1]
         self.assertEqual(saved['type'],'image/jpeg')
         with Image.open(io.BytesIO(base64.b64decode(saved['content']))) as sanitized:
@@ -154,6 +156,41 @@ class CoordinationTests(TestCase):
         self.assertEqual(self.other.call('/activities')[1]['activities'],[])
         self.assertEqual(self.other.call('/recommendations')[1]['recommendations'],[])
         self.assertEqual(self.other.call(f'/activities/{self.id}')[0],200)
+
+    def test_workspace_actions_follow_voting_and_rsvp(self):
+        path,slots=self.poll()
+        aid=int(path.split('/')[-1])
+        actions=lambda client:client.call('/dashboard/actions')[1]['items']
+        self.assertEqual([(x['id'],x['kind']) for x in actions(self.member)],[(aid,'poll')])
+        self.assertEqual(actions(self.other),[])
+        rev=self.member.call(path+'/poll')[1]['revision']
+        for slot in slots:
+            self.assertEqual(self.member.call(path+'/poll/vote','POST',{'revision':rev,'start':slot['start'],'answer':'yes'})[0],200)
+        self.assertEqual(actions(self.member),[])
+        self.assertEqual(self.host.call(path+'/poll/finalize','POST',{'revision':rev,'start':slots[0]['start']})[0],200)
+        self.assertEqual([(x['id'],x['kind']) for x in actions(self.member)],[(aid,'rsvp')])
+        self.assertEqual(self.member.call(path+'/rsvp','POST',{'confirmed':True})[0],200)
+        self.assertEqual(actions(self.member),[])
+
+    def test_metrics_opt_in_uses_aggregate_only_and_is_admin_only(self):
+        self.assertFalse(self.member.call('/me')[1]['metrics'])
+        self.assertEqual(self.member.call('/metrics/event','POST',{'event':'home'})[0],200)
+        with server.connect() as db:self.assertEqual(db.execute('SELECT COUNT(*) FROM product_metrics_daily').fetchone()[0],0)
+        self.assertEqual(self.member.call('/metrics/settings','PATCH',{'enabled':True})[0],200)
+        self.assertTrue(self.member.call('/me')[1]['metrics'])
+        self.assertEqual(self.member.call('/metrics/event','POST',{'event':'search','details':'my email'})[0],400)
+        for event in ('home','search','published'):
+            self.assertEqual(self.member.call('/metrics/event','POST',{'event':event})[0],200)
+        self.assertEqual(self.member.call('/metrics/admin')[0],403)
+        self.assertEqual(self.member.call('/metrics/settings','PATCH',{'enabled':False})[0],200)
+        self.member.call('/metrics/event','POST',{'event':'home'})
+        with server.connect() as db:
+            db.execute("UPDATE members SET role='ADMIN' WHERE email='user0@example.com'")
+        status, result=self.host.call('/metrics/admin')
+        self.assertEqual(status,200,result)
+        self.assertEqual({x['event']:x['total'] for x in result['daily']},{'home':1,'search':1,'published':1})
+        self.assertTrue(result['launch'])
+        self.assertTrue(all(set(x)=={'day','event','total'} for x in result['daily']))
 
     def test_feedback_eligibility_window_and_low_sample(self):
         path=f'/activities/{self.id}'

@@ -1,6 +1,7 @@
 """JoinNow local MVP. Python 3.12+, standard library only."""
 import argparse
 import logging
+from html import escape
 import hashlib
 import hmac
 import json
@@ -32,11 +33,12 @@ import community
 import polls
 import interactions
 import media
+import product_metrics
 import mail_queue
 import operations
 import proxy_source
 import notifications as inbox
-from dashboard import workspace
+from dashboard import workspace, next_actions
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get('JOINNOW_DB', str(ROOT / 'data' / 'joinnow.sqlite3')))
@@ -110,7 +112,7 @@ def initialize():
         for name, definition in [('latitude', 'REAL'), ('longitude', 'REAL'), ('is_online', 'INTEGER NOT NULL DEFAULT 0'),
             ('approval_required','INTEGER NOT NULL DEFAULT 1 CHECK(approval_required IN (0,1))'),
             ('offer_minutes','INTEGER NOT NULL DEFAULT 1440 CHECK(offer_minutes BETWEEN 15 AND 1440)'),
-            ('cancelled_at','TEXT'),('cancellation_reason','TEXT'),('rescheduled_at','TEXT'),
+            ('cancelled_at','TEXT'),('created_at','TEXT'),('cancellation_reason','TEXT'),('rescheduled_at','TEXT'),
             ('cancel_notice_minutes','INTEGER NOT NULL DEFAULT 0 CHECK(cancel_notice_minutes BETWEEN 0 AND 10080)')]:
             if name not in columns:
                 db.execute(f'ALTER TABLE activities ADD COLUMN {name} {definition}')
@@ -133,7 +135,7 @@ def initialize():
             if name not in legacy_participation:
                 db.execute(f'ALTER TABLE participations ADD COLUMN {name} {definition}')
         session_manager.initialize(db)
-        db.execute('PRAGMA user_version=18')
+        db.execute('PRAGMA user_version=19')
 
 
 def required(data, key, limit=200):
@@ -213,6 +215,7 @@ def activity(db, activity_id):
 
 
 def publish_activity(db,user,fields,follow=True):
+    fields=dict(fields,created_at=stamp())
     keys=list(fields)
     cursor=db.execute(f'INSERT INTO activities(host_id,{",".join(keys)}) VALUES({",".join("?" for _ in range(len(keys)+1))})',[user['id']]+[fields[k] for k in keys])
     aid=cursor.lastrowid
@@ -238,6 +241,7 @@ def reminder_tick():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('DELETE FROM case_attachments WHERE expires<=?',(stamp(),))
+        product_metrics.prune(db,now())
         engagement.maintain(db,now(),notify)
         inbox.generate_reminders(db,now(),activity,notify)
 
@@ -268,6 +272,34 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         if self.command != 'HEAD':self.wfile.write(body)
+
+    def share_preview(self, body):
+        number=parse_qs(urlsplit(self.path).query).get('activity',[''])[0]
+        if not re.fullmatch(r'[1-9][0-9]{0,9}',number):
+            return body
+        with connect() as db:
+            row=db.execute('SELECT id FROM activities WHERE id=?',(int(number),)).fetchone()
+            if not row:
+                return body
+            item=activity(db,row['id'])
+        if item['status']=='CANCELLED':
+            status='活動已取消'
+        elif item['status']=='COMPLETED':
+            status='活動已完成'
+        elif item['status']!='OPEN' or date_value(item['deadline'])<=now():
+            status='已截止招募'
+        elif not item['remaining']:
+            status='活動額滿'
+        else:
+            status='開放報名'
+        # Keep personal data and unstructured activity text out of crawler metadata.
+        label='JoinNow 活動｜'+status
+        meta='<meta property="og:type" content="website"><meta property="og:title" content="'+escape(label,quote=True)+'">'
+        origin=os.environ.get('JOINNOW_PUBLIC_URL')
+        if origin:
+            meta+='<meta property="og:url" content="'+escape(origin+'/?activity='+number,quote=True)+'">'
+            meta+='<meta property="og:image" content="'+escape(origin+'/apple-touch-icon.png',quote=True)+'">'
+        return body.replace(b'</head>',meta.encode()+b'</head>',1)
 
     def do_HEAD(self):
         self.dispatch()
@@ -314,6 +346,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise Problem('找不到頁面', 404)
                 file, mime = files[path]
                 body = (ROOT / 'static' / file).read_bytes()
+                if file=='index.html':
+                    body=self.share_preview(body)
                 etag = '"' + hashlib.sha256(body).hexdigest() + '"' if file!='index.html' else None
                 if etag and self.headers.get('If-None-Match')==etag:
                     self.send_response(304)
@@ -424,7 +458,7 @@ class Handler(BaseHTTPRequestHandler):
                 moderation.enforce(db,user,path,method,stamp(),data)
             return media.route(db,image_match,method,data,user,now(),activity)
         if path == '/api/me' and method == 'GET':
-            return {'user': self.public_user(user) if user else None, 'categories': CATEGORIES}
+            return {'user': self.public_user(user) if user else None, 'categories': CATEGORIES,'metrics':bool(user and product_metrics.enabled(db,user['id']))}
         if path == '/api/draft/config' and method == 'GET':
             return draft_configuration()
         if path == '/api/draft' and method == 'POST':
@@ -604,6 +638,9 @@ class Handler(BaseHTTPRequestHandler):
         poll = polls.PATH.fullmatch(path)
         if poll:
             return polls.route(db,poll,method,data,user,now(),activity,notify,engagement.sync)
+        stats=product_metrics.route(db,path,method,data,user,now())
+        if stats is not product_metrics.UNHANDLED:
+            return stats
         social = interactions.route(db,path,method,data,user,now(),activity)
         if social is not interactions.UNHANDLED:
             return social
@@ -622,7 +659,8 @@ class Handler(BaseHTTPRequestHandler):
             if not person:raise Problem('只有已加入的夥伴可確認出席',403)
             if type(data.get('confirmed')) is not bool:raise Problem('請提供有效的出席確認狀態')
             if data['confirmed']:
-                db.execute('INSERT OR IGNORE INTO participation_confirmations VALUES(?,?)',(person['id'],stamp()))
+                change=db.execute('INSERT OR IGNORE INTO participation_confirmations VALUES(?,?)',(person['id'],stamp()))
+                if change.rowcount:product_metrics.count(db,user['id'],'rsvp',now())
             else:
                 db.execute('DELETE FROM participation_confirmations WHERE participation_id=?',(person['id'],))
             return {'ok':True,'confirmed':data['confirmed']}
@@ -764,6 +802,8 @@ class Handler(BaseHTTPRequestHandler):
                     notify(db, p['member_id'], a['id'], f'「{a["title"]}」已{label}。',kind='activity')
             else:
                 fields = validate_activity({'approval_required':bool(a['approval_required']),'offer_minutes':a['offer_minutes'],'cancel_notice_minutes':a['cancel_notice_minutes']} | data)
+                if fields['start'] and not a['start'] and polls.options(db,a['id']):
+                    raise Problem('已有時段投票，請從候選時段確定活動時間',409)
                 if not fields['start'] and a['start']:
                     raise Problem('已定時間的活動請直接修改日期與時間',409)
                 if fields['capacity'] < a['confirmed'] + a['reserved']:
@@ -803,6 +843,7 @@ class Handler(BaseHTTPRequestHandler):
             if instant:
                 db.execute('INSERT INTO participations(activity_id,member_id,application_id) VALUES(?,?,?)',
                            (a['id'],user['id'],application))
+                product_metrics.count(db,user['id'],'join_success',now())
                 notify(db,user['id'],a['id'],f'你已報名「{a["title"]}」。',kind='application')
                 notify(db,a['host_id'],a['id'],f'{user["name"]} 已報名「{a["title"]}」。',kind='application')
             else:
@@ -826,6 +867,7 @@ class Handler(BaseHTTPRequestHandler):
                 a=activity(db,a['id'])
                 ensure_joinable(a)
                 db.execute('INSERT INTO participations(activity_id,member_id,application_id) VALUES(?,?,?)', (a['id'], j['member_id'], j['id']))
+                product_metrics.count(db,j['member_id'],'join_success',now())
             db.execute('UPDATE applications SET status=? WHERE id=?', (decision, j['id']))
             notify(db, j['member_id'], a['id'], f'「{a["title"]}」的加入申請已' + ('通過' if decision == 'ACCEPTED' else '婉拒'),kind='application')
             return {'ok': True}
@@ -848,6 +890,8 @@ class Handler(BaseHTTPRequestHandler):
             notify(db, a['host_id'] if status == 'LEFT' else p['member_id'], a['id'], f'{user["name"]} 已退出「{a["title"]}」。' if status=='LEFT' else f'你已被移出「{a["title"]}」，參與紀錄仍保留。',kind='activity')
             engagement.sync(db,a['id'],now(),notify)
             return {'ok': True}
+        if path == '/api/dashboard/actions' and method == 'GET':
+            return {'items':next_actions(db,user['id'],now())}
         if path == '/api/dashboard' and method == 'GET':
             return pagination.workspace(db,user['id'],now(),{k:v[0] for k,v in parse_qs(urlsplit(self.path).query).items()})
         if path == '/api/notifications' and method == 'GET':

@@ -88,7 +88,7 @@ export function createDiscovery(ctx) {
       document.querySelectorAll('[data-category]').forEach(button=>{const active=button.dataset.category===state.category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
       loadCards().then(()=>{if(focus&&state.view==='explore')showResults();}).catch(e=>toast(e.message));};
     const timeFilter=bindSearchTime({form,state,esc,icon,apply:()=>search()});
-    form.onsubmit=e=>{e.preventDefault();search(true);}; form.onchange=()=>search();
+    form.onsubmit=e=>{e.preventDefault();ctx.metric?.('search');search(true);}; form.onchange=()=>search();
     document.querySelector('#reset').onclick=()=>{Object.assign(state,{q:'',location:'',format:'',date:'',from:'',to:'',urgency:'',min_remaining:'',category:'',open:true,radius:'',include_online:true,sort:'time',searchAdvanced:false});remember();explore().then(()=>document.querySelector('#search-q')?.focus({preventScroll:true})).catch(e=>toast(e.message));};
     document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{state.category=form.elements.category.value=b.dataset.category;document.querySelectorAll('[data-category]').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-pressed',String(t===b));});search();});
     document.querySelector('#sort').onchange=e=>{state.sort=e.target.value;search();};

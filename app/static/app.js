@@ -40,6 +40,7 @@ async function api(path, method='GET', data) {
     return result;
   }finally{clearTimeout(timeout);}
 }
+function metric(event){if(state.user&&state.metrics)api('/metrics/event','POST',{event}).catch(()=>{});}
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function empty(title, message){return `<div class="empty"><b>${esc(title)}</b>${esc(message)}</div>`}
 const interfaceUI=createInterface({esc,icon,toast});
@@ -56,7 +57,7 @@ function submit(form,callback){form.onsubmit=async event=>{
   try{await callback(data);}catch(e){if(form.isConnected){error.textContent=e.message;error.tabIndex=-1;error.focus({preventScroll:true});error.scrollIntoView({block:'nearest',behavior:'smooth'});}}
   finally{delete form.dataset.submitting;form.removeAttribute('aria-busy');if(form.isConnected){controls.forEach(([el,disabled])=>el.disabled=disabled);button.removeAttribute('aria-busy');button.innerHTML=label;}}
 };}
-async function refreshAccount(){const result=await api('/me');state.user=result.user;state.categories=result.categories;$('#account').innerHTML=state.user?`<button id="profile-button" class="btn text"><span class="avatar">${esc(state.user.name[0])}</span><span class="account-name">${esc(state.user.name)}</span></button><button id="case-menu" class="btn text">${state.user.role==='USER'?'檢舉與申訴':'案件審查'}</button><button id="logout-button" class="btn text">登出</button>`:`<button id="login-button" class="btn text">登入</button><button id="register-button" class="btn primary">加入 JoinNow ↗</button>`;if(state.user){$('#profile-button').onclick=profile;$('#case-menu').onclick=()=>state.user.role==='USER'?moderationUI.mine():moderationUI.staff();$('#logout-button').onclick=async()=>{if(!await profileUI.canLeave()||!await securityUI.canLeave()||!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;try{await api('/logout','POST',{});await refreshAccount();await navigate('explore');toast('已登出')}catch(e){toast(e.message)}};await refreshUnread()}else{$('#login-button').onclick=()=>auth();$('#register-button').onclick=()=>auth(true);$('#unread').textContent=''}}
+async function refreshAccount(){const result=await api('/me');state.user=result.user;state.metrics=result.metrics;state.categories=result.categories;$('#account').innerHTML=state.user?`<button id="profile-button" class="btn text"><span class="avatar">${esc(state.user.name[0])}</span><span class="account-name">${esc(state.user.name)}</span></button><button id="case-menu" class="btn text">${state.user.role==='USER'?'檢舉與申訴':'案件審查'}</button><button id="logout-button" class="btn text">登出</button>`:`<button id="login-button" class="btn text">登入</button><button id="register-button" class="btn primary">加入 JoinNow ↗</button>`;if(state.user){$('#profile-button').onclick=profile;$('#case-menu').onclick=()=>state.user.role==='USER'?moderationUI.mine():moderationUI.staff();$('#logout-button').onclick=async()=>{if(!await profileUI.canLeave()||!await securityUI.canLeave()||!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;try{await api('/logout','POST',{});await refreshAccount();await navigate('explore');toast('已登出')}catch(e){toast(e.message)}};await refreshUnread()}else{$('#login-button').onclick=()=>auth();$('#register-button').onclick=()=>auth(true);$('#unread').textContent=''}}
 let unreadRequest=false;
 async function refreshUnread(){
   if(!state.user||unreadRequest)return;
@@ -71,7 +72,7 @@ async function navigate(view,{workspaceTab}={}){
   const changed=state.view!==view;state.view=view;
   document.querySelectorAll('[data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
   const titles={dashboard:'我的活動',notifications:'通知中心',profile:'個人資料與偏好',security:'帳號安全',email:'信箱驗證與變更',sessions:'登入紀錄與裝置'};
-  if(view==='explore')return explore();
+  if(view==='explore'){metric('home');return explore();}
   if(!state.user){
     $('#main').innerHTML=`<section class="wrap page access-page"><div class="eyebrow">YOUR PLANS, YOUR SPACE</div><h1>${titles[view]||'你的個人空間'}</h1><div class="access-layout"><div class="access-story"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h2>每個好計畫，<br>都值得好好接續。</h2><p>登入後，查看活動進度、接收夥伴的回音，<br>把下一次相約，安心放在這裡。</p></div><div class="access-content"><span class="badge">專屬於你的空間</span><h2>登入，接回你的下一個一起。</h2><p>活動紀錄與通知只會顯示給你。<br>還沒有帳號，也可以從登入視窗切換註冊。</p><div class="form-actions"><button type="button" id="page-login" class="btn primary">登入 JoinNow ${icon('arrow')}</button><button type="button" id="page-explore" class="btn text">先探索活動</button></div></div></div></section>`;
     $('#page-login').onclick=()=>auth();$('#page-explore').onclick=()=>navigate('explore');return;
@@ -84,7 +85,7 @@ let discovery;
 function card(a,index){return discovery.card(a,index);}
 async function explore(){return discovery.explore();}
 async function loadCards(){return discovery.loadCards();}
-async function detail(id,{section=null,seriesFocus=false}={}){const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`);let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
+async function detail(id,{section=null,seriesFocus=false,actionFocus=null}={}){const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`);let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;metric('view');const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
     <div id="detail-actions"></div><div id="management"></div>`);
   const actions=$('#detail-actions');
   if (host) {
@@ -108,7 +109,7 @@ async function detail(id,{section=null,seriesFocus=false}={}){const ticket=modal
     });$('#edit-activity').onclick=()=>activityForm(a);$('#toggle-status').onclick=()=>changeActivity(a.id,{status:a.status==='OPEN'?'CLOSED':'OPEN'},$('#toggle-status'));$('#complete').onclick=async()=>{if(await interfaceUI.confirm({title:'讓這個好計畫，好好完成。',message:'確認完成後會保留參與紀錄，活動將無法再修改。請先確認夥伴的參與與審核都已整理好。',confirmLabel:'確認完成活動',cancelLabel:'回到活動'}))changeActivity(a.id,{status:'COMPLETED'},$('#complete'))};renderManagement(a)}
   else if(a.my_participation){actions.innerHTML=`<p class="badge">你已加入這場活動</p><button class="btn danger" id="leave" ${a.status==='COMPLETED'?'disabled':''}>退出活動</button>`;$('#leave').onclick=async()=>{if(await interfaceUI.confirm({title:'這次先不參加了嗎？',message:'退出後會釋出名額並保留紀錄。'+(a.start&&Date.now()>=Date.parse(a.start)-a.cancel_notice_minutes*60000?'這次會記為臨時取消。':''),confirmLabel:'確認退出活動',cancelLabel:'繼續參加',danger:true}))mutate(`/participations/${a.my_participation.id}/leave`,{},()=>detail(id),$('#leave'))}}
   else if(pending)actions.innerHTML='<div class="sidebox">申請已送出，等待發起人審核。待審申請不占正式名額。</div>';
-  else if(a.joinable){actions.innerHTML=`<form id="apply-form"><p class="help">${a.approval_required?'發起人核准後才算正式加入。':'報名成功即保留名額，可在我的活動管理。'}</p><details class="optional-message"><summary>向發起人打聲招呼（選填）</summary><label class="field"><span class="sr-only">申請留言</span><textarea name="message" maxlength="1000" placeholder="分享一下你的經驗，或想參加的原因…"></textarea></label></details><p class="form-error" role="alert"></p><div class="form-actions"><button class="btn primary" type="submit">${a.approval_required?'申請加入':'確認報名'} ↗</button></div></form>`;submit($('#apply-form'),async data=>{if(!state.user){auth(false,{activityId:id,message:data.message});return}const result=await api(`/activities/${id}/apply`,'POST',data);await detail(id);toast(result.joined?'已成功報名，可以在我的活動查看':'申請已送出，等待發起人確認')})}
+  else if(a.joinable){actions.innerHTML=`<form id="apply-form"><p class="help">${a.approval_required?'發起人核准後才算正式加入。':'報名成功即保留名額，可在我的活動管理。'}</p><details class="optional-message"><summary>向發起人打聲招呼（選填）</summary><label class="field"><span class="sr-only">申請留言</span><textarea name="message" maxlength="1000" placeholder="分享一下你的經驗，或想參加的原因…"></textarea></label></details><p class="form-error" role="alert"></p><div class="form-actions"><button class="btn primary" type="submit">${a.approval_required?'申請加入':'確認報名'} ↗</button></div></form>`;submit($('#apply-form'),async data=>{if(!state.user){auth(false,{activityId:id,message:data.message});return}metric('join_click');const result=await api(`/activities/${id}/apply`,'POST',data);await detail(id);toast(result.joined?'已成功報名，可以在我的活動查看':'申請已送出，等待發起人確認')})}
   else actions.innerHTML='<p class="help">此活動已額滿、逾期或停止招募，目前無法申請。</p>';
   if(a.status==='OPEN'&&!a.joinable&&a.remaining>0){$('.dialog-body > .badge.neutral').textContent='已截止招募';}
   if(host&&a.status!=='CANCELLED'&&!a.joinable&&a.applications.some(j=>j.status==='PENDING')){
@@ -122,6 +123,10 @@ async function detail(id,{section=null,seriesFocus=false}={}){const ticket=modal
   moderationUI.bind(a,host);
   communityUI.bind(a,host);
   coordinateUI.bind(a,host);
+  if(actionFocus){
+    const selector={poll:'[data-poll-launch]',rsvp:'#rsvp-activity',offer:'#waitlist-accept'}[actionFocus];
+    if(selector)$(selector)?.focus();
+  }
   if(host){mountHostFlow({a,esc,icon});if(section)jumpManagement(section);}
 }
 function renderManagement(a){$('#management').innerHTML=`<section class="detail-section" id="host-applications"><h3>申請審核</h3>${a.applications.length?a.applications.map(j=>`<div class="review-row"><p><b>${esc(j.name)}</b> · ${statusText[j.status]}<br>${esc(j.message||'尚未留下訊息')}</p>${j.status==='PENDING'?`<button class="btn" data-review="${j.id}" data-decision="REJECTED">婉拒</button><button class="btn primary" data-review="${j.id}" data-decision="ACCEPTED">核准</button>`:''}</div>`).join(''):'<p class="help">還沒有加入申請。</p>'}</section><section class="detail-section" id="host-members"><h3>成員與歷程</h3>${a.participations.map(p=>`<div class="review-row"><p>${esc(p.name)} · ${p.role==='HOST'?'發起人':statusText[p.status]}</p>${p.role!=='HOST'&&p.status==='ACTIVE'&&!['COMPLETED','CANCELLED'].includes(a.status)?`<button class="btn danger" data-remove="${p.id}">移除成員</button>`:''}</div>`).join('')}</section>`;document.querySelectorAll('[data-review]').forEach(b=>b.onclick=async()=>{if(b.dataset.decision==='REJECTED'&&!await interfaceUI.confirm({title:'這次先婉拒申請嗎？',message:'這筆申請會標示為未通過，並通知申請的夥伴。請先確認這是你要做的決定。',confirmLabel:'確認婉拒',cancelLabel:'回到申請',danger:true}))return;mutate(`/applications/${b.dataset.review}/review`,{decision:b.dataset.decision},()=>detail(a.id,{section:'applications'}),b);});document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=async()=>{if(await interfaceUI.confirm({title:'確認調整這次的成員？',message:'移除後會釋出名額，這位夥伴的參與歷程仍會保留。請先確認這是你要做的調整。',confirmLabel:'確認移除成員',cancelLabel:'先保留成員',danger:true}))mutate(`/participations/${b.dataset.remove}/leave`,{},()=>detail(a.id,{section:'members'}),b)})}
@@ -246,7 +251,14 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
     checkpoint:config?composer.flush:null,
     isDirty:config?composer.dirty:null,
   });
-  if (composer) interfaceUI.onDispose(composer.dispose);
+  const openAt=performance.now();
+  let draftTouched=false,published=false;
+  if(composer){
+    metric('quick_open');
+    form.addEventListener('input',()=>{if(!draftTouched){draftTouched=true;metric('quick_start');}});
+    form.addEventListener('invalid',()=>metric('validation_failed'),true);
+    interfaceUI.onDispose(()=>{composer.dispose();if(draftTouched&&!published)metric('quick_abandon');});
+  }
   if (config) {
     $('#quick-templates').onclick=async()=>{if(await composer.flush())creationUI.templates();};
     $('#quick-defaults').onclick=async()=>{if(await composer.flush())creationUI.preferences(config.defaults);};
@@ -307,6 +319,8 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
       data.request_id=submissionKey;
     }
     const result=await api(series?'/activity-series':copy?`/activities/${a.id}/copy`:'/activities'+(editing?'/'+a.id:''),editing?'PATCH':'POST',data);
+    published=true;
+    if(quick){const elapsed=(performance.now()-openAt)/1000;metric('published');metric(elapsed<=30?'publish_0_30':elapsed<=60?'publish_31_60':elapsed<=120?'publish_61_120':'publish_over_120');}
     composer?.dispose();
     let coverIssue='';
     if(cover)try{await api('/activities/'+result.id+'/cover','POST',cover);}catch(error){coverIssue='活動已發布。封面未儲存，可從活動詳情重試。'+error.message;}
@@ -317,9 +331,9 @@ async function dashboard(){return workspaceUI.show();}
 async function notifications(){return inboxUI.show();}
 function profile(){return navigate('profile');}
 
-discovery=createDiscovery({state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile});
+discovery=createDiscovery({metric,state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile});
 const authProtection=createAuthProtection();
-const coordinateUI=coordination({api,modal,detail,date,esc,submit,toast,confirm:interfaceUI.confirm,isCurrent:interfaceUI.isCurrent});
+const coordinateUI=coordination({state,api,modal,detail,date,esc,submit,toast,confirm:interfaceUI.confirm,isCurrent:interfaceUI.isCurrent});
 const communityUI=createCommunity({api,modal,esc,date,icon,isCurrent:interfaceUI.isCurrent,
   onDispose:interfaceUI.onDispose,detail,submit,toast,report:(...args)=>moderationUI.report(...args)});
 const moderationUI=createModeration({modal,api,esc,date,submit,toast,detail,
@@ -330,7 +344,7 @@ const sessionsUI=createSessions({state,api,esc,navigate,auth,modal,refreshAccoun
 const emailUI=createEmail({state,api,esc,navigate,auth,modal,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const recoveryUI=createRecovery({state,api,esc,modal,auth,navigate,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const securityUI=createSecurity({state,api,esc,navigate,toast,modal,recover:async()=>{if(await securityUI.canLeave())await recoveryUI.forgot(state.user?.email||'');}});
-const profileUI=createProfile({manageBlocks:coordinateUI.blocks,state,api,esc,localDate,refreshAccount,navigate,toast,modal,notificationSettings:async()=>{await navigate('notifications');if(state.view==='notifications')await inboxUI.preferences();}});
+const profileUI=createProfile({manageBlocks:coordinateUI.blocks,metricsPreference:coordinateUI.metricsPreference,metricsAdmin:coordinateUI.metricsAdmin,state,api,esc,localDate,refreshAccount,navigate,toast,modal,notificationSettings:async()=>{await navigate('notifications');if(state.view==='notifications')await inboxUI.preferences();}});
 const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows:()=>engagementUI.follows(),showCalendar:()=>communityUI.calendar(),downloadCalendar:(id,button)=>engagementUI.downloadCalendar(id,button),bindFavorites:root=>engagementUI.bindFavorites(root),rerun:async id=>{try{const a=await api('/activities/'+id);await activityForm(null,{seed:{...templateFields(a),start:'',end:'',deadline:''}});}catch(error){toast(error.message);}},showScanner:id=>eventsUI.scannerFor(id),showTicket:id=>eventsUI.ticketFor(id)});
 const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,onDispose:interfaceUI.onDispose,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,showFavorites:async()=>{document.querySelector('#dialog').close();await navigate('dashboard',{workspaceTab:'favorites'});},refreshWorkspace:favoriteId=>state.view==='dashboard'?workspaceUI.show(undefined,favoriteId):Promise.resolve()});
 const eventsUI=createEventTools({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,onDispose:interfaceUI.onDispose,toast,detail,activityForm,refreshUnread});

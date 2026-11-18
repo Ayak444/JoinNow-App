@@ -27,7 +27,7 @@ class SearchTimeTests(unittest.TestCase):
         q={'from':start.astimezone(timezone.utc).isoformat(),'to':end.astimezone(timezone.utc).isoformat(),'date':start.date().isoformat(),'category':'運動健身','min_remaining':1,'urgency':'urgent'}
         self.assertEqual(len(self.results(**q)),1)
         self.assertEqual(self.results(**(q|{'category':'其他'})),[])
-        self.assertEqual(self.results(**(q|{'date':(start+timedelta(days=1)).date().isoformat()})),[])
+        self.assertEqual(self.results(**(q|{'date':(end+timedelta(days=1)).date().isoformat()})),[])
     def test_cross_midnight_intersection_is_not_full_containment(self):
         start=server.date_value(self.payload['start']).replace(hour=23,minute=0,second=0,microsecond=0)
         end=start+timedelta(hours=3)

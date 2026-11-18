@@ -41,6 +41,7 @@ export function createModeration({modal,api,esc,date,submit,toast,detail,isCurre
       const button=document.createElement('button');
       button.type='button';
       button.className='btn outline';
+      button.id='rsvp-activity';
       button.textContent=activity.my_rsvp?'已確認出席 · 取消確認':'確認會出席';
       button.setAttribute('aria-pressed',String(activity.my_rsvp));
       button.onclick=async()=>{

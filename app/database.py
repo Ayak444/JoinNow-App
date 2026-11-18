@@ -165,7 +165,7 @@ def initialize():
         row=db.execute("SELECT value FROM maintenance_state WHERE key='queue_key_id'").fetchone()
         if row and row['value']!=queue_crypto.key_id() and db.execute('SELECT 1 FROM mail_payloads LIMIT 1').fetchone():raise ValueError('Queue encryption key does not match pending mail')
         db.execute('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)',('queue_key_id',queue_crypto.key_id()))
-        db.execute('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)',('schema_version','19'))
+        db.execute('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)',('schema_version','20'))
 
 def table_names(connection):
     if getattr(connection,'dialect',None)=='postgres':return [row[0] for row in connection.execute('SELECT tablename FROM pg_tables WHERE schemaname=current_schema() ORDER BY tablename')]

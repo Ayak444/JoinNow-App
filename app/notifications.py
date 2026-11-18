@@ -62,7 +62,13 @@ def feed(db, member_id, query, current):
 
 def generate_reminders(db,current,activity,notify):
     # The caller holds a write transaction: concurrent ticks cannot race a leave/review.
-    for row in db.execute("SELECT id FROM activities WHERE status!='COMPLETED' AND cancelled_at IS NULL AND start<>''").fetchall():
+    start_window=(current+timedelta(days=1)).isoformat(timespec='seconds')
+    deadline_window=(current+timedelta(hours=2)).isoformat(timespec='seconds')
+    clock=current.isoformat(timespec='seconds')
+    rows=db.execute("""SELECT id FROM activities WHERE status!='COMPLETED' AND cancelled_at IS NULL
+        AND start>? AND (start<=? OR (status='OPEN' AND deadline>? AND deadline<=?))""",
+        (clock,start_window,clock,deadline_window)).fetchall()
+    for row in rows:
         a=activity(db,row['id']); seconds=(dt(a['start'])-current).total_seconds()
         if seconds<=0: continue
         for p in db.execute("SELECT id,member_id FROM participations WHERE activity_id=? AND status='ACTIVE'",(a['id'],)).fetchall():

@@ -50,7 +50,7 @@ export function validatedSlots(root){
     throw new Error('請填妥至少兩組候選時段，結束須晚於開始。');
   return slots.map(s=>({start:s.start+':00+08:00',finish:s.finish+':00+08:00'}));
 }
-export function coordination({api,modal,detail,date,esc,submit,toast,confirm,isCurrent}){
+export function coordination({state,api,modal,detail,date,esc,submit,toast,confirm,isCurrent}){
   async function blocks(){
     const t=modal('已封鎖的使用者','<div id="blocked-list" aria-live="polite">正在載入…</div>');
     try{
@@ -107,7 +107,7 @@ export function coordination({api,modal,detail,date,esc,submit,toast,confirm,isC
   }
   function bind(a,host){
     const section=document.createElement('div');section.className='quick-host-tools';el('#detail-actions').after(section);
-    function button(label,fn){const b=document.createElement('button');b.type='button';b.className='btn text';b.textContent=label;b.onclick=fn;section.append(b);}
+    function button(label,fn){const b=document.createElement('button');b.type='button';b.className='btn text';b.textContent=label;b.onclick=fn;section.append(b);return b;}
     if(a.has_cover){
       const image=document.createElement('img');image.className='event-cover';image.alt=a.title+'的活動封面';el('.detail-title').after(image);
       api('/activities/'+a.id+'/cover').then(p=>{if(image.isConnected)showImage(image,p);}).catch(()=>image.remove());
@@ -119,7 +119,7 @@ export function coordination({api,modal,detail,date,esc,submit,toast,confirm,isC
       submit(form,async()=>{await api('/activities/'+a.id+'/cover','POST',await readImage(input));await detail(a.id);toast('已儲存封面');});
       el('[data-remove-cover]',form)?.addEventListener('click',async()=>{try{await api('/activities/'+a.id+'/cover/remove','POST',{});await detail(a.id);}catch(e){toast(e.message);}});
     });
-    if((host||a.my_participation)&&(a.has_poll||host&&!a.start&&a.status!=='CANCELLED'))button(a.has_poll?'查看時段投票':'發起時段投票',()=>poll(a,host));
+    if((host||a.my_participation)&&(a.has_poll||host&&!a.start&&a.status!=='CANCELLED'))button(a.has_poll?'查看時段投票':'發起時段投票',()=>poll(a,host)).dataset.pollLaunch='1';
     if((host||a.my_participation)&&a.status==='COMPLETED'&&Date.parse(a.end)<=Date.now())button('活動回饋',()=>feedback(a));
     if(a.report_targets?.length)button('管理互動對象',()=>{
       modal('管理互動對象',`<form id="block-form"><label class="field">選擇使用者<select name="target">${a.report_targets.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><p class="help">雙方的聊天訊息將互相隱藏。已加入的活動會保留，可在個人設定解除封鎖。</p><p class="form-error" role="alert"></p><button type="submit" class="btn outline">封鎖這位使用者</button></form>`);
@@ -138,5 +138,36 @@ export function coordination({api,modal,detail,date,esc,submit,toast,confirm,isC
       const anchor=document.createElement('a');anchor.href=g;anchor.textContent='加入 Google 行事曆';anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.className='btn text';section.append(anchor);
     }
   }
-  return {bind,blocks};
+  function metricsPreference(){
+    modal('使用統計與隱私',`<form id="metrics-form"><label class="check"><input name="enabled" type="checkbox" ${state.metrics?'checked':''}>允許分享基本使用統計</label>
+      <p class="help">彙整登入後的頁面與操作次數，以及發布所需時間區間。統計保留 30 天，表單文字、搜尋字詞、位置、信箱和檢舉內容皆不納入。停用後即停止收集。</p>
+      <p class="form-error" role="alert"></p><button type="submit" class="btn primary">儲存偏好</button></form>`);
+    const form=el('#metrics-form');
+    submit(form,async()=>{
+      const {enabled}=await api('/metrics/settings','PATCH',{enabled:form.elements.enabled.checked});
+      state.metrics=enabled;
+      toast('使用統計偏好已儲存');
+      el('#dialog').close();
+    });
+  }
+  async function metricsAdmin(){
+    const ticket=modal('營運統計','<div id="metrics-overview" aria-live="polite">正在載入…</div>');
+    try{
+      const s=await api('/metrics/admin');if(!isCurrent(ticket))return;
+      const totals={};for(const row of s.daily)totals[row.event]=(totals[row.event]||0)+row.total;
+      const ratio=(a,b)=>b?`${a} / ${b}（${Math.round(a/b*100)}%）`:'尚無紀錄';
+      el('#metrics-overview').innerHTML=`<p class="help">最近 30 天。完成數依活動狀態計算。使用流程只包含已同意的登入者，比例為事件數。</p>
+        <dl><dt>已標記完成／到期活動</dt><dd>${ratio(s.outcomes.completed,s.outcomes.ended)}</dd>
+        <dt>已遞補／候補</dt><dd>${ratio(s.waitlist.joined,s.waitlist.total)}</dd>
+        <dt>新檢舉與平均審查時間</dt><dd>${s.reports.total} 件 · ${s.reports.average_minutes==null?'尚無已審查案件':Math.round(s.reports.average_minutes)+' 分鐘'}</dd>
+        <dt>24 小時活躍會員</dt><dd>${s.active_24h} 人</dd>
+        <dt>發布完成／開啟揪團</dt><dd>${ratio(totals.published||0,totals.quick_open||0)}</dd>
+        <dt>成功加入／點擊報名</dt><dd>${ratio(totals.join_success||0,totals.join_click||0)}</dd>
+        <dt>發布時間分布</dt><dd>30 秒內 ${totals.publish_0_30||0} · 31–60 秒 ${totals.publish_31_60||0} · 61–120 秒 ${totals.publish_61_120||0} · 超過 120 秒 ${totals.publish_over_120||0}</dd>
+        <dt>首頁、搜尋、活動詳情</dt><dd>${totals.home||0}、${totals.search||0}、${totals.view||0} 次</dd>
+        <dt>填寫開始、驗證錯誤、放棄、確認出席</dt><dd>${totals.quick_start||0}、${totals.validation_failed||0}、${totals.quick_abandon||0}、${totals.rsvp||0} 次</dd></dl>
+        <details><summary>每日新增活動</summary><ul>${s.launch.map(row=>`<li>${esc(row.day)} · ${row.total} 場</li>`).join('')||'<li>目前沒有紀錄。</li>'}</ul></details>`;
+    }catch(e){if(isCurrent(ticket))el('#metrics-overview').textContent=e.message;}
+  }
+  return {bind,blocks,metricsPreference,metricsAdmin};
 }

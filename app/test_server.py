@@ -433,7 +433,7 @@ class JoinNowTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT name FROM members').fetchone()[0],'legacy')
                 self.assertEqual(db.execute('SELECT bio,password FROM members').fetchone()[:],('','preserved'))
                 self.assertIsNone(db.execute('SELECT password_changed_at FROM members').fetchone()[0])
-                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],18)
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],19)
                 self.assertIsNone(db.execute('SELECT email_verified_at FROM members').fetchone()[0])
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM password_attempts').fetchone()[0],0)
                 self.assertTrue({'latitude','longitude','is_online'} <= {r['name'] for r in db.execute('PRAGMA table_info(activities)')})

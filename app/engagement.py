@@ -201,6 +201,8 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             if active >= a['capacity']:
                 raise EngagementError('名額已滿，請重新整理', 409)
             db.execute('INSERT INTO participations(activity_id,member_id) VALUES(?,?)', (a['id'], user['id']))
+            from product_metrics import count
+            count(db,user['id'],'join_success',current)
             db.execute("UPDATE waitlist_entries SET status='JOINED',updated=?,offer_expires=NULL WHERE id=?", (clock, wid))
             notify(db, a['host_id'], a['id'], f'{user["name"]} 已確認遞補「{a["title"]}」。', kind='application')
             notify(db, user['id'], a['id'], f'你已正式加入「{a["title"]}」。'+('可以下載行事曆了。' if a['start'] else '請留意發起人更新活動時間。'), kind='application')
