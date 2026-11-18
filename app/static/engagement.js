@@ -2,38 +2,54 @@ import {icon} from './discovery.js';
 const queueLabels={WAITING:'等待資格審核',APPROVED:'資格已通過・候補中',OFFERED:'名額為你保留中',JOINED:'已確認遞補',REJECTED:'這次未通過',CANCELLED:'已取消候補',EXPIRED:'候補已結束'};
 const attendanceLabels={PRESENT:'已出席',ABSENT:'未出席',UNMARKED:'待確認'};
 
-export function createEngagement({state,api,esc,date,modal,isCurrent,protect,onDispose,toast,detail,auth,runAction,confirm,refreshUnread,refreshWorkspace}){
+export function createEngagement({state,api,esc,date,modal,isCurrent,protect,onDispose,toast,detail,auth,runAction,confirm,refreshUnread,refreshWorkspace,showFavorites}){
   const savedButton=(id,saved)=>`<button type="button" class="btn outline save-activity" data-favorite="${id}" data-saved="${!!saved}" aria-pressed="${!!saved}" aria-label="${saved?'取消收藏':'收藏活動'}">${icon('bookmark')}<span>${saved?'已收藏':'收藏活動'}</span></button>`;
   function bindFavorites(root=document){
     root.querySelectorAll('[data-favorite]').forEach(button=>button.onclick=()=>{
-      if(!state.user){auth(false,{activityId:Number(button.dataset.favorite)});return;}
+      if(!state.user){auth(false,{activityId:Number(button.dataset.favorite),favorite:true});return;}
       const id=Number(button.dataset.favorite),saved=button.dataset.saved!=='true';
       runAction('favorite-'+id,button,async()=>{
         await api(`/activities/${id}/favorite`,'POST',{saved});
         document.querySelectorAll(`[data-favorite="${id}"]`).forEach(b=>{b.dataset.saved=String(saved);b.setAttribute('aria-pressed',String(saved));b.setAttribute('aria-label',saved?'取消收藏':'收藏活動');b.querySelector('span').textContent=saved?'已收藏':'收藏活動';});
-        toast(saved?'已放進我的收藏。':'已取消收藏。');await refreshWorkspace();
+        const collection = document.querySelector('#detail-collection');
+        if (collection?.dataset.activity === String(id)) {
+          collection.querySelector('#detail-favorites').hidden = !saved;
+        }
+        toast(saved?'已放進我的收藏。':'已取消收藏。');
+        if (state.view === 'dashboard') await refreshWorkspace(button.closest('#workspace-list') ? id : undefined);
       });
     });
   }
-  async function download(a,button){
-    return runAction('calendar-'+a.id,button,async()=>{
+  async function downloadCalendar(id,button){
+    return runAction('calendar-'+id,button,async()=>{
+      const resultLine = button.closest('.engagement-tools')?.querySelector('.calendar-result');
+      if (resultLine) resultLine.textContent = '正在下載行事曆…';
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
-        const response=await fetch(`/api/activities/${a.id}/calendar.ics`,{signal:controller.signal});
+        const response=await fetch(`/api/activities/${id}/calendar.ics`,{signal:controller.signal});
         if(!response.ok){const result=await response.json();throw new Error(result.error||'暫時無法下載行事曆。');}
         if(!response.headers.get('content-type')?.startsWith('text/calendar'))throw new Error('行事曆回應不正確，請稍後重試。');
-        const url=URL.createObjectURL(await response.blob()),anchor=document.createElement('a');anchor.href=url;anchor.download=`joinnow-${a.id}.ics`;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-        toast('行事曆已下載；請開啟檔案加入你的行事曆。');
-      }catch(error){throw new Error(error.name==='AbortError'?'行事曆下載逾時，請重試。':error.message||'目前無法下載，請檢查連線。');}finally{clearTimeout(timer);}
+        const url=URL.createObjectURL(await response.blob()),anchor=document.createElement('a');anchor.href=url;anchor.download=`joinnow-${id}.ics`;document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+        const notice = '已下載 .ics。開啟檔案即可匯入行事曆。';
+        if (resultLine) resultLine.textContent = notice;
+        else toast(notice);
+      } catch(error) {
+        const message = error.name === 'AbortError' ? '行事曆下載逾時，請重試。' : error.message || '目前無法下載，請檢查連線。';
+        if (resultLine) resultLine.textContent = message;
+        else throw new Error(message);
+      } finally {
+        clearTimeout(timer);
+      }
     });
   }
   async function action(path,data,button,aid){
     return runAction(path,button,async()=>{await api(path,'POST',data);await refreshUnread();await refreshWorkspace();await detail(aid,{section:path.includes('/attendance')?'attendance':path.startsWith('/waitlist/')?'waitlist':null});toast('進度已更新。');});
   }
   function mountDetail(a,host){
-    document.querySelector('.detail-meta').insertAdjacentHTML('beforebegin',`<div class="engagement-tools">${savedButton(a.id,a.saved)}${a.can_download_calendar?`<button type="button" class="btn primary" id="download-calendar">${icon('calendar')}加入行事曆</button>`:'<span class="calendar-locked">核准加入後，即可下載行事曆。</span>'}${a.can_download_calendar?'<p class="calendar-note">.ics 單次匯入 · 臺北時間、集合地點與活動連結。活動異動後請重新下載確認。</p>':''}</div>`);
+    document.querySelector('.detail-meta').insertAdjacentHTML('beforebegin',`<div class="engagement-tools" id="detail-collection" data-activity="${a.id}">${savedButton(a.id,a.saved)}<button type="button" class="text-link" id="detail-favorites" ${a.saved?'':'hidden'}>前往我的收藏 ${icon('arrow')}</button>${a.can_download_calendar?`<button type="button" class="btn primary" id="download-calendar">${icon('calendar')}加入行事曆</button>`:'<span class="calendar-locked">核准加入後，即可下載行事曆。</span>'}${a.can_download_calendar?'<p class="calendar-note">.ics 單次匯入 · 臺北時間、集合地點與活動連結。活動異動後請重新下載確認。</p><p class="calendar-result" role="status"></p>':''}</div>`);
     bindFavorites(document.querySelector('.engagement-tools'));
-    document.querySelector('#download-calendar')?.addEventListener('click',e=>download(a,e.currentTarget));
+    document.querySelector('#download-calendar')?.addEventListener('click',e=>downloadCalendar(a.id,e.currentTarget));
+    document.querySelector('#detail-favorites').onclick=showFavorites;
     const box=document.querySelector('#detail-actions'),w=a.my_waitlist;
     if(!host&&!a.my_participation&&w&&['WAITING','APPROVED','OFFERED'].includes(w.status)){
       box.innerHTML=`<section class="queue-state"><div class="eyebrow">A LITTLE ROOM FOR YOU</div><h3>${esc(queueLabels[w.status])}</h3><ol class="queue-steps" aria-label="候補進度">${[['WAITING','資格審核'],['APPROVED','候補排隊'],['OFFERED','確認加入']].map(([key,label],i)=>`<li ${w.status===key?'aria-current="step"':''}><b>${i+1}</b>${label}</li>`).join('')}</ol><p>${w.status==='OFFERED'?(w.offer_valid?`請於 <b>${esc(date(w.offer_expires))}</b> 前確認。這個名額已保留，確認後才算正式加入。`:'這次邀請已超過期限或暫停，請重新整理查看最新進度。'):`目前候補第 <b>${w.position}</b> 位。${w.status==='WAITING'?'發起人會先審核參與資格。':'資格已通過，名額釋出後會依通過資格者的候補先後順序通知。'}`}</p>${w.offer_valid?'<p id="offer-countdown" class="offer-countdown" role="status"></p>':''}<div class="queue-actions">${w.offer_valid?'<button type="button" class="btn primary" id="waitlist-accept">確認遞補加入 ↗</button>':''}<button type="button" class="btn outline" id="waitlist-refresh">重新整理</button><button type="button" class="btn text" id="waitlist-cancel">取消候補</button></div><small>遞補最長保留 24 小時，且不晚於招募截止；取消或逾時後會釋出給下一位。</small></section>`;
@@ -69,9 +85,15 @@ export function createEngagement({state,api,esc,date,modal,isCurrent,protect,onD
     try{
       const result=await api('/follows');if(!isCurrent(ticket))return;
       const selected=new Set(result.categories);
-      modal('追蹤你的下一個交集',`<div class="follow-intro"><div class="eyebrow">FOLLOW WHAT MOVES YOU</div><h3>喜歡的事，讓它再靠近一點。</h3><p>追蹤主題後，新活動發布時會出現在通知中心。這不會更動你的推薦偏好，也不會另外寄出主題郵件。</p></div><div class="follow-grid">${state.categories.map((c,i)=>`<button type="button" class="follow-topic" data-follow="${esc(c)}" aria-pressed="${selected.has(c)}"><span class="follow-index">0${i+1}</span><b>${esc(c)}</b><span class="follow-status">${selected.has(c)?'追蹤中 ✓':'開始追蹤 ＋'}</span></button>`).join('')}</div><p class="help follow-footnote">點一下即可儲存。再次點擊可取消，只影響之後發布的活動通知。</p>`);
-      document.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>runAction('follow-'+b.dataset.follow,b,async()=>{const following=b.getAttribute('aria-pressed')!=='true';await api('/follows','POST',{category:b.dataset.follow,following});b.setAttribute('aria-pressed',String(following));b.querySelector('.follow-status').textContent=following?'追蹤中 ✓':'開始追蹤 ＋';toast(following?'已追蹤這個主題。':'已取消追蹤。');}));
+      modal('追蹤你的下一個交集',`<div class="follow-intro"><p>有新活動時會收到站內通知。點選主題即可追蹤或取消。</p><p class="follow-count" role="status">已追蹤 ${selected.size} 個主題</p></div><div class="follow-grid">${state.categories.map(c=>`<button type="button" class="follow-topic" data-follow="${esc(c)}" aria-pressed="${selected.has(c)}"><b>${esc(c)}</b><span class="follow-status">${selected.has(c)?'追蹤中 ✓':'開始追蹤 ＋'}</span></button>`).join('')}</div><p class="help follow-footnote">追蹤只影響之後發布的活動通知。</p>`);
+      document.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>runAction('follow-'+b.dataset.follow,b,async()=>{const following=b.getAttribute('aria-pressed')!=='true';await api('/follows','POST',{category:b.dataset.follow,following});if (!b.isConnected) return;
+        if (following) selected.add(b.dataset.follow);
+        else selected.delete(b.dataset.follow);
+        b.setAttribute('aria-pressed',String(following));
+        b.querySelector('.follow-status').textContent=following?'追蹤中 ✓':'開始追蹤 ＋';
+        document.querySelector('.follow-count').textContent = `已追蹤 ${selected.size} 個主題`;
+        toast(following?'已追蹤這個主題。':'已取消追蹤。');}));
     }catch(error){if(isCurrent(ticket)){modal('追蹤暫時沒有接上',`<p role="alert" class="help">${esc(error.message)}</p><button type="button" class="btn primary" id="follows-retry">重新載入</button>`);document.querySelector('#follows-retry').onclick=follows;}}
   }
-  return {mountDetail,bindFavorites,follows,savedButton};
+  return {mountDetail,bindFavorites,follows,downloadCalendar};
 }

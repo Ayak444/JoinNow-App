@@ -58,13 +58,26 @@ def workspace(db,uid,current,q):
                 allowed=('WAITING','APPROVED','OFFERED','JOINED','REJECTED','CANCELLED','EXPIRED') if tab=='waitlist' else ('PENDING','ACCEPTED','REJECTED') if tab=='applications' else ('upcoming','ongoing','ended','completed','LEFT','REMOVED') if tab=='participations' else ('needs_review','upcoming','ongoing','ended','completed') if tab=='hosted' else ('upcoming','ongoing','ended','completed')
                 if status not in allowed:raise MatchingError('活動狀態篩選無效')
                 where.append('pending_count>0' if status=='needs_review' else 'status=:status' if tab in ('applications','waitlist') or status in ('LEFT','REMOVED') else "phase=:status"+(" AND status='ACTIVE'" if tab=='participations' else ''));p['status']=status
+            attendance = q.get('attendance', '')
+            if attendance:
+                if tab != 'participations' or attendance not in ('PRESENT', 'ABSENT', 'UNMARKED'):
+                    raise MatchingError('出席狀態篩選無效')
+                if attendance == 'UNMARKED':
+                    where.append("attendance_status IS NULL AND status='ACTIVE' AND phase IN ('ended','completed')")
+                else:
+                    where.append('attendance_status=:attendance')
+                    p['attendance'] = attendance
         base=cte+'SELECT * FROM ('+sql+')'+(' WHERE '+' AND '.join(where) if where else '')
         total=db.execute('SELECT COUNT(*) FROM ('+base+')',p).fetchone()[0]
         order="CASE WHEN phase IN ('completed','ended') THEN 1 ELSE 0 END,start,id" if tab in ('hosted','joined') else 'id DESC'
+        if tab == 'participations':
+            order = 'julianday(start) DESC,id DESC'
         p.update(size=size,offset=(page-1)*size)
         rows=[dict(row) for row in db.execute(base+' ORDER BY '+order+' LIMIT :size OFFSET :offset',p)]
         return rows,metadata(total,page,size)
     tab=q.get('tab',preferred)
+    if tab == 'auto':
+        tab = preferred
     if tab not in sources:raise MatchingError('活動分類無效')
     items,paging=fetch(tab)
     result={'items':items,'pagination':paging,'counts':counts,'summary':summary,'tab':tab,'suggested_tab':preferred}

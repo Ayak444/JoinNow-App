@@ -53,6 +53,32 @@ class EngagementTests(unittest.TestCase):
         return result['id']
     def approve(self,wid): return self.host.call(f'/waitlist/{wid}/review','POST',{'decision':'APPROVED'})
 
+    def test_attendance_filter_distinguishes_undocumented_absent_and_upcoming(self):
+        pid = self.fill()
+
+        def rows(client, attendance, extra=''):
+            code, response = client.call(f'/dashboard?tab=participations&attendance={attendance}{extra}')
+            self.assertEqual(code, 200, response)
+            return response['items']
+
+        self.assertEqual(rows(self.member, 'UNMARKED'), [])
+        clock = server.now()
+        past = {'start': clock-timedelta(hours=3), 'end': clock-timedelta(hours=1)}
+        with server.connect() as db:
+            db.execute('UPDATE activities SET start=?,end=? WHERE id=?',
+                       (past['start'].isoformat(), past['end'].isoformat(), self.aid))
+        self.assertEqual([row['id'] for row in rows(self.member, 'UNMARKED', '&status=ended')], [pid])
+        self.assertEqual(rows(self.other, 'UNMARKED'), [])
+        self.assertEqual(self.host.call(f'/participations/{pid}/attendance', 'POST', {'status':'ABSENT'})[0], 200)
+        self.assertEqual(rows(self.member, 'UNMARKED'), [])
+        self.assertEqual([row['id'] for row in rows(self.member, 'ABSENT')], [pid])
+        self.assertEqual(rows(self.member, 'PRESENT'), [])
+        self.assertEqual(self.member.call('/dashboard?tab=joined&attendance=ABSENT')[0], 400)
+        code, response = self.member.call('/dashboard?tab=auto&page_size=1')
+        self.assertEqual(code, 200)
+        self.assertEqual(response['tab'], response['suggested_tab'])
+        self.assertNotIn('joined', response)
+
     def test_calendar_permission_mime_timezone_location_link_and_revocation(self):
         anonymous = support.Client(self.base)
         self.assertEqual(anonymous.call(f'/activities/{self.aid}/calendar.ics')[0],401)

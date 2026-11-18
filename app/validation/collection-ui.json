@@ -1,0 +1,547 @@
+{
+  "screens": [
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 1440,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 768,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 390,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "chrome",
+      "width": 320,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 1440,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 768,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 390,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "msedge",
+      "width": 320,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 768,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "joined-calendar",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "calendar-feedback",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "favorites",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "following",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "attendance-unmarked",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "browser": "firefox",
+      "width": 320,
+      "screen": "attendance-absent",
+      "pageOverflow": false,
+      "dialogOverflow": false
+    }
+  ],
+  "checks": [
+    "chrome/1440 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "chrome/1440 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "chrome/1440 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "chrome/768 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "chrome/768 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "chrome/768 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "chrome/390 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "chrome/390 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "chrome/390 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "chrome/320 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "chrome/320 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "chrome/320 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "msedge/1440 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "msedge/1440 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "msedge/1440 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "msedge/768 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "msedge/768 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "msedge/768 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "msedge/390 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "msedge/390 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "msedge/390 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "msedge/320 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "msedge/320 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "msedge/320 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "firefox/1440 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "firefox/1440 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "firefox/1440 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "firefox/768 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "firefox/768 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "firefox/768 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "firefox/390 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "firefox/390 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "firefox/390 預定活動與待登記分開，主辦紀錄後才顯示未出席",
+    "firefox/320 直接從清單下載含臺北時間、集合點和連結的 .ics",
+    "firefox/320 收藏後直達清單、取消後保留焦點，追蹤數與服務端一致",
+    "firefox/320 預定活動與待登記分開，主辦紀錄後才顯示未出席"
+  ],
+  "errors": []
+}

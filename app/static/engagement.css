@@ -11,3 +11,12 @@
 
 .queue-steps{display:flex;gap:7px;list-style:none;padding:0;margin:16px 0;flex-wrap:wrap}.queue-steps li{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--white)}.queue-steps b{font-weight:500;font-size:10px}.queue-steps [aria-current=step]{background:var(--green);border-color:var(--green);color:var(--white)}.queue-state .offer-countdown{font-size:12px;color:var(--green);font-weight:600;line-height:1.9;border-left:3px solid var(--green);padding-left:12px}.queue-state .queue-actions .btn{min-height:44px}#detail-actions:has(.queue-state){margin-block:22px}.queue-review-row small{line-height:1.9}
 @media(max-width:480px){.queue-steps{gap:5px}.queue-steps li{font-size:10px;padding:8px 7px;gap:5px}.queue-state .queue-actions{flex-wrap:wrap}}
+
+
+#detail-favorites[hidden]{display:none}
+#detail-favorites{min-height:44px;font-size:12px}
+.follow-intro .follow-count{color:var(--green);font-weight:650;margin-bottom:0}
+.follow-grid .follow-topic b{margin:0 0 8px}
+
+.calendar-result{flex-basis:100%;margin:0;padding:9px 11px;border-left:2px solid var(--green);background:#eef3e4;font-size:12px;color:var(--green);line-height:1.6}
+.calendar-result:empty{display:none}
