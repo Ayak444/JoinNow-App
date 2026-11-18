@@ -38,8 +38,8 @@ def prune(db,current):
 def admin_summary(db,current):
     start=(current-timedelta(days=29)).date().isoformat()
     clock=current.isoformat()
-    launch=[dict(row) for row in db.execute("""SELECT SUBSTR(created_at,1,10) day,COUNT(*) total
-        FROM activities WHERE created_at>=? GROUP BY SUBSTR(created_at,1,10) ORDER BY day""",(start,))]
+    launch=[dict(row) for row in db.execute("""SELECT SUBSTR(created_at,1,10) AS "day",COUNT(*) AS total
+        FROM activities WHERE created_at>=? GROUP BY SUBSTR(created_at,1,10) ORDER BY 1""",(start,))]
     # Legacy events do not have a creation timestamp. Count outcomes using the scheduled end.
     outcomes=dict(db.execute("""SELECT COUNT(*) ended,
         COALESCE(SUM(CASE WHEN status='COMPLETED' THEN 1 ELSE 0 END),0) completed

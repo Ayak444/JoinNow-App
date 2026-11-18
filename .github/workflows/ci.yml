@@ -101,9 +101,14 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements.txt
-      - run: npm install --no-save --ignore-scripts playwright@1.64.1
+      - run: npm install --no-save --ignore-scripts playwright@1.64.1 axe-core@4.14.1
       - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
       - run: python app/validation/run-master-qa.py ${{ matrix.engine }}
+        env:
+          QA_OUTPUT: ${{ runner.temp }}/qa
+      - name: Run axe and keyboard checks
+        if: matrix.engine == 'chromium'
+        run: python app/validation/run-master-qa.py chromium --accessibility
         env:
           QA_OUTPUT: ${{ runner.temp }}/qa
       - uses: actions/upload-artifact@v4

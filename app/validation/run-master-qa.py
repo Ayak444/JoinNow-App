@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix='master-qa-',) as tmp:
         config = dict(os.environ, JOINNOW_QA_CHANNEL=channel, JOINNOW_QA_FINISHED=str(fixture),
                       JOINNOW_QA_URL=f'http://127.0.0.1:{http.server_port}',
                       JOINNOW_QA_OUT=os.environ.get('QA_OUTPUT',str(Path(tempfile.gettempdir())/f'joinnow-master-{channel}')))
-        raise SystemExit(subprocess.run(['node',str(stage/'check-master-flow.cjs')],env=config).returncode)
+        raise SystemExit(subprocess.run(['node',str(stage/('check-accessibility.cjs' if '--accessibility' in sys.argv else 'check-master-flow.cjs'))],env=config).returncode)
     finally:
         http.shutdown()
         http.server_close()

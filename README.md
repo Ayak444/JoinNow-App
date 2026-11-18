@@ -5,6 +5,7 @@
 - **完整設定步驟：[`SETUP_GUIDE.md`](SETUP_GUIDE.md)**
 - 目前狀態：[app/STATUS.md](app/STATUS.md)；尚未完成：[app/REMAINING.md](app/REMAINING.md)
 - 程式與 API：[app/README.md](app/README.md)；需求／測試對照：[app/TRACEABILITY.md](app/TRACEABILITY.md)
+- v3 候選版的檢查與發布門檻見 [實作與驗收追蹤](app/docs/IMPLEMENTATION_STATUS.md)。
 - 驗收證據：[app/QA.md](app/QA.md)、[app/validation](app/validation)
 
 ## Render 部署狀態
