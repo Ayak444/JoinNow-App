@@ -1,0 +1,165 @@
+{
+  "url": "https://joinnow-app.onrender.com",
+  "source_commit": "c544ba4391ec6ab5a16a1c387f31813ea051a352",
+  "deploy_id": "dep-dbuje2cipgvc7393vclg",
+  "checked_at_utc": "2026-11-18T05:27:18.711885+00:00",
+  "assets": [
+    {
+      "name": "host_flow.js",
+      "sha256": "0901a4b0a98d36c9a7a7f5eb8fb572a038816eb8f551c0cd605cccfbfbe7f7d8",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "journey.js",
+      "sha256": "9df5049fe942bebf7891cbf9a68c73492c9ce3c7b88f8f2994d885e46dc8c07c",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "journey.css",
+      "sha256": "fed90f32fb84517c06e569b70969087eaa342306cc2d1a3c126a66503ab41ac8",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "workspace.css",
+      "sha256": "5ea02c5e5e2994036a07e045f89e1766b5f3164878ab457ca5bb815b09f0c549",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "event_tools.js",
+      "sha256": "03bd1179f5febc258fffae009bd83f82fee6ecf44e4d13a83e2eb9fd69da222b",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "event_tools.css",
+      "sha256": "11ea75b9c5f01cd7f019452d26c82d0c086362f09242be0fa660c89adf0b40be",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "vendor-jsqr.js",
+      "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "engagement.js",
+      "sha256": "83c379d6d5dca2b1662179e57d3740a7955d0f2ecef87d80bab81d28805049f2",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "engagement.css",
+      "sha256": "0cec11cfee14eda70d1a2a91bda90770ab5d8b2d11fe66332d6eece1298e956b",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "app.js",
+      "sha256": "48c02fc7a57567c8d0cba02841be2a803f3ce53753755fb7ab7b74219a7bbee0",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "interface.js",
+      "sha256": "428bc0063e04cae5b9ceede82944e6805b1926412ce38b5f37a4d32c0278ae72",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "style.css",
+      "sha256": "546f8becdcce5d75d2e3a9442f85dccd833109cafe26e90f5913c71a62b497e6",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "discovery.js",
+      "sha256": "969d147ea3de72e8f1a3dc906d8f65272126b346044076358a18602e2660d521",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "inbox.js",
+      "sha256": "5756da324d39589149642070f22e0f6b10d2ce8b98af50ade5a28b9b4e2eee51",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "workspace.js",
+      "sha256": "fecd13c5c539a90f5d452b070d11e91d298562d10773b7210a0c2e9b71109d44",
+      "content_type": "text/javascript",
+      "matches_local": true
+    },
+    {
+      "name": "profile.css",
+      "sha256": "2e080fd716f25256d86ce281f7ddac8dbc6654fff9893d596fce5f7e72b6d73e",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "recovery.css",
+      "sha256": "36b45eb09b87c6bc30fa115d1398736b7f3a8260569d054d1e70dddf3c20540a",
+      "content_type": "text/css",
+      "matches_local": true
+    },
+    {
+      "name": "index.html",
+      "sha256": "fa25411e943cec10d846c7b63ca61c150b6348e67fd1d23f06489943f77a7edf",
+      "content_type": "text/html",
+      "matches_local": true
+    }
+  ],
+  "checks": [
+    {
+      "path": "/readyz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/readyz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/healthz",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "method": "HEAD",
+      "status": 200
+    },
+    {
+      "path": "/event_tools.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-event-tools.cjs",
+      "status": 404
+    },
+    {
+      "path": "/design_qa_server.py",
+      "status": 404
+    },
+    {
+      "path": "/validation/check-design-matrix.cjs",
+      "status": 404
+    }
+  ],
+  "ok": true
+}

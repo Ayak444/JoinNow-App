@@ -1,0 +1,1273 @@
+{
+  "checked_at_utc": "2026-11-18T05:12:44.489Z",
+  "scope": "Local synthetic fixtures; real QR image decoding; camera permission denial and virtual streams are controlled browser fixtures, not physical camera acceptance",
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "copy-form",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "copy-published",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "series-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "series-detail",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "ticket-not-open",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "ticket",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "scanner",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "invalid-short-code",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "scan-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "scan-confirmed",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "already-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "camera-fallback",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 1440,
+      "screen": "member-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "copy-form",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "copy-published",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "series-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "series-detail",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "ticket-not-open",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "ticket",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "scanner",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "invalid-short-code",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "scan-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "scan-confirmed",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "already-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "camera-fallback",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 768,
+      "screen": "member-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "copy-form",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "copy-published",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "series-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "series-detail",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "ticket-not-open",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "ticket",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "scanner",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "invalid-short-code",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "scan-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "scan-confirmed",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "already-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "camera-fallback",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 390,
+      "screen": "member-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "copy-form",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "copy-published",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "series-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "series-detail",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "ticket-not-open",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "ticket",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "scanner",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "invalid-short-code",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "scan-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "scan-confirmed",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "already-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "camera-fallback",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "chrome",
+      "width": 320,
+      "screen": "member-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "copy-form",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "copy-published",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "series-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "series-detail",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "ticket-not-open",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "ticket",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "scanner",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "invalid-short-code",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "scan-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "scan-confirmed",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "already-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "camera-fallback",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 1440,
+      "screen": "member-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "copy-form",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "copy-published",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "series-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "series-detail",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "ticket-not-open",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "ticket",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "scanner",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "invalid-short-code",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "scan-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "scan-confirmed",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "already-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "camera-fallback",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 768,
+      "screen": "member-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "copy-form",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "copy-published",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "series-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "series-detail",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "ticket-not-open",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "ticket",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "scanner",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "invalid-short-code",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "scan-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "scan-confirmed",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "already-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "camera-fallback",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "screen": "member-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "copy-form",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "copy-published",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "series-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "series-detail",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "ticket-not-open",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "ticket",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "scanner",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "invalid-short-code",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "scan-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "scan-confirmed",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "already-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "camera-fallback",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "screen": "member-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "copy-form",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "copy-published",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "series-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "series-detail",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "ticket-not-open",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "ticket",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "scanner",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "invalid-short-code",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "scan-preview",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "scan-confirmed",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "already-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "camera-fallback",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 1440,
+      "screen": "member-checked-in",
+      "viewport": 1440,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "copy-form",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "copy-published",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "series-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "series-detail",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "ticket-not-open",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "ticket",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "scanner",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "invalid-short-code",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "scan-preview",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "scan-confirmed",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "already-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "camera-fallback",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 768,
+      "screen": "member-checked-in",
+      "viewport": 768,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "copy-form",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "copy-published",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "series-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "series-detail",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "ticket-not-open",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "ticket",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "scanner",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "invalid-short-code",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "scan-preview",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "scan-confirmed",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "already-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "camera-fallback",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 390,
+      "screen": "member-checked-in",
+      "viewport": 390,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "copy-form",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "copy-published",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "series-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "series-detail",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "ticket-not-open",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "ticket",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "scanner",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "invalid-short-code",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "scan-preview",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "scan-confirmed",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "already-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "camera-fallback",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "screen": "member-checked-in",
+      "viewport": 320,
+      "pageOverflow": false,
+      "dialogOverflow": false
+    }
+  ],
+  "errors": [],
+  "camera_cleanup": [
+    {
+      "channel": "chrome",
+      "width": 320,
+      "virtual_canvas_stream_stopped_on_close": true
+    },
+    {
+      "channel": "msedge",
+      "width": 320,
+      "virtual_canvas_stream_stopped_on_close": true
+    },
+    {
+      "channel": "firefox",
+      "width": 320,
+      "virtual_canvas_stream_stopped_on_close": true
+    }
+  ],
+  "ok": true
+}

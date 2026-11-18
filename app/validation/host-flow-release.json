@@ -1,0 +1,101 @@
+{
+  "checked_at_utc": "2026-11-18T05:30:02.801672+00:00",
+  "source_commit": "c544ba4391ec6ab5a16a1c387f31813ea051a352",
+  "deployment": {
+    "id": "dep-dbuje2cipgvc7393vclg",
+    "status": "live"
+  },
+  "ci": {
+    "id": 44241967091,
+    "url": "https://github.com/Ayak444/JoinNow-App/actions/runs/44241967091",
+    "jobs": [
+      {
+        "id": 134591773688,
+        "name": "postgres",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134591773956,
+        "name": "container",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134591773974,
+        "name": "tests (ubuntu-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 134591774068,
+        "name": "tests (windows-latest)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "ci_summary": {
+    "linux": {
+      "executed": 169,
+      "passed": 163,
+      "skipped": 6
+    },
+    "windows": {
+      "executed": 169,
+      "passed": 163,
+      "skipped": 6
+    },
+    "postgres": {
+      "executed": 166,
+      "passed": 166
+    },
+    "container": "success"
+  },
+  "local_ui": {
+    "cases": 147,
+    "checks": 24,
+    "controlled_camera_cleanup": 6
+  },
+  "legacy_ui": [
+    {
+      "file": "host-legacy-events.json",
+      "cases": 156
+    },
+    {
+      "file": "host-legacy-journey.json",
+      "cases": 87
+    }
+  ],
+  "public_ui": {
+    "cases": 72,
+    "checks": 12,
+    "browsers": [
+      "Chrome",
+      "Edge",
+      "Firefox"
+    ],
+    "widths": [
+      1440,
+      390
+    ],
+    "mocked_responses": false,
+    "expiry_or_camera_fixtures": false
+  },
+  "synthetic_data_removed": true,
+  "runtime": {
+    "checked_from_utc": "2026-11-18T05:27:00Z",
+    "checked_until_utc": "2026-11-18T05:29:45.839353279Z",
+    "matching_application_error_logs": 0,
+    "has_more": false
+  },
+  "registration_protection_unchanged": true,
+  "physical_camera_or_safari_claimed": false,
+  "deployment_attempts": {
+    "deploy_id": "dep-dbuje2cipgvc7393vclg",
+    "source_commit": "c544ba4391ec6ab5a16a1c387f31813ea051a352",
+    "previous_deploy_id": "dep-dbuj6n6k1f9s73ae8de0",
+    "previous_status": "update_failed",
+    "previous_failure": "Timed Out; first cloud boot output appeared after the deadline"
+  }
+}
