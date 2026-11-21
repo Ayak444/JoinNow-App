@@ -44,10 +44,12 @@ class MonitorTests(unittest.TestCase):
             for path in ('/healthz','/readyz'):
                 self.assertEqual(self.request(path,'HEAD')[0],200)
                 self.assertEqual(self.request(path,'HEAD')[2],b'')
+        # Cloud HTTP probes report process health without waking an idle database.
+        expected = 200 if server.database.postgres() else 503
         with patch('server.operations.health',return_value={'ok':False}):
-            self.assertEqual(self.request('/readyz','HEAD')[0],503)
+            self.assertEqual(self.request('/readyz','HEAD')[0],expected)
         with patch('server.connect',side_effect=OSError('offline')):
-            self.assertEqual(self.request('/healthz','HEAD')[0],503)
+            self.assertEqual(self.request('/healthz','HEAD')[0],expected)
 
     def test_head_errors_have_no_body_and_do_not_enter_api(self):
         code,headers,body=self.request('/not-a-page','HEAD')
