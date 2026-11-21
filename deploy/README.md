@@ -15,9 +15,15 @@ Caddy 自動申請及更新憑證，`caddy-data`／`caddy-config` 不可在更�
 
 安全郵件先與 token 交易共同入列。DB 只存 opaque job ID／狀態；私有 `/data/mail-spool` 含收件人與一次性連結，和 DB 一樣必須限制存取並納入備份。工作 lease 60 秒，中斷後可恢復；最多 6 次退避（15～900 秒）、驗證信 30 分鐘到期、異動通知 24 小時到期。成功或終止後刪除 spool。投遞為 at-least-once，極端中斷可能重複信件，但 token 只能用一次；SMTP 接受不等於送達，未整合供應商 bounce webhook。
 
-排程每分鐘判斷站內提醒，每日備份，worker 每 2 秒更新心跳。`/healthz` 查資料庫，`/readyz` 檢查最近 90 秒維運心跳；不暴露私人佇列。`docker compose --env-file deploy/.env exec web python ops.py health` 會在郵件終止失敗、備份超過 26 小時或 worker 失聯時回傳非零。`--profile operations` 啟用獨立 monitor，30 秒檢查、只在健康狀態變更時輸出不含信箱的 JSON；用 `docker compose --env-file deploy/.env logs monitor` 查看。
+SQLite 本機模式每分鐘判斷站內提醒，每日備份，worker 每 2 秒更新心跳。`/healthz` 查資料庫，`/readyz` 檢查最近 90 秒維運心跳；不暴露私人佇列。`docker compose --env-file deploy/.env exec web python ops.py health` 會在郵件終止失敗、備份超過 26 小時或 worker 失聯時回傳非零。`--profile operations` 啟用獨立 monitor，30 秒檢查、只在健康狀態變更時輸出不含信箱的 JSON；用 `docker compose --env-file deploy/.env logs monitor` 查看。
 
 容器健康檢查不是外部告警投遞，也不會自動重啟仍存活但 unhealthy 的程序；正式環境需把 probe／monitor 接到既有主機監控與告警目的地。目前沒有指定外部告警收件人。服務關閉時無法提醒；恢復後只補仍有效事件。
+
+### Render 與 Neon 免費方案
+
+PostgreSQL 郵件 worker 會在啟動時復原既有工作，在新郵件交易提交後喚醒。重試只等已知的下一個時間，空佇列不定期連線。登入後讀取通知、我的活動或活動詳情會更新應到期的站內提醒與候補。
+
+PostgreSQL 模式的 `/healthz` 和 `/readyz` 檢查 HTTP 程序。啟動程序會在開放 HTTP 前驗證資料庫。要查資料庫實際可用性，按需要檢查活動 API，避免使用高頻率探針。每日加密備份由 GitHub Actions 獨立執行。
 
 ## 備份與完整還原
 

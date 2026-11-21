@@ -1,4 +1,8 @@
 import json
+from datetime import timedelta
+import os
+import threading
+import database
 from pathlib import Path
 import tempfile
 import time
@@ -65,5 +69,66 @@ class ReleaseTests(unittest.TestCase):
     def test_scheduler_heartbeat_backup_and_reminder(self):
         seen=[];operations.tick(server.DB_PATH,lambda:seen.append(True));operations.tick(server.DB_PATH,lambda:seen.append(True))
         self.assertEqual(len(seen),1);self.assertTrue(operations.health(server.DB_PATH)['ok'])
+
+    def test_cloud_mail_sleeps_when_empty_and_wakes_after_password_reset(self):
+        calls = []
+        scanned = threading.Event()
+        sent = threading.Event()
+        original = mail_queue.next_due
+        stop = threading.Event()
+
+        def observe(path):
+            value = original(path)
+            calls.append(value)
+            scanned.set()
+            return value
+
+        def deliver(job):
+            self.assertEqual(job.recipient, 'user1@example.com')
+            self.assertIn('#reset-password=', job.url)
+            sent.set()
+
+        operations.mail_wake.clear()
+        with patch.object(mail_queue, 'next_due', side_effect=observe), patch('recovery.deliver', side_effect=deliver):
+            worker = threading.Thread(target=operations.run_cloud_mail, args=(server.DB_PATH,stop))
+            worker.start()
+            try:
+                self.assertTrue(scanned.wait(5))
+                self.assertFalse(sent.wait(2.1))
+                self.assertEqual(calls,[None])
+                with patch.dict(os.environ, {'JOINNOW_MAIL_MODE':'local'}):
+                    self.assertEqual(Client(self.base).call('/password-reset/request','POST',
+                                                          {'email':'user1@example.com'})[0],200)
+                if not database.postgres():
+                    operations.mail_wake.set()  # PostgreSQL HTTP enqueues this signal after commit.
+                self.assertTrue(sent.wait(5))
+            finally:
+                stop.set()
+                operations.mail_wake.set()
+                worker.join(5)
+                operations.mail_wake.clear()
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(mail_queue.counts(server.DB_PATH).get('sent'),1)
+
+    def test_due_reminder_is_visible_and_idempotent(self):
+        start=server.now()+timedelta(minutes=45)
+        with server.connect() as db:
+            db.execute('UPDATE activities SET start=?,deadline=? WHERE id=?',
+                       (start.isoformat(),(start-timedelta(minutes=15)).isoformat(),self.id))
+        if not database.postgres():
+            with server.connect() as db:
+                operations.refresh_reminders(db,server.refresh_inbox)
+        for _ in range(2):
+            status,result=self.host.call('/notifications?kind=reminder')
+            self.assertEqual(status,200,result)
+            self.assertEqual(sum((row.get('event_key') or '').startswith('start:') for row in result['notifications']),1)
+
+    def test_postgres_health_probes_never_open_a_database_connection(self):
+        import urllib.request
+        with patch('server.database.postgres',return_value=True), patch('server.connect',side_effect=AssertionError):
+            for path in ('/readyz', '/healthz'):
+                with urllib.request.urlopen(self.base+path,timeout=3) as response:
+                    self.assertEqual(response.status,200)
+                    self.assertTrue(json.load(response)['ok'])
 
 if __name__=='__main__':unittest.main(verbosity=2)

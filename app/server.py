@@ -194,11 +194,16 @@ def ensure_host(a, user):
         raise Problem('僅活動發起人可以操作', 403)
 
 
+def refresh_inbox(db):
+    current = now()
+    engagement.maintain(db,current,notify)
+    inbox.generate_reminders(db,current,activity,notify)
+
+
 def reminder_tick():
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
-        engagement.maintain(db,now(),notify)
-        inbox.generate_reminders(db,now(),activity,notify)
+        refresh_inbox(db)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -244,6 +249,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             path = urlsplit(self.path).path
             if path in ('/healthz','/readyz') and self.command in ('GET','HEAD'):
+                if database.postgres():
+                    # Startup checks PostgreSQL before the socket starts accepting requests.
+                    # Repeated platform probes must let a healthy idle compute suspend.
+                    self.send_json({'ok': True})
+                    return
                 healthy=True
                 try:
                     with connect() as health_db:health_db.execute('SELECT 1 FROM members LIMIT 1')
@@ -299,12 +309,20 @@ class Handler(BaseHTTPRequestHandler):
                     raise Problem('登入憑證無效', 401)
                 token = cookie['session'].value if 'session' in cookie else ''
                 user = db.execute('SELECT m.* FROM members m JOIN sessions s ON s.member_id=m.id WHERE s.token=? AND s.expires>?', (hashlib.sha256(token.encode()).hexdigest(), time.time())).fetchone()
-                if user:session_manager.observe(db,token)
+                if user:
+                    session_manager.observe(db,token)
+                    if database.postgres() and self.command == 'GET' and (
+                        path in ('/api/notifications', '/api/notifications/summary', '/api/dashboard')
+                        or re.fullmatch(r'/api/activities/\d+', path)
+                    ):
+                        operations.refresh_reminders(db, refresh_inbox)
                 result = self.route(db, path, data, user, token)
                 if isinstance(result,recovery.Requested) and result.job:
                     result=recovery.Requested(mail_queue.stage(db,result.job,DB_PATH),result.response,result.clear_session)
                 db.commit()
                 if isinstance(result,recovery.Requested):
+                    if result.job and database.postgres():
+                        operations.mail_wake.set()
                     try:recovery.enqueue(result.job)
                     except RuntimeError:logging.warning('Account mail delivery unavailable.')
                     self.send_json(result.response or {'ok':True,'message':recovery.MESSAGE},cookie=session_cookie('',0) if result.clear_session else None)
@@ -729,7 +747,10 @@ def run():
     try:http.serve_forever()
     except KeyboardInterrupt:pass
     finally:
-        maintenance_stop.set();maintenance_thread.join(timeout=15);http.server_close()
+        maintenance_stop.set()
+        operations.mail_wake.set()
+        maintenance_thread.join(timeout=15)
+        http.server_close()
 
 
 if __name__ == '__main__':

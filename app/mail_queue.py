@@ -68,5 +68,15 @@ def run_once(database,deliver=None):
     if terminal and owned and not storage.postgres():file.unlink(missing_ok=True)
     return True
 
+def next_due(database):
+    """Earliest retry or lease recovery, or None when no work remains."""
+    with connection(database) as db:
+        return db.execute("""SELECT MIN(next_at) FROM (
+            SELECT available AS next_at FROM mail_jobs WHERE status='queued'
+            UNION ALL
+            SELECT lease_until AS next_at FROM mail_jobs WHERE status='sending'
+        ) pending""").fetchone()[0]
+
+
 def counts(database):
     with connection(database) as db:return {row['status']:row['n'] for row in db.execute('SELECT status,COUNT(*) n FROM mail_jobs GROUP BY status')}
