@@ -38,16 +38,17 @@ export function createInterface({esc,icon,toast}){
       panel.showModal();panel.querySelector('#confirmation-cancel').focus({preventScroll:true});
     });
   }
-  function protect(form,{title='修改尚未儲存',message='離開後，這次輸入不會保留。你可以先回到表單，把計畫補完整。'}={}){
+  function protect(form,{title='修改尚未儲存',message='離開後，這次輸入不會保留。你可以先回到表單，把計畫補完整。',checkpoint=null,isDirty=null}={}){
     const snapshot=()=>{
       const values=[...form.elements].filter(el=>el.name&&el.matches('input,select,textarea')).map(el=>[el.name,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]);
       if(form.id==='activity-form')values.push(['draft_idea',document.querySelector('#draft-input')?.value||'']);
       return JSON.stringify(values);
     },initial=snapshot();
-    dirty=()=>form.isConnected&&snapshot()!==initial;
+    dirty=()=>form.isConnected&&(isDirty?isDirty():snapshot()!==initial);
     guard=async()=>{
       if(form.dataset.submitting==='true'){toast('正在送出，請稍候。');return false;}
       if(!dirty())return true;
+      if(checkpoint && await checkpoint())return true;
       return confirm({title,message,confirmLabel:'放棄修改並離開',cancelLabel:'繼續編輯',danger:true,eyebrow:'YOUR PLAN IS STILL HERE'});
     };
   }

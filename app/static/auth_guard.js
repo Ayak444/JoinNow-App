@@ -10,7 +10,9 @@ export function createAuthProtection(){
     const notice=document.createElement('section');notice.className='auth-wait';notice.id='auth-wait';notice.setAttribute('aria-label','稍後重試');
     notice.innerHTML='<div class="auth-wait-title"><span class="auth-wait-dot" aria-hidden="true"></span><b>先停一下，稍後再試。</b><span id="auth-countdown" aria-hidden="true"></span></div><p id="auth-wait-description" role="status"></p><progress max="1" value="0" aria-hidden="true"></progress><p class="auth-wait-help">這是暫時的保護。若忘記密碼，可以透過下方連結重新設定。</p>';
     error.after(notice);
-    const password=form.elements.password;password.setAttribute('aria-describedby','auth-error auth-wait-description');
+    const password=form.elements.password, confirmation=form.elements.confirm_password;
+    password.setAttribute('aria-describedby','auth-error auth-wait-description');
+    confirmation?.setAttribute('aria-describedby','auth-error');
     let disposed=false,timer=null,lastDeadline=0,waitStarted=0;
     function update(){
       if(disposed)return;
@@ -23,23 +25,30 @@ export function createAuthProtection(){
         const progress=notice.querySelector('progress');progress.max=Math.max(1,(deadline-waitStarted)/1000);progress.value=Math.min(progress.max,left);
       }else if(lastDeadline){lastDeadline=0;error.textContent='現在可以重新嘗試。';error.classList.add('auth-ready');}
     }
-    const dispose=()=>{if(disposed)return;disposed=true;clearInterval(timer);password.value='';pending=false;dialog.removeEventListener('cancel',preventCancel);dialog.removeEventListener('close',dispose);};
+    const dispose=()=>{if(disposed)return;disposed=true;clearInterval(timer);password.value='';if(confirmation)confirmation.value='';pending=false;dialog.removeEventListener('cancel',preventCancel);dialog.removeEventListener('close',dispose);};
     const preventCancel=e=>{if(pending)e.preventDefault();};dialog.addEventListener('cancel',preventCancel);dialog.addEventListener('close',dispose);
-    form.addEventListener('input',()=>{error.textContent='';error.classList.remove('auth-ready');update();});
+    form.addEventListener('input',()=>{confirmation?.removeAttribute('aria-invalid');error.textContent='';error.classList.remove('auth-ready');update();});
     form.onsubmit=async event=>{
       event.preventDefault();update();if(pending||submit.disabled)return;
+      if(confirmation&&confirmation.value!==password.value){
+        error.textContent='兩次輸入的密碼不一致，請重新確認。';
+        confirmation.setAttribute('aria-invalid','true');
+        confirmation.focus();
+        return;
+      }
       const data=Object.fromEntries(new FormData(form)),requestedEmail=data.email;
       pending=true;error.textContent='';error.classList.remove('auth-ready');dialog.querySelectorAll('input,button').forEach(el=>el.disabled=true);update();
       try{await callback(data);}
       catch(e){
         if(disposed||!form.isConnected)return;
         password.value='';
+        if(confirmation)confirmation.value='';
         if(e.status===429&&e.code==='auth_rate_limited'&&e.retryAfter>0){
           const key=e.scope==='credential'?credentialKey(register,requestedEmail):sourceKey(register);deadlines.set(key,performance.now()+e.retryAfter*1000);
           update();notice.tabIndex=-1;notice.focus({preventScroll:true});
         }else{error.textContent=e.message;error.focus();}
       }finally{
-        data.password='';pending=false;
+        data.password='';if(confirmation)data.confirm_password='';pending=false;
         if(!disposed&&form.isConnected){dialog.querySelectorAll('input,button').forEach(el=>el.disabled=false);update();}
       }
     };

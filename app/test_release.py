@@ -112,7 +112,10 @@ class ReleaseTests(unittest.TestCase):
 
     def test_due_reminder_is_visible_and_idempotent(self):
         start=server.now()+timedelta(minutes=45)
+        stale=(start-timedelta(days=45)).date().isoformat()
         with server.connect() as db:
+            db.execute('INSERT INTO product_metrics_daily(day,event,total) VALUES(?,?,?)',
+                       (stale,'search',1))
             db.execute('UPDATE activities SET start=?,deadline=? WHERE id=?',
                        (start.isoformat(),(start-timedelta(minutes=15)).isoformat(),self.id))
         if not database.postgres():
@@ -122,6 +125,8 @@ class ReleaseTests(unittest.TestCase):
             status,result=self.host.call('/notifications?kind=reminder')
             self.assertEqual(status,200,result)
             self.assertEqual(sum((row.get('event_key') or '').startswith('start:') for row in result['notifications']),1)
+        with server.connect() as db:
+            self.assertIsNone(db.execute('SELECT day FROM product_metrics_daily WHERE day=?',(stale,)).fetchone())
 
     def test_postgres_health_probes_never_open_a_database_connection(self):
         import urllib.request

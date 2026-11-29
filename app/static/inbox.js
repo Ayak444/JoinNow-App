@@ -2,7 +2,7 @@ import {icon} from './discovery.js';
 const kinds={all:'全部消息',application:'申請與審核',activity:'活動異動',reminder:'活動提醒',general:'其他消息'};
 const symbols={application:'people',activity:'compass',reminder:'clock',general:'spark'};
 
-export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect}) {
+export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect,openCases}) {
   let filter='all',kind='all',items=[],cursor=null,latest=0,generation=0,loading=false,owner=null,marking=false;
   const current=id=>state.view==='notifications'&&state.user?.id===id;
   const query=before=>new URLSearchParams({read:filter,kind,...(before?{before}:{}),limit:20});
@@ -54,7 +54,7 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
     document.querySelectorAll('[data-inbox-read]').forEach(b=>b.onclick=()=>{filter=b.dataset.inboxRead;show();});
     document.querySelectorAll('[data-inbox-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.inboxKind;show();});
     document.querySelectorAll('[data-notice-toggle]').forEach(b=>b.onclick=()=>toggle(Number(b.dataset.noticeToggle),b.dataset.read==='1'));
-    document.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=async()=>{try{await detail(Number(b.dataset.activity));if(b.dataset.unread==='1')await toggle(Number(b.dataset.noticeOpen),true);}catch(e){toast(e.message);}});
+    document.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=async()=>{try{if(b.dataset.case==='true')await openCases();else await detail(Number(b.dataset.activity));if(b.dataset.unread==='1')await toggle(Number(b.dataset.noticeOpen),true);}catch(e){toast(e.message);}});
     document.querySelectorAll('[data-upcoming]').forEach(b=>b.onclick=()=>detail(Number(b.dataset.upcoming)).catch(e=>toast(e.message)));
     document.querySelector('#inbox-more')?.addEventListener('click',()=>show(true));
     if(restore){const target=document.querySelector(restore)||document.querySelector(`[data-inbox-read="${filter}"]`);target?.focus({preventScroll:true});}
@@ -64,7 +64,7 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
     let day='';return items.map(n=>{
       const group=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric'}).format(new Date(n.created));
       const heading=group!==day?`<h2 class="inbox-day">${esc(group)}</h2>`:'';day=group;
-      return `${heading}<article class="notice ${n.read?'':'notice-unread'}"><div class="notice-icon">${icon(symbols[n.kind]||'spark')}</div><div class="notice-body"><div class="notice-meta"><span>${kinds[n.kind]||'其他消息'}</span><time datetime="${esc(n.created)}">${esc(date(n.created))}</time>${n.read?'':'<span class="notice-dot" aria-label="未讀"></span>'}</div><h3>${esc(n.text)}</h3><p class="notice-context">${esc(n.activity_title)} · ${esc(date(n.activity_start))}</p>${n.outdated?'<p class="notice-outdated">這是先前的提醒，活動時間或參與狀態可能已變更，請以詳情為準。</p>':''}<div class="notice-actions"><button class="text-link" data-notice-open="${n.id}" data-activity="${n.activity_id}" data-unread="${n.read?0:1}">${n.kind==='application'?'查看申請與活動':'查看活動詳情'} ${icon('arrow')}</button><button class="notice-toggle" data-notice-toggle="${n.id}" data-read="${n.read?0:1}">${n.read?'標為未讀':'標為已讀'}</button></div></div></article>`;
+      return `${heading}<article class="notice ${n.read?'':'notice-unread'}"><div class="notice-icon">${icon(symbols[n.kind]||'spark')}</div><div class="notice-body"><div class="notice-meta"><span>${kinds[n.kind]||'其他消息'}</span><time datetime="${esc(n.created)}">${esc(date(n.created))}</time>${n.read?'':'<span class="notice-dot" aria-label="未讀"></span>'}</div><h3>${esc(n.text)}</h3><p class="notice-context">${esc(n.activity_title)} · ${esc(date(n.activity_start))}</p>${n.outdated?'<p class="notice-outdated">這是先前的提醒，活動時間或參與狀態可能已變更，請以詳情為準。</p>':''}<div class="notice-actions"><button class="text-link" data-notice-open="${n.id}" data-activity="${n.activity_id}" data-case="${n.event_key?.startsWith('moderation:')||false}" data-unread="${n.read?0:1}">${n.event_key?.startsWith('moderation:')?'查看檢舉與申訴':n.kind==='application'?'查看報名與活動':'查看活動詳情'} ${icon('arrow')}</button><button class="notice-toggle" data-notice-toggle="${n.id}" data-read="${n.read?0:1}">${n.read?'標為未讀':'標為已讀'}</button></div></div></article>`;
     }).join('');
   }
   async function toggle(id,read){try{await api('/notifications/'+id+'/read','POST',{read});await refreshUnread();await show();}catch(e){toast(e.message);}}

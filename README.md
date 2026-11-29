@@ -5,6 +5,7 @@
 - **完整設定步驟：[`SETUP_GUIDE.md`](SETUP_GUIDE.md)**
 - 目前狀態：[app/STATUS.md](app/STATUS.md)；尚未完成：[app/REMAINING.md](app/REMAINING.md)
 - 程式與 API：[app/README.md](app/README.md)；需求／測試對照：[app/TRACEABILITY.md](app/TRACEABILITY.md)
+- v3 候選版的檢查與發布門檻見 [實作與驗收追蹤](app/docs/IMPLEMENTATION_STATUS.md)。
 - 驗收證據：[app/QA.md](app/QA.md)、[app/validation](app/validation)
 
 ## Render 部署狀態
@@ -32,6 +33,6 @@ python serve.py --port 8000 --seed --local-mail
 python -m unittest discover -s app -p "test_*.py"
 ```
 
-SQLite 128 項（其中 2 項 PostgreSQL 專屬略過）、PostgreSQL 125 項通過。PostgreSQL 使用 `python app/run_postgres_tests.py`，僅對 `JOINNOW_TEST_DATABASE_URL` 的隨機隔離 schema 執行。已定義 GitHub Actions 的 Windows／Linux 回歸、JS 語法及 Docker 建置；雲端實際結果以 Actions 頁面為準。
+PostgreSQL 使用 `python app/run_postgres_tests.py`，對 `JOINNOW_TEST_DATABASE_URL` 下的隨機隔離 schema 執行。GitHub Actions 驗證 SQLite、PostgreSQL 17、三個 Playwright 引擎、依賴稽核與 Docker 啟動。候選結果見 [v3 驗收證據](app/validation/production-readiness-v3.json)。
 
 Gemini 真實 CLI 與 Chrome／Edge 表單驗收已通過，Resend SMTP 單封測試信曾確認收件；Brevo 已在公開站啟用，三個帳號郵件流程的實際收件仍待完整驗收。原有課堂簡報、提案檔與私人執行資料保留本機，不在此庫。

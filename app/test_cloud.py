@@ -24,6 +24,25 @@ class CloudUnitTests(unittest.TestCase):
         self.assertIn("'end: ? read'",sql);self.assertIn('"read"',sql);self.assertIn('ON CONFLICT DO NOTHING RETURNING id',sql);self.assertTrue(returns)
         sql,_=database.translate('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)')
         self.assertIn('ON CONFLICT (key) DO UPDATE',sql)
+    def test_restore_guard_requires_an_independent_direct_host_and_private_schema(self):
+        from cloud_data import restore_target
+        isolated = 'ep-isolated.ap-southeast-1.aws.neon.tech'
+        primary = 'ep-primary.ap-southeast-1.aws.neon.tech'
+        dsn = f'postgresql://fixture:fixture@{isolated}/fixture?sslmode=require'
+        config = {'DATABASE_URL':dsn,'JOINNOW_PG_SCHEMA':'restore_qa',
+                  'JOINNOW_RESTORE_DIRECT_HOST':isolated,'JOINNOW_PRODUCTION_DIRECT_HOST':primary}
+        self.assertEqual(restore_target(config), 'restore_qa')
+        for changes in (
+            {'DATABASE_URL':dsn.replace(isolated,primary),'JOINNOW_RESTORE_DIRECT_HOST':primary},
+            {'DATABASE_URL':dsn.replace('ep-isolated.','ep-isolated-pooler.')},
+            {'DATABASE_URL':dsn+'&hostaddr=127.0.0.1'},
+            {'DATABASE_URL':dsn.replace('sslmode=require','sslmode=disable')},
+            {'JOINNOW_PG_SCHEMA':'public'},
+            {'JOINNOW_PRODUCTION_DIRECT_HOST':''},
+        ):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                restore_target(config | changes)
+
     def test_startup_diagnostics_never_include_exception_text_or_credentials(self):
         import cloud_start,json
         secret='postgresql://user:private-password@example.invalid/database'
@@ -114,6 +133,9 @@ class PostgresPersistenceTests(unittest.TestCase):
             bundle=Path(self.temp.name)/'backup.encrypted';cloud_data.export(bundle)
             self.assertNotIn('migration@example.com',bundle.read_text())
             restored=cloud_data.read_export(bundle);second='joinnow_restore_'+uuid.uuid4().hex
+            self.assertEqual(restored['source']['schema_version'],20)
+            self.assertGreaterEqual(restored['source']['postgres_major'],16)
+            self.assertEqual(restored['source']['counts']['members'],2)
             os.environ['JOINNOW_PG_SCHEMA']=second
             try:
                 database.initialize();cloud_data.import_snapshot(restored)
@@ -125,6 +147,33 @@ class PostgresPersistenceTests(unittest.TestCase):
             bundle.write_text(bundle.read_text()[:-8]+'aaaaaaaa')
             with self.assertRaises(Exception):cloud_data.read_export(bundle)
         finally:server.DB_PATH=original
+
+    def test_default_restore_invalidates_old_bearer_credentials_preserving_password_hash(self):
+        import cloud_data
+        with database.connect() as db:
+            user = db.execute(
+                "INSERT INTO members(email,name,password) VALUES('restore@example.test','Fixture','hash:fixture')"
+            ).lastrowid
+            db.execute("INSERT INTO sessions(token,member_id,expires) VALUES('session',?,9999999999)", (user,))
+            db.execute("INSERT INTO password_reset_tokens VALUES('reset',?,0,9999999999)", (user,))
+            db.execute("""INSERT INTO email_tokens VALUES('verify',?,'verify','restore@example.test',
+                          'restore@example.test',0,9999999999)""", (user,))
+        snapshot = cloud_data.snapshot_postgres()
+        target = 'joinnow_token_restore_'+uuid.uuid4().hex
+        try:
+            os.environ['JOINNOW_PG_SCHEMA'] = target
+            database.initialize()
+            counts = cloud_data.import_snapshot(snapshot)
+            for table in ('sessions','password_reset_tokens','email_tokens'):
+                self.assertEqual(len(snapshot['tables'][table]),1)
+                self.assertEqual(counts[table],0)
+            with database.connect() as db:
+                self.assertEqual(db.execute('SELECT password FROM members WHERE id=?',(user,)).fetchone()[0],
+                                 'hash:fixture')
+        finally:
+            with database.connect() as db:
+                db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
+            os.environ['JOINNOW_PG_SCHEMA'] = self.schema
 
     def test_feature_tables_backup_restore_and_legacy_backup_compatibility(self):
         import cloud_data, copy, time
@@ -163,18 +212,33 @@ class PostgresPersistenceTests(unittest.TestCase):
             sid=db.execute('INSERT INTO activity_series(host_id,title,interval_weeks,count,created,request_key,fingerprint) VALUES(?,?,?,?,?,?,?)',(uid,'Series',1,2,'2026-11-16T12:00:00+08:00',uuid.uuid4().hex,'a'*64)).lastrowid
             db.execute('INSERT INTO series_occurrences VALUES(?,?,?)',(aid,sid,1))
             db.execute('INSERT INTO checkin_tickets(participation_id,digest,created,expires) VALUES(?,?,?,?)',(pid,hashlib.sha256(b'ABCDEFGHIJKL').hexdigest(),time.time(),time.time()+900))
+            db.execute("INSERT INTO activity_composition VALUES(?,'draft',?,'2026-11-16')",(uid,'{"revision":"backup","fields":{"title":"private"}}'))
+            db.execute("INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id) VALUES(?,?,'chat','private note','2026-11-16',?)",(aid,uid,str(uuid.uuid4())))
+            db.execute('INSERT INTO participation_confirmations VALUES(?,?)',(pid,'2026-11-16'))
+            guest=db.execute("INSERT INTO members(email,name,password) VALUES('attachment-synthetic@example.invalid','Participant','placeholder')").lastrowid
+            case=db.execute("""INSERT INTO moderation_cases(reporter_id,subject_id,activity_id,kind,description,evidence,created)
+                VALUES(?,?,?,'harassment','synthetic','synthetic','2026-11-16')""",(guest,uid,aid)).lastrowid
+            db.execute("INSERT INTO activity_covers VALUES(?,?,'2026-11-16')",(aid,'U1lOVEhFVElD'))
+            db.execute("INSERT INTO case_attachments VALUES(?,?,'2027-01-01')",(case,'U1lOVEhFVElD'))
+            db.execute("INSERT INTO poll_options VALUES(?,'2027-01-01T12:00:00+08:00','2027-01-01T14:00:00+08:00')",(aid,))
+            db.execute("INSERT INTO poll_votes VALUES(?,'2027-01-01T12:00:00+08:00',?,'maybe')",(aid,guest))
+            db.execute("INSERT INTO member_blocks VALUES(?,?)",(guest,uid))
+            db.execute("INSERT INTO event_feedback VALUES(?,?,'good','yes','synthetic','2026-11-16')",(aid,guest))
+            db.execute("INSERT INTO product_metrics_daily VALUES('2026-11-16','home',1)")
         bundle=Path(self.temp.name)/'series.encrypted';cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
-        self.assertEqual(len(payload['tables']),22);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
+        self.assertEqual(len(payload['tables']),39);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
         for previous in (False,True):
             target='joinnow_series_restore_'+uuid.uuid4().hex;snapshot=copy.deepcopy(payload)
             if previous:
-                for name in cloud_data.EVENT_TABLES:snapshot['tables'].pop(name)
+                for name in cloud_data.EVENT_TABLES|cloud_data.COMPOSITION_TABLES|cloud_data.MODERATION_TABLES|cloud_data.COMMUNITY_TABLES|cloud_data.V3_TABLES|cloud_data.METRICS_TABLES:snapshot['tables'].pop(name)
             os.environ['JOINNOW_PG_SCHEMA']=target
             try:
                 database.initialize();counts=cloud_data.import_snapshot(snapshot)
                 self.assertEqual(counts['checkin_tickets'],0)
                 self.assertEqual(counts['activity_series'],0 if previous else 1)
                 self.assertEqual(counts['series_occurrences'],0 if previous else 1)
+                for table in ('activity_composition','activity_messages','participation_confirmations','activity_covers','case_attachments','poll_options','poll_votes','member_blocks','event_feedback','product_metrics_daily'):
+                    self.assertEqual(counts[table],0 if previous else 1)
             finally:
                 with database.connect() as db:db.raw.execute('DROP SCHEMA "'+target+'" CASCADE')
                 os.environ['JOINNOW_PG_SCHEMA']=self.schema

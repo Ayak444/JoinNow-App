@@ -1,0 +1,1304 @@
+{
+  "candidate": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+  "locally_tested_application": "1ab0f82457164b0e32d9fc3ce52924dc0843101e",
+  "production": "d4cabe0df4bddd52ba1d0ff57dd0f9fa93da68f8",
+  "github_run": "https://github.com/Ayak444/JoinNow-App/actions/runs/44386708708",
+  "github_jobs": [
+    {
+      "id": 135093384634,
+      "name": "tests (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093384960,
+      "name": "browser (firefox)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093384965,
+      "name": "browser (webkit)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093384967,
+      "name": "browser (chrome)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093384997,
+      "name": "postgres",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093385014,
+      "name": "audit",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093385160,
+      "name": "tests (windows-latest)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135093385197,
+      "name": "container",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 135095557385,
+      "name": "release-gate",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "sqlite": {
+    "pass": 188,
+    "skip": 6,
+    "total": 194,
+    "where": "GitHub Linux"
+  },
+  "postgresql17": {
+    "pass": 191,
+    "skip": 0,
+    "where": "GitHub service container"
+  },
+  "browser": [
+    {
+      "started": "2026-11-18T19:55:07.110Z",
+      "channel": "chrome",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 281,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 338,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 206,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 180,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "手機候選時段與封面發布、成員投票、定案、封鎖與解除、移除封面",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "真實檢舉圖片、授權審查與活動後私人回饋",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "一句話解析後主動選擇含主辦人的總名額",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T19:55:24.770Z",
+      "ok": true
+    },
+    {
+      "started": "2026-11-18T19:55:25.792Z",
+      "channel": "msedge",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 226,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 241,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 191,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 154,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "手機候選時段與封面發布、成員投票、定案、封鎖與解除、移除封面",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "真實檢舉圖片、授權審查與活動後私人回饋",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "一句話解析後主動選擇含主辦人的總名額",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T19:55:44.387Z",
+      "ok": true
+    },
+    {
+      "started": "2026-11-18T19:55:45.330Z",
+      "channel": "firefox",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 454,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 291,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 198,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 169,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "手機候選時段與封面發布、成員投票、定案、封鎖與解除、移除封面",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "真實檢舉圖片、授權審查與活動後私人回饋",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "一句話解析後主動選擇含主辦人的總名額",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T19:56:08.225Z",
+      "ok": true
+    },
+    {
+      "started": "2026-11-18T20:06:57.148Z",
+      "channel": "webkit",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 453,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 701,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 562,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 455,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "手機候選時段與封面發布、成員投票、定案、封鎖與解除、移除封面",
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "真實檢舉圖片、授權審查與活動後私人回饋",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "一句話解析後主動選擇含主辦人的總名額",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T20:07:29.476Z",
+      "ok": true
+    }
+  ],
+  "candidate_files": [
+    {
+      "change": "M",
+      "file": ".github/workflows/ci.yml"
+    },
+    {
+      "change": "M",
+      "file": "README.md"
+    },
+    {
+      "change": "M",
+      "file": "app/REMAINING.md"
+    },
+    {
+      "change": "M",
+      "file": "app/cloud_data.py"
+    },
+    {
+      "change": "A",
+      "file": "app/community.py"
+    },
+    {
+      "change": "A",
+      "file": "app/composition.py"
+    },
+    {
+      "change": "M",
+      "file": "app/dashboard.py"
+    },
+    {
+      "change": "M",
+      "file": "app/database.py"
+    },
+    {
+      "change": "A",
+      "file": "app/docs/IMPLEMENTATION_STATUS.md"
+    },
+    {
+      "change": "A",
+      "file": "app/docs/MASTER_REFACTOR.md"
+    },
+    {
+      "change": "A",
+      "file": "app/docs/RELEASE_GATE.md"
+    },
+    {
+      "change": "A",
+      "file": "app/docs/USABILITY_TRIAL.md"
+    },
+    {
+      "change": "M",
+      "file": "app/drafting.py"
+    },
+    {
+      "change": "M",
+      "file": "app/engagement.py"
+    },
+    {
+      "change": "M",
+      "file": "app/event_tools.py"
+    },
+    {
+      "change": "A",
+      "file": "app/interactions.py"
+    },
+    {
+      "change": "M",
+      "file": "app/load_test.py"
+    },
+    {
+      "change": "A",
+      "file": "app/manage_roles.py"
+    },
+    {
+      "change": "M",
+      "file": "app/matching.py"
+    },
+    {
+      "change": "A",
+      "file": "app/media.py"
+    },
+    {
+      "change": "A",
+      "file": "app/moderation.py"
+    },
+    {
+      "change": "M",
+      "file": "app/notifications.py"
+    },
+    {
+      "change": "M",
+      "file": "app/pagination.py"
+    },
+    {
+      "change": "A",
+      "file": "app/polls.py"
+    },
+    {
+      "change": "A",
+      "file": "app/product_metrics.py"
+    },
+    {
+      "change": "M",
+      "file": "app/run_postgres_tests.py"
+    },
+    {
+      "change": "M",
+      "file": "app/schema.sql"
+    },
+    {
+      "change": "M",
+      "file": "app/schema_postgres.sql"
+    },
+    {
+      "change": "M",
+      "file": "app/server.py"
+    },
+    {
+      "change": "M",
+      "file": "app/static/app.js"
+    },
+    {
+      "change": "A",
+      "file": "app/static/community.js"
+    },
+    {
+      "change": "A",
+      "file": "app/static/coordination.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/discovery.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/drafting.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/engagement.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/event_tools.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/inbox.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/index.html"
+    },
+    {
+      "change": "M",
+      "file": "app/static/interface.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/journey.js"
+    },
+    {
+      "change": "A",
+      "file": "app/static/moderation.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/profile.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/publishing.js"
+    },
+    {
+      "change": "A",
+      "file": "app/static/quick_create.css"
+    },
+    {
+      "change": "A",
+      "file": "app/static/quick_create.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/search_time.js"
+    },
+    {
+      "change": "M",
+      "file": "app/static/style.css"
+    },
+    {
+      "change": "M",
+      "file": "app/static/workspace.js"
+    },
+    {
+      "change": "M",
+      "file": "app/test_cloud.py"
+    },
+    {
+      "change": "A",
+      "file": "app/test_coordination.py"
+    },
+    {
+      "change": "M",
+      "file": "app/test_drafting.py"
+    },
+    {
+      "change": "M",
+      "file": "app/test_http_monitor.py"
+    },
+    {
+      "change": "M",
+      "file": "app/test_search_time.py"
+    },
+    {
+      "change": "M",
+      "file": "app/test_server.py"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/check-accessibility.cjs"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/check-coordination.cjs"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/check-master-flow.cjs"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/load-participation.py"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/master-acceptance.json"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/run-master-qa.py"
+    },
+    {
+      "change": "A",
+      "file": "app/validation/staging_smoke.py"
+    },
+    {
+      "change": "M",
+      "file": "requirements.txt"
+    }
+  ],
+  "webkit_first_attempt": {
+    "started": "2026-11-18T19:56:08.949Z",
+    "channel": "webkit",
+    "scenarios": [
+      {
+        "width": 1440,
+        "flow": "快速發布、分享、搜尋",
+        "actions": 3,
+        "robotMs": 477,
+        "verified": true
+      },
+      {
+        "width": 1440,
+        "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+        "verified": true
+      },
+      {
+        "width": 390,
+        "flow": "活動聊天、公告、置頂與個人活動日曆",
+        "verified": true
+      },
+      {
+        "width": 1440,
+        "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+        "verified": true
+      },
+      {
+        "width": 390,
+        "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+        "verified": true
+      },
+      {
+        "width": 768,
+        "flow": "快速發布、分享、搜尋",
+        "actions": null,
+        "robotMs": 733,
+        "verified": true
+      },
+      {
+        "width": 768,
+        "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+        "verified": true
+      },
+      {
+        "width": 390,
+        "flow": "快速發布、分享、搜尋",
+        "actions": 4,
+        "robotMs": 564,
+        "verified": true
+      },
+      {
+        "width": 360,
+        "flow": "快速發布、分享、搜尋",
+        "actions": 4,
+        "robotMs": 468,
+        "verified": true
+      },
+      {
+        "width": 390,
+        "flow": "訪客起草、註冊、接續、發布",
+        "verified": true
+      },
+      {
+        "width": 360,
+        "flow": "手機候選時段與封面發布、成員投票、定案、封鎖與解除、移除封面",
+        "verified": true
+      },
+      {
+        "width": 360,
+        "flow": "真實檢舉圖片、授權審查與活動後私人回饋",
+        "verified": true
+      },
+      {
+        "width": 390,
+        "flow": "一句話解析後主動選擇含主辦人的總名額",
+        "verified": true
+      }
+    ],
+    "failures": [],
+    "network": [],
+    "errors": [
+      {
+        "current": "report, staff review and appeal",
+        "error": "Fetch API cannot load http://127.0.0.1:60446/api/dashboard/actions due to access control checks.\n    at api (http://127.0.0.1:60446/app.js:36:29)\n    at render (http://127.0.0.1:60446/workspace.js:73:8)\n    at fetchPage (http://127.0.0.1:60446/workspace.js:25:68)"
+      }
+    ],
+    "finished": "2026-11-18T19:56:40.877Z",
+    "ok": false
+  },
+  "mobile_touch_profiles": [
+    {
+      "profile": "iPhone 13",
+      "engine": "webkit",
+      "scope": "Emulated touch profile",
+      "status": "PASS"
+    },
+    {
+      "profile": "iPad Mini",
+      "engine": "webkit",
+      "scope": "Emulated touch profile",
+      "status": "PASS"
+    },
+    {
+      "profile": "Pixel 7",
+      "engine": "chromium",
+      "scope": "Emulated touch profile",
+      "status": "PASS"
+    }
+  ],
+  "accessibility": [
+    {
+      "width": 1440,
+      "screen": "explore",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "bypass",
+        "color-contrast",
+        "document-title",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "html-has-lang",
+        "html-lang-valid",
+        "label-content-name-mismatch",
+        "label",
+        "link-name",
+        "meta-viewport",
+        "nested-interactive",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "screen": "quick",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "screen": "candidate time controls",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "screen": "explore",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "bypass",
+        "color-contrast",
+        "document-title",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "html-has-lang",
+        "html-lang-valid",
+        "label-content-name-mismatch",
+        "label",
+        "link-name",
+        "meta-viewport",
+        "nested-interactive",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "screen": "quick",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    },
+    {
+      "width": 390,
+      "screen": "candidate time controls",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    },
+    {
+      "width": 360,
+      "screen": "explore",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "bypass",
+        "color-contrast",
+        "document-title",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "html-has-lang",
+        "html-lang-valid",
+        "label-content-name-mismatch",
+        "label",
+        "link-name",
+        "meta-viewport",
+        "nested-interactive",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ],
+      "violations": []
+    },
+    {
+      "width": 360,
+      "screen": "quick",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    },
+    {
+      "width": 360,
+      "screen": "candidate time controls",
+      "passed": [
+        "aria-allowed-attr",
+        "aria-conditional-attr",
+        "aria-deprecated-role",
+        "aria-hidden-body",
+        "aria-hidden-focus",
+        "aria-prohibited-attr",
+        "aria-required-attr",
+        "aria-roles",
+        "aria-valid-attr-value",
+        "aria-valid-attr",
+        "button-name",
+        "color-contrast",
+        "duplicate-id-aria",
+        "form-field-multiple-labels",
+        "label",
+        "meta-viewport",
+        "nested-interactive",
+        "scrollable-region-focusable",
+        "select-name",
+        "summary-name",
+        "target-size"
+      ],
+      "manual": [
+        "color-contrast",
+        "label-content-name-mismatch"
+      ],
+      "violations": []
+    }
+  ],
+  "staging": {
+    "scope": "Disposable local Docker with Caddy TLS and synthetic SQLite accounts",
+    "revision": "48d8a15d1da6d44c8ee00a82fd366d264b1e463b",
+    "checks": [
+      {
+        "name": "/healthz",
+        "result": "PASS"
+      },
+      {
+        "name": "/readyz",
+        "result": "PASS"
+      },
+      {
+        "name": "revision",
+        "result": "PASS"
+      },
+      {
+        "name": "registration, login and secure cookies",
+        "result": "PASS"
+      },
+      {
+        "name": "activity publication and anonymous exploration",
+        "result": "PASS"
+      },
+      {
+        "name": "atomic registration, notification and removal",
+        "result": "PASS"
+      },
+      {
+        "name": "moderator access, review and member isolation",
+        "result": "PASS"
+      },
+      {
+        "name": "host cancellation",
+        "result": "PASS"
+      }
+    ]
+  },
+  "render_invalid_sqlite_startup": {
+    "result": "PASS",
+    "exit": 1
+  },
+  "public_readyz": {
+    "result": "PASS",
+    "http": 200
+  },
+  "rollback": {
+    "candidate": {
+      "/healthz": 200,
+      "/api/activities?page_size=4": 200,
+      "/api/activities?date=2026-11-20": 200,
+      "/api/recommendations": 200,
+      "/api/activities/7": 200
+    },
+    "previous": {
+      "/healthz": 200,
+      "/api/activities?page_size=4": 200,
+      "/api/activities?date=2026-11-20": 200,
+      "/api/recommendations": 400,
+      "/api/activities/7": 400
+    },
+    "scope": "Local reads against a temporary database with a candidate unscheduled activity",
+    "previous_compatible": false
+  },
+  "performance": {
+    "baseline-load": {
+      "activities": 500,
+      "clients": 20,
+      "requests": 100,
+      "p95_seconds": 1.6812,
+      "maximum_seconds": 1.739,
+      "mean_seconds": 0.8312,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "loopback HTTP; excludes public network and physical device latency"
+    },
+    "500": {
+      "activities": 500,
+      "clients": 20,
+      "requests": 100,
+      "scenario": "category",
+      "errors": 0,
+      "p50_seconds": 0.0234,
+      "p95_seconds": 0.0534,
+      "p99_seconds": 0.5152,
+      "maximum_seconds": 0.5155534000004991,
+      "mean_seconds": 0.046291394000108996,
+      "first_request_seconds": 0.0334,
+      "requests_per_second": 169.3,
+      "process_cpu_seconds": 0.766,
+      "catalog_p95_seconds": 0.0202,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "5000": {
+      "activities": 5000,
+      "clients": 10,
+      "requests": 300,
+      "scenario": "category",
+      "errors": 0,
+      "p50_seconds": 0.0197,
+      "p95_seconds": 0.0306,
+      "p99_seconds": 0.042,
+      "maximum_seconds": 0.050638699998671655,
+      "mean_seconds": 0.02019045366669161,
+      "first_request_seconds": 0.0444,
+      "requests_per_second": 460.02,
+      "process_cpu_seconds": 1.719,
+      "catalog_p95_seconds": 0.0166,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "10000": {
+      "activities": 10000,
+      "clients": 20,
+      "requests": 600,
+      "scenario": "category",
+      "errors": 0,
+      "p50_seconds": 0.0271,
+      "p95_seconds": 0.0416,
+      "p99_seconds": 0.5348,
+      "maximum_seconds": 0.5471499000013864,
+      "mean_seconds": 0.032057134666671726,
+      "first_request_seconds": 0.0457,
+      "requests_per_second": 506.9,
+      "process_cpu_seconds": 3.938,
+      "catalog_p95_seconds": 0.0247,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "distance": {
+      "activities": 5000,
+      "clients": 5,
+      "requests": 50,
+      "scenario": "distance",
+      "errors": 0,
+      "p50_seconds": 1.3806,
+      "p95_seconds": 1.4853,
+      "p99_seconds": 1.5654,
+      "maximum_seconds": 1.5654055000013614,
+      "mean_seconds": 1.2522877159999188,
+      "first_request_seconds": 0.0917,
+      "requests_per_second": 3.96,
+      "process_cpu_seconds": 29.609,
+      "catalog_p95_seconds": 1.4662,
+      "target_seconds": 3,
+      "passed": true,
+      "scope": "Loopback HTTP, SQLite. CPU includes client and server. Catalog time includes row conversion."
+    },
+    "mixed-load": {
+      "scope": "Local HTTP and temporary SQLite",
+      "activities": 500,
+      "workers": 10,
+      "requests": 500,
+      "request_rate": 117.01,
+      "process_cpu_seconds": 1.578,
+      "timing_seconds": {
+        "accept": {
+          "requests": 50,
+          "p50": 0.0238,
+          "p95": 0.0799,
+          "p99": 1.2108
+        },
+        "apply": {
+          "requests": 50,
+          "p50": 0.0474,
+          "p95": 0.7367,
+          "p99": 1.667
+        },
+        "cover": {
+          "requests": 50,
+          "p50": 0.0265,
+          "p95": 0.0872,
+          "p99": 0.1005
+        },
+        "detail": {
+          "requests": 100,
+          "p50": 0.0268,
+          "p95": 0.0898,
+          "p99": 0.8945
+        },
+        "leave": {
+          "requests": 50,
+          "p50": 0.0215,
+          "p95": 0.0889,
+          "p99": 0.165
+        },
+        "notifications": {
+          "requests": 50,
+          "p50": 0.0275,
+          "p95": 0.0872,
+          "p99": 0.0912
+        },
+        "poll": {
+          "requests": 50,
+          "p50": 0.0297,
+          "p95": 0.1032,
+          "p99": 0.8831
+        },
+        "vote": {
+          "requests": 50,
+          "p50": 0.0319,
+          "p95": 0.1873,
+          "p99": 1.4235
+        },
+        "wait": {
+          "requests": 50,
+          "p50": 0.0219,
+          "p95": 0.0858,
+          "p99": 0.1596
+        }
+      },
+      "errors": [],
+      "over_capacity": 0,
+      "votes": 50,
+      "joined_offers": 50,
+      "passed": true
+    }
+  },
+  "blocked": {
+    "neon_restore": "Authentication rejected on distinct Neon endpoint",
+    "public_staging": "Waiting for independent Neon database credentials",
+    "render_production": "Exact candidate approval and production release prerequisites",
+    "physical_devices": "iPhone Safari, Android Chrome, and physical tablet unavailable in the test environment",
+    "human_trial": "Independent participants have not run the timing protocol"
+  }
+}

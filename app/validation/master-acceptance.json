@@ -1,0 +1,259 @@
+{
+  "scope": "Disposable local environments, synthetic test accounts and activities",
+  "sqlite": {
+    "run": 181,
+    "passed": 175,
+    "postgres_only_skipped": 6,
+    "ok": true
+  },
+  "postgresql_17": {
+    "run": 178,
+    "passed": 178,
+    "ok": true,
+    "encrypted_export_restore": true
+  },
+  "browser": [
+    {
+      "started": "2026-11-18T11:50:02.883Z",
+      "channel": "chrome",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 332,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 326,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 252,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 200,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T11:50:14.843Z",
+      "ok": true
+    },
+    {
+      "started": "2026-11-18T11:51:50.623Z",
+      "channel": "msedge",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 305,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 289,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 245,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 194,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T11:52:01.633Z",
+      "ok": true
+    },
+    {
+      "started": "2026-11-18T11:50:04.456Z",
+      "channel": "firefox",
+      "scenarios": [
+        {
+          "width": 1440,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 3,
+          "robotMs": 778,
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "活動聊天、公告、置頂與個人活動日曆",
+          "verified": true
+        },
+        {
+          "width": 1440,
+          "flow": "出席確認、檢舉、管理員查核、當事人申訴、撤銷與稽核",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動",
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "快速發布、分享、搜尋",
+          "actions": null,
+          "robotMs": 381,
+          "verified": true
+        },
+        {
+          "width": 768,
+          "flow": "搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁",
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 338,
+          "verified": true
+        },
+        {
+          "width": 360,
+          "flow": "快速發布、分享、搜尋",
+          "actions": 4,
+          "robotMs": 230,
+          "verified": true
+        },
+        {
+          "width": 390,
+          "flow": "訪客起草、註冊、接續、發布",
+          "verified": true
+        }
+      ],
+      "failures": [],
+      "network": [],
+      "errors": [],
+      "finished": "2026-11-18T11:50:22.453Z",
+      "ok": true
+    }
+  ],
+  "render_existing_release": {
+    "commit": "d4cabe0df4bddd52ba1d0ff57dd0f9fa93da68f8",
+    "readyz_status": 200,
+    "plan": "free",
+    "deployment_of_this_change": false
+  },
+  "load": {
+    "activities": 500,
+    "clients": 20,
+    "requests": 100,
+    "p95_seconds": 1.3498,
+    "maximum_seconds": 2.1625,
+    "mean_seconds": 0.649,
+    "target_seconds": 3,
+    "passed": true,
+    "scope": "loopback HTTP; excludes public network and physical device latency"
+  },
+  "container": {
+    "image": "joinnow-master-qa-web:local",
+    "backend": "SQLite disposable",
+    "scope": "local Docker runtime",
+    "checks": {
+      "readyz": 200,
+      "/": 200,
+      "/quick_create.js": 200,
+      "/moderation.js": 200,
+      "/community.js": 200,
+      "/api/activities?home=1": 200
+    }
+  },
+  "open": {
+    "neon_restore_connection": "Existing isolated branch credentials were rejected",
+    "physical_device_safari_human_timing": false,
+    "wcag_22_aa_full_audit": false
+  }
+}

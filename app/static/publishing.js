@@ -1,14 +1,14 @@
 const taipeiTime = value => value ? Date.parse(value+'+08:00') : NaN;
 
 /** Explicit time shortcuts, with conservative continuation of untouched suggestions. */
-export function mountPublishingAssist({form,editing,localDate,source=null}){
+export function mountPublishingAssist({form,editing,localDate,source=null,quick=false}){
   const start=form.elements.start,end=form.elements.end,deadline=form.elements.deadline;
   const time = taipeiTime;
   const initialStart = source ? Date.parse(source.start) : time(start.value);
   const initialEnd = source ? Date.parse(source.end) : time(end.value);
   const initialDeadline = source ? Date.parse(source.deadline) : time(deadline.value);
   let duration = initialEnd > initialStart ? Math.max(60000, initialEnd-initialStart) : 7200000;
-  let lead = initialDeadline <= initialStart ? initialStart-initialDeadline : 3600000;
+  let lead = initialDeadline <= initialStart ? initialStart-initialDeadline : quick ? 0 : 3600000;
   let writing = false;
   let autoEnd=!editing,autoDeadline=!editing,lastEnd=end.value,lastDeadline=deadline.value;
   const tools=document.createElement('div');tools.className='publish-time-tools wide';
@@ -26,8 +26,8 @@ export function mountPublishingAssist({form,editing,localDate,source=null}){
     return desired <= Date.now() ? startTime : desired;
   }
   function validate(){
-    end.setCustomValidity(start.value&&end.value&&time(end.value)<=time(start.value)?'結束時間須晚於開始時間。':'');
-    deadline.setCustomValidity(start.value&&deadline.value&&time(deadline.value)>time(start.value)?'申請截止不能晚於活動開始時間。':'');
+    end.setCustomValidity(end.dataset.clockError||(start.value&&end.value&&time(end.value)<=time(start.value)?'結束時間須晚於開始時間。':''));
+    deadline.setCustomValidity(deadline.dataset.clockError||(start.value&&deadline.value&&time(deadline.value)>time(start.value)?'申請截止不能晚於活動開始時間。':''));
   }
   function write(input,value){writing=true;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));writing=false;}
   end.addEventListener('input',()=>{if(!writing)autoEnd=false;validate();});
@@ -44,7 +44,7 @@ export function mountPublishingAssist({form,editing,localDate,source=null}){
       changed = true;
     }
     if (autoDeadline && (!deadline.value || deadline.value === lastDeadline)) {
-      const nextDeadline = source ? suggestedDeadline(startTime) : startTime - lead;
+      const nextDeadline = source || quick ? suggestedDeadline(startTime) : startTime - lead;
       adjustedDeadline = nextDeadline !== startTime - lead;
       write(deadline, localDate(nextDeadline));
       lastDeadline = deadline.value;
@@ -63,8 +63,25 @@ export function mountPublishingAssist({form,editing,localDate,source=null}){
     if(!Number.isFinite(time(start.value))){hint.textContent='先填開始時間，再設定申請截止。';start.focus();return;}
     lead=3600000;autoDeadline=true;write(deadline,localDate(time(start.value)-lead));lastDeadline=deadline.value;validate();hint.textContent='申請截止已設為開始前 1 小時，請確認仍有足夠招募時間。';
   };
+  form.addEventListener('publish:defaults',event=>{
+    duration=event.detail.duration*60000;
+    lead=event.detail.lead*60000;
+    autoEnd=autoDeadline=true;
+    lastEnd=end.value;
+    lastDeadline=deadline.value;
+  });
+  form.addEventListener('publish:composed',validate);
   // AI fill/undo is an intentional replacement; subsequent edits must not overwrite it.
-  form.addEventListener('publish:replaced',()=>{autoEnd=false;autoDeadline=false;start.dispatchEvent(new Event('input',{bubbles:true}));validate();hint.textContent='已保留帶入的時間；請自行確認，或使用上方快捷設定。';});
+  form.addEventListener('publish:replaced',()=>{
+    autoEnd=quick&&!end.value;
+    autoDeadline=quick&&!deadline.value;
+    lastEnd=end.value;
+    lastDeadline=deadline.value;
+    if(start.value&&(autoEnd||autoDeadline))start.dispatchEvent(new Event('change',{bubbles:true}));
+    start.dispatchEvent(new Event('input',{bubbles:true}));
+    validate();
+    hint.textContent='請確認帶入的開始時間、結束時間與報名截止。';
+  });
   validate();
 }
 
