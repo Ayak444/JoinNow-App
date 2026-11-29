@@ -119,7 +119,7 @@ const counties=['臺北市','新北市','基隆市','桃園市','新竹市','新
 export function openPlacePicker({state,places,modal,api,commit}){
   const enabled=Boolean(state.user);
   modal('設定探索起點',[
-    '<form id="origin-form">',
+    '<form id="origin-form"><div class="origin-body">',
     enabled?'<label class="field">我的常用地點<select id="origin-saved"></select></label><div class="origin-tools"><span id="origin-saved-count"></span><button class="text-link" type="button" id="origin-remove">移除所選地點</button></div>':'',
     '<div class="form-grid"><label class="field">縣市<select id="origin-county"></select></label><label class="field">地標或地區<select id="place-choice"></select></label></div>',
     '<button class="btn outline" type="button" id="geolocate">使用我的目前位置</button>',
@@ -131,7 +131,7 @@ export function openPlacePicker({state,places,modal,api,commit}){
     '<details class="origin-map-panel" id="origin-manual"><summary>手動輸入座標</summary><div class="form-grid"><label class="field">緯度<input name="latitude" type="number" step="any" min="-90" max="90" required></label><label class="field">經度<input name="longitude" type="number" step="any" min="-180" max="180" required></label></div></details>',
     enabled?'<div class="origin-save"><label class="field">常用地點名稱<input id="origin-label" maxlength="80" placeholder="例如：公司附近"></label><button class="btn outline" id="origin-save" type="button">儲存為常用</button></div>':'<p class="help">登入後可儲存最多 10 個常用地點。</p>',
     '<p id="origin-status" class="help" role="status">地標為概略參考點。使用定位或選取地標後，可以再調整座標。</p><p class="form-error" role="alert"></p>',
-    '<div class="form-actions activity-actions"><button type="button" class="btn text" id="clear-origin">清除起點</button><button type="submit" class="btn primary">以這裡為起點</button></div></form>',
+    '</div><div class="form-actions origin-actions"><button type="button" class="btn text" id="clear-origin">清除起點</button><button type="submit" class="btn primary">以這裡為起點</button></div></form>',
   ].join(''));
   const form=document.querySelector('#origin-form');
   const county=form.querySelector('#origin-county'), landmark=form.querySelector('#place-choice');

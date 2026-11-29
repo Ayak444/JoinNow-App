@@ -15,7 +15,13 @@
 #quick-custom-time { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 #quick-custom-time[hidden], .activity-saved-place[hidden], .publish-clock[hidden] { display:none; }
 .activity-saved-place { margin-top:8px; }
-#origin-form { display:grid; gap:12px; }
+#dialog[open]:has(#origin-form) { overflow:hidden; }
+#dialog-content:has(#origin-form) { display:flex; flex-direction:column; max-height:calc(90dvh - 2px); }
+#dialog-content:has(#origin-form) > .dialog-head { flex-shrink:0; }
+.dialog-body:has(#origin-form) { min-height:0; display:flex; padding:0; }
+#origin-form { --origin-gutter:29px; width:100%; min-height:0; display:flex; flex-direction:column; }
+.origin-body { overflow:auto; overscroll-behavior:contain; display:grid; gap:12px; padding:22px var(--origin-gutter) 18px; }
+#origin-form > .origin-actions { flex-shrink:0; margin:0; padding:14px var(--origin-gutter) calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
 #origin-form .form-grid { gap:10px; }
 #origin-form .btn, #origin-form select { min-height:44px; }
 #origin-form .form-error:empty { display:none; }
@@ -24,8 +30,6 @@
 .origin-tools .text-link { min-height:36px; }
 .origin-save .field { flex:1 1 11rem; }
 .origin-save .btn { align-self:end; }
-#origin-form > .activity-actions { bottom:0; margin-top:8px; }
-#origin-form :is(input,select,summary) { scroll-margin-bottom:100px; }
 .origin-map-panel { border:1px solid var(--line); border-radius:10px; padding:10px; }
 .origin-map-panel summary { min-height:32px; padding-block:6px; font-weight:650; color:var(--green); cursor:pointer; }
 .origin-map { position:relative; border-radius:7px; overflow:hidden; background:#e5ede6; }
@@ -40,6 +44,7 @@
   .nav-link { white-space:nowrap; }
   #nav-publish { grid-row:2; grid-column:2; padding:9px 12px; font-size:.85rem; }
   #quick-custom-time { grid-template-columns:minmax(0,1fr); }
+  #origin-form { --origin-gutter:21px; }
 }
 @media (max-width:480px) {
   .hero-actions { flex-wrap:wrap; gap:4px 10px; }
@@ -47,5 +52,5 @@
   #hero-location { flex:0 0 100%; max-width:none; font-size:12px; }
   #hero-location .icon { flex-shrink:0; }
   #hero-location span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #origin-form > .activity-actions { justify-content:space-between; }
+  #origin-form > .origin-actions { justify-content:space-between; }
 }
