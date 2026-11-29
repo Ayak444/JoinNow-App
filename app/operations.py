@@ -2,6 +2,7 @@
 from datetime import datetime,timezone
 from contextlib import contextmanager
 import hashlib
+import logging
 import json
 import os
 from pathlib import Path
@@ -83,6 +84,47 @@ def tick(database,reminders,backup_interval=86400):
             if old.is_dir() and old.resolve().parent==directory.resolve():shutil.rmtree(old)
     record(database,'heartbeat',time.time());record(database,'error','')
 
+mail_wake = threading.Event()
+
+
+def refresh_reminders(connection, reminders):
+    """Refresh in-app notifications on authenticated reads, at most once a minute."""
+    clock = time.time()
+
+    def is_due():
+        row = connection.execute("SELECT value FROM maintenance_state WHERE key='reminders'").fetchone()
+        return row is None or clock - float(row[0]) >= 60
+
+    if not is_due():
+        return
+    connection.execute('BEGIN IMMEDIATE')
+    # Another request may have processed the same work while we waited for the lock.
+    if is_due():
+        reminders(connection)
+        connection.execute('INSERT OR REPLACE INTO maintenance_state VALUES(?,?)', ('reminders', str(clock)))
+
+
+def run_cloud_mail(database, stop):
+    import mail_queue
+
+    timeout = 0
+    while not stop.is_set():
+        mail_wake.wait(timeout)
+        mail_wake.clear()
+        try:
+            while not stop.is_set():
+                due = mail_queue.next_due(database)
+                timeout = None if due is None else max(0, due - time.time())
+                if timeout != 0:
+                    break
+                if not mail_queue.run_once(database):
+                    # Another instance may have just claimed the job.
+                    continue
+        except Exception:
+            logging.warning('Mail worker could not read or update the queue.')
+            timeout = 360
+
+
 def start(database,reminders):
     stop=threading.Event()
     def work():
@@ -90,7 +132,8 @@ def start(database,reminders):
             try:tick(database,reminders)
             except Exception:record(database,'error','maintenance_error')
             stop.wait(2)
-    thread=threading.Thread(target=work,name='joinnow-maintenance',daemon=True);thread.start();return stop,thread
+    target = (lambda: run_cloud_mail(database, stop)) if storage.postgres() else work
+    thread=threading.Thread(target=target,name='joinnow-maintenance',daemon=True);thread.start();return stop,thread
 
 def health(database):
     import mail_queue
