@@ -26,8 +26,8 @@ export function mountPublishingAssist({form,editing,localDate,source=null,quick=
     return desired <= Date.now() ? startTime : desired;
   }
   function validate(){
-    end.setCustomValidity(start.value&&end.value&&time(end.value)<=time(start.value)?'結束時間須晚於開始時間。':'');
-    deadline.setCustomValidity(start.value&&deadline.value&&time(deadline.value)>time(start.value)?'申請截止不能晚於活動開始時間。':'');
+    end.setCustomValidity(end.dataset.clockError||(start.value&&end.value&&time(end.value)<=time(start.value)?'結束時間須晚於開始時間。':''));
+    deadline.setCustomValidity(deadline.dataset.clockError||(start.value&&deadline.value&&time(deadline.value)>time(start.value)?'申請截止不能晚於活動開始時間。':''));
   }
   function write(input,value){writing=true;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));writing=false;}
   end.addEventListener('input',()=>{if(!writing)autoEnd=false;validate();});

@@ -1,5 +1,6 @@
 """SRS regression tests; isolated temporary database, real HTTP requests."""
 import concurrent.futures
+from urllib.parse import urlencode
 from datetime import timedelta
 import http.cookiejar
 import json
@@ -71,6 +72,34 @@ class JoinNowTests(unittest.TestCase):
 
     def review(self, application_id, decision='ACCEPTED'):
         return self.host.call(f'/applications/{application_id}/review', 'POST', {'decision': decision})
+
+    def test_saved_places_are_private_bounded_and_preserved_on_profile_update(self):
+        visitor = Client(self.base)
+        self.assertEqual(visitor.call('/saved-places')[0], 401)
+        points = visitor.call('/places')[1]['places']
+        self.assertEqual(len({place['county'] for place in points}), 22)
+        first = {'name':'台北集合點','latitude':25.03,'longitude':121.56}
+        status,result = self.host.call('/saved-places','POST',first)
+        self.assertEqual(status,200,result)
+        identifier = result['places'][0]['id']
+        self.assertEqual(self.member.call('/saved-places')[1]['places'], [])
+        self.assertEqual(self.member.call('/saved-places/'+identifier+'/remove','POST',{})[0],200)
+        code,result = self.host.call('/profile','PATCH',{'name':'Changed','preferences':{'max_distance':8}})
+        self.assertEqual(code,200,result)
+        self.assertEqual(result['user']['saved_places'][0]['id'],identifier)
+        for n in range(9):
+            self.assertEqual(self.host.call('/saved-places','POST',first | {'name':f'集合點 {n}'})[0],200)
+        self.assertEqual(self.host.call('/saved-places','POST',first)[0],409)
+        self.assertEqual(self.host.call('/saved-places','POST',first | {'latitude':100})[0],400)
+        self.assertEqual(len(self.host.call('/saved-places')[1]['places']),10)
+        self.assertEqual(len(self.host.call('/saved-places/'+identifier+'/remove','POST',{})[1]['places']),9)
+
+    def test_password_confirmation_mismatch_cannot_create_account(self):
+        client = Client(self.base)
+        fields = {'email':'confirm-password@example.test','name':'Fixture','password':'ValidPassword123!'}
+        self.assertEqual(client.call('/register','POST',fields | {'confirm_password':'Different123!'})[0],400)
+        self.assertIsNone(client.call('/me')[1]['user'])
+        self.assertEqual(client.call('/register','POST',fields | {'confirm_password':fields['password']})[0],200)
 
     def test_account_export_is_member_scoped_and_contains_no_credentials(self):
         self.assertEqual(Client(self.base).call('/account/export')[0], 401)
@@ -300,7 +329,14 @@ class JoinNowTests(unittest.TestCase):
         self.member.call('/profile','PATCH',{'name':'member','preferences':prefs})
         r=self.member.call('/recommendations')[1]['recommendations']
         self.assertEqual([a['id'] for a in r],[later_id])
+        self.assertNotIn('availability',r[0]['score_breakdown'])
+        query=urlencode(prefs)
+        r=self.member.call('/recommendations?'+query)[1]['recommendations']
+        self.assertEqual([a['id'] for a in r],[later_id])
         self.assertEqual(r[0]['score_breakdown']['availability'],25)
+        search=self.member.call('/activities?sort=recommended')[1]['activities']
+        self.assertIn(self.id,[a['id'] for a in search])
+        self.assertIn(collision,[a['id'] for a in search])
 
     def test_recommendation_cold_start_and_history(self):
         anonymous=Client(self.base)

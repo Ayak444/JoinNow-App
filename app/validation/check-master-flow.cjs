@@ -10,6 +10,7 @@ fs.mkdirSync(output,{recursive:true});
 const report={started:new Date().toISOString(),channel:process.env.JOINNOW_QA_CHANNEL||'chrome',scenarios:[],failures:[],network:[],errors:[]};
 let current='';
 const password='JoinNow2026!';
+const feedbackOnly=process.env.QA_ONLY_FEEDBACK==='1';
 async function call(context,url,method='GET',data,status=200){
   const response=await context.request.fetch(base+'/api'+url,{method,headers:{'X-JoinNow':'1'},data});
   assert.equal(response.status(),status,await response.text());
@@ -76,6 +77,11 @@ async function editSearch(page,title) {
         cdp.on('Runtime.exceptionThrown',({exceptionDetails:d})=>report.errors.push({url:d.url,line:d.lineNumber,column:d.columnNumber,description:d.exception?.description}));
       }
       page.setDefaultTimeout(8000);
+      if(feedbackOnly){
+        await feedbackFlow(page,context,width);
+        await context.close();
+        continue;
+      }
       await page.goto(base);
       await page.locator('#cards .card').first().waitFor();
       await screenshot(page,width,'home');
@@ -151,6 +157,7 @@ async function editSearch(page,title) {
         await screenshot(page,width,'profile-export');
         report.scenarios.push({width,flow:'從個人設定下載自己的資料',verified:true});
       }
+      if(width===1440||width===360)await feedbackFlow(page,context,width);
       await context.close();
     }
     current='guest register and resume';
@@ -169,6 +176,10 @@ async function editSearch(page,title) {
     await page.locator('#auth-form [name=name]').fill('隔離驗收會員');
     await page.locator('#auth-form [name=email]').fill(`qa-${Date.now()}@example.test`);
     await page.locator('#auth-password').fill(password);
+    await page.locator('#auth-confirm-password').fill(password+'x');
+    await page.locator('#auth-form [type=submit]').click();
+    await page.locator('#auth-form .form-error').filter({hasText:'兩次輸入的密碼不一致'}).waitFor();
+    await page.locator('#auth-confirm-password').fill(password);
     await page.locator('#auth-form [type=submit]').click();
     await page.locator('#activity-form').waitFor();
     assert.equal(await element(page,'title').inputValue(),title);
@@ -177,8 +188,10 @@ async function editSearch(page,title) {
     await page.locator('.detail-title').filter({hasText:title}).waitFor();
     report.scenarios.push({width:390,flow:'訪客起草、註冊、接續、發布',verified:true});
     await guest.close();
-    current='V3 協調、圖片、封鎖、回饋與私人證據';
-    await require('./check-coordination.cjs')({browser,base,call,track,report,openQuick,screenshot});
+    if(!feedbackOnly){
+      current='V3 協調、圖片、封鎖、回饋與私人證據';
+      await require('./check-coordination.cjs')({browser,base,call,track,report,openQuick,screenshot});
+    }
   }finally{await browser.close();}
 })().catch(error=>{report.failures.push({current,error:error.stack});process.exitCode=1;})
 .finally(()=>{
@@ -380,7 +393,7 @@ async function categoryFilter(page,width,title,id) {
   await editSearch(page,title);
   await page.locator('#filter-summary').filter({hasText:'園區交誼廳'}).waitFor();
   assert.equal(await page.locator('#cards [data-detail="'+id+'"]').count(),2);
-  assert.equal(await page.locator('.recommendations').isVisible(),false);
+  assert.equal(await page.locator('.recommendations').count(),0);
   assert.equal(await page.locator('#activities-more').isVisible(),false);
   await page.reload();
   await page.locator('#filter-summary').filter({hasText:title}).waitFor();
@@ -389,12 +402,82 @@ async function categoryFilter(page,width,title,id) {
   const visitor=await page.context().browser().newPage({viewport:{width,height:844}});
   track(visitor);
   await visitor.goto(base);
-  await visitor.locator('#recommendation-cards .card').first().waitFor();
-  const picks=await visitor.locator('#recommendation-cards .title-link').evaluateAll(items=>items.map(item=>item.dataset.detail));
-  const other=await visitor.locator('#cards .title-link').evaluateAll(items=>items.map(item=>item.dataset.detail));
-  assert.equal(picks.some(id=>other.includes(id)),false);
-  assert.doesNotMatch(await visitor.locator('#recommendation-cards').innerText(),/推薦分/);
+  await visitor.locator('#cards .card').first().waitFor();
+  assert.equal(await visitor.locator('#search-form').evaluate(form=>{
+    return form.nextElementSibling.nextElementSibling.matches('.all-activities');
+  }),true);
+  await visitor.locator('#sort').selectOption('recommended');
+  await visitor.locator('#cards .match-reasons').first().waitFor();
+  assert.doesNotMatch(await visitor.locator('#cards').innerText(),/推薦分/);
   await screenshot(visitor,width,'discovery-filters-reset');
   await visitor.close();
-  report.scenarios.push({width,flow:'搜尋條件摘要、分類與地點交集、重新整理保留、清除、推薦去重與分頁',verified:true});
+  report.scenarios.push({width,flow:'搜尋條件摘要、分類與地點交集、重新整理保留、清除、智慧推薦排序與分頁',verified:true});
+}
+
+
+async function feedbackFlow(page, context, width){
+  current='上方發布入口、縣市地標、常用座標、24 小時制與圖卡';
+  await page.goto(base);
+  await page.locator('#reset').click();
+  await page.locator('#cards .card').first().waitFor();
+  const art=page.locator('#cards .card-art').first();
+  await art.scrollIntoViewIfNeeded();
+  const iconBox=await art.locator('.category-art').boundingBox();
+  await page.mouse.click(iconBox.x+iconBox.width/2,iconBox.y+iconBox.height/2);
+  await page.locator('.detail-title').waitFor();
+  await close(page);
+  await page.locator('#hero-location').click();
+  await page.locator('#origin-county').selectOption('臺北市');
+  await page.locator('#place-choice').selectOption('taipei101');
+  assert.equal(await page.locator('[name=latitude]').inputValue(),'25.0339');
+  await context.route('https://tile.openstreetmap.org/**',route=>route.fulfill({
+    contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZFlsAAAAASUVORK5CYII=','base64'),
+  }));
+  await page.locator('#origin-map-panel summary').click();
+  await page.locator('#origin-map-panel canvas').click({position:{x:100,y:50}});
+  await page.locator('#origin-status').filter({hasText:'地圖圖釘'}).waitFor();
+  assert.ok(await page.locator('#origin-form [type=submit]').evaluate(button=>{
+    const {top,bottom}=button.getBoundingClientRect();
+    const dialog=button.closest('dialog').getBoundingClientRect();
+    return top>=dialog.top && bottom<=dialog.bottom+1;
+  }));
+  await page.locator('#origin-map-panel summary').click();
+  const title='驗收常用地點 '+width;
+  await page.locator('#origin-label').fill(title);
+  await page.locator('#origin-save').click();
+  await page.locator('#origin-status').filter({hasText:title}).waitFor();
+  await screenshot(page,width,'origin-picker');
+  await page.locator('#origin-form [type=submit]').click();
+  await page.locator('#hero-location').filter({hasText:title}).waitFor();
+  await page.locator('#nav-publish').click();
+  await page.locator('#activity-form').waitFor();
+  await element(page,'title').fill('24 小時制驗收 '+width);
+  const point=(await call(context,'/saved-places')).places.find(place=>place.name===title);
+  assert.ok(point);
+  await page.locator('#activity-saved-place').selectOption(point.id);
+  assert.equal(await element(page,'location').inputValue(),title);
+  assert.equal(Number(await element(page,'latitude').inputValue()),point.latitude);
+  await page.locator('[data-quick-time=custom]').click();
+  const day=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+  await page.locator('#clock-start-date').fill(day);
+  await page.locator('#clock-start').fill('2305');
+  await page.locator('#clock-end-date').fill(day);
+  await page.locator('#clock-end').fill('23:55');
+  assert.equal(await element(page,'start').inputValue(),day+'T23:05');
+  assert.equal(await element(page,'end').inputValue(),day+'T23:55');
+  await page.locator('#clock-end').fill('25:00');
+  await page.locator('#activity-form [type=submit]').click();
+  await page.locator('#activity-form .form-error').filter({hasText:'24 小時制時間'}).waitFor();
+  await page.locator('#clock-end').fill('22:55');
+  await page.locator('#activity-form [type=submit]').click();
+  await page.locator('#activity-form .form-error').filter({hasText:'結束時間須晚於開始時間'}).waitFor();
+  await page.locator('#clock-end').fill('23:55');
+  await screenshot(page,width,'24-hour-composer');
+  await page.locator('#activity-form [type=submit]').click();
+  await page.locator('.detail-title').filter({hasText:'24 小時制驗收 '+width}).waitFor();
+  await close(page);
+  await page.locator('#profile-button').click();
+  await page.locator('#profile-settings').waitFor();
+  assert.equal(await page.locator('#profile-settings [name=from],#profile-settings [name=to]').count(),0);
+  report.scenarios.push({width,flow:'上方發布入口、圖卡點擊、縣市／圖釘／常用地點、24 小時制、偏好去除時段',verified:true});
 }

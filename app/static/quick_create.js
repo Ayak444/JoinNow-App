@@ -123,7 +123,7 @@ export function mountQuickComposer({form,data,seed,localDate,date,api,online,for
       fields.start.dispatchEvent(new Event('change',{bubbles:true}));
     }
     renderTime();
-    if(preset==='custom'&&customize)fields.start.focus();
+    if(preset==='custom'&&customize)(form.querySelector('#clock-start')||fields.start).focus();
   };
   const applyTimeMode = reset => {
     const pending=fields.time_pending.checked;
@@ -386,7 +386,6 @@ export function quickEditor({modal,api,esc,icon,state,submit,confirm,toast,openC
       ${field('location','預設集合地點',values.location,'maxlength="200"')}
       ${select('place_mode','集合方式',[['venue','實體地點'],['online','線上活動'],['pending','地點待協調']],values.place_mode)}
       ${category(values.category)}
-      ${select('default_time','偏好時間',[['','每次自己選'],...Object.entries(timings).filter(([key])=>key!=='custom')],values.default_time)}
       ${field('capacity','預設總名額',values.capacity??4,'type="number" min="2" max="500"')}
       ${field('cancel_notice_minutes','建議開始前幾分鐘取消',values.cancel_notice_minutes??0,'type="number" min="0" max="10080"')}
       ${field('duration','預設時長（分鐘）',values.duration??120,'type="number" min="15" max="10080"')}

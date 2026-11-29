@@ -1,3 +1,4 @@
+import {mountFormTime} from './form_time.js';
 import {coordination,imageField,readImage,slotEditor,slotPanel,validatedSlots} from './coordination.js';
 import {quickLayout,quickToolbar,mountQuickComposer,quickSnapshot,quickEditor,templateFields} from './quick_create.js';
 import {createCommunity} from './community.js';
@@ -47,7 +48,17 @@ const interfaceUI=createInterface({esc,icon,toast});
 function modal(title,body){return interfaceUI.modal(title,body);}
 function field(label, name, type='text', value='', extra=''){return `<label class="field ${extra}">${label}<input type="${type}" name="${name}" value="${esc(value)}" required></label>`}
 function options(values, selected='', label='全部'){return `${label===null?'':`<option value="">${label}</option>`}`+values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('')}
-function bindDetails(root=document){root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>detail(Number(el.dataset.detail)).catch(e=>toast(e.message)));engagementUI.bindFavorites(root);}
+function bindDetails(root=document){
+  const open=id=>detail(Number(id)).catch(e=>toast(e.message));
+  root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>open(el.dataset.detail));
+  root.querySelectorAll('[data-card-detail]').forEach(card=>{
+    card.onclick=event=>{
+      if(event.target.closest('button,a,input,select,textarea,label')||getSelection()?.toString())return;
+      open(card.dataset.cardDetail);
+    };
+  });
+  engagementUI.bindFavorites(root);
+}
 function submit(form,callback){form.onsubmit=async event=>{
   event.preventDefault();if(form.dataset.submitting==='true')return;
   const data=Object.fromEntries(new FormData(form)),button=form.querySelector('[type=submit]'),label=button.innerHTML,error=$('.form-error',form);
@@ -65,7 +76,7 @@ async function refreshUnread(){
   try{const result=await api('/notifications/summary');if(state.user?.id!==memberId)return;$('#unread').textContent=result.unread>99?'99+':result.unread||'';$('#unread').setAttribute('aria-label',result.unread+' 則未讀通知');inboxUI?.notice(result);}
   finally{unreadRequest=false;}
 }
-async function auth(register=false,intent=null){if(authProtection.busy())return;if(!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;sessionsUI.resetState();emailUI.resetState();recoveryUI.resetState();authProtection.dispose();modal(register?'加入，一起讓想法成行':'歡迎回來',`<p class="help">${intent?.quickDraft?'登入後會保留剛才的內容，確認後即可發布。':intent?.favorite?'登入後會回到剛才的活動，接著就能收藏。':intent?.activityId?'登入後會回到剛才的活動，保留留言；確認送出後才會申請。':register?'建立帳號，找到你的下一個夥伴。':'登入後即可發布需求、申請活動與管理夥伴。'}</p><form id="auth-form"><div class="form-grid">${register?field('怎麼稱呼你','name','text','','wide'):''}${field('電子郵件','email','email','','wide')}<div class="field wide"><label for="auth-password">密碼（至少 8 字元）</label><div class="security-password"><input id="auth-password" name="password" type="password" required><button type="button" class="security-reveal" id="auth-reveal" aria-label="顯示密碼" aria-pressed="false">顯示</button></div></div></div><p class="form-error" role="alert"></p>${register?'':'<button type="button" class="text-link auth-forgot" id="forgot-password">忘記密碼？</button>'}<div class="form-actions"><button type="button" class="btn text" id="switch-auth">${register?'已有帳號？登入':'還沒有帳號？註冊'}</button><button class="btn primary" type="submit">${register?'建立帳號':'登入'} ↗</button></div></form>`);$('#auth-form [name=password]').minLength=8;$('#auth-form [name=password]').maxLength=128;$('#auth-form [name=password]').autocomplete=register?'new-password':'current-password';$('#auth-form [name=email]').autocomplete='username';$('#auth-form [name=email]').maxLength=200;if(register){$('#auth-form [name=name]').maxLength=40;$('#auth-form [name=name]').autocomplete='nickname';}$('#auth-reveal').onclick=()=>{const input=$('#auth-password'),show=input.type==='password';input.type=show?'text':'password';$('#auth-reveal').textContent=show?'隱藏':'顯示';$('#auth-reveal').setAttribute('aria-pressed',String(show));$('#auth-reveal').setAttribute('aria-label',show?'隱藏密碼':'顯示密碼');};if(!register)$('#forgot-password').onclick=()=>recoveryUI.forgot($('#auth-form [name=email]').value);$('#switch-auth').onclick=()=>auth(!register,intent);authProtection.mount($('#auth-form'),register,async data=>{await api(register?'/register':'/login','POST',data);$('#dialog').close();await refreshAccount();if(intent?.quickDraft){await activityForm(null,{seed:intent.quickDraft});}else if(intent?.activityId){await navigate(state.view);await detail(intent.activityId);const message=document.querySelector(intent.waitlist?'#waitlist-message':'#apply-form [name=message]');if(message&&intent.message){message.value=intent.message;message.closest('details')?.setAttribute('open','');}(intent.favorite?document.querySelector('#detail-collection [data-favorite]'):document.querySelector('#detail-next'))?.focus();toast(intent.favorite?'已回到原活動，可繼續收藏。':'已回到原活動，請選擇要繼續的操作。');}else{await navigate(register?'email':state.view);toast('歡迎，'+state.user.name)}})}
+async function auth(register=false,intent=null){if(authProtection.busy())return;if(!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;sessionsUI.resetState();emailUI.resetState();recoveryUI.resetState();authProtection.dispose();modal(register?'加入，一起讓想法成行':'歡迎回來',`<p class="help">${intent?.quickDraft?'登入後會保留剛才的內容，確認後即可發布。':intent?.favorite?'登入後會回到剛才的活動，接著就能收藏。':intent?.activityId?'登入後會回到剛才的活動，保留留言；確認送出後才會申請。':register?'建立帳號，找到你的下一個夥伴。':'登入後即可發布需求、申請活動與管理夥伴。'}</p><form id="auth-form"><div class="form-grid">${register?field('怎麼稱呼你','name','text','','wide'):''}${field('電子郵件','email','email','','wide')}<div class="field wide"><label for="auth-password">密碼（至少 8 字元）</label><div class="security-password"><input id="auth-password" name="password" type="password" required><button type="button" class="security-reveal" id="auth-reveal" aria-label="顯示密碼" aria-pressed="false">顯示</button></div></div>${register?'<label class="field wide">確認密碼<input id="auth-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>':''}</div><p class="form-error" role="alert"></p>${register?'':'<button type="button" class="text-link auth-forgot" id="forgot-password">忘記密碼？</button>'}<div class="form-actions"><button type="button" class="btn text" id="switch-auth">${register?'已有帳號？登入':'還沒有帳號？註冊'}</button><button class="btn primary" type="submit">${register?'建立帳號':'登入'} ↗</button></div></form>`);$('#auth-form [name=password]').minLength=8;$('#auth-form [name=password]').maxLength=128;$('#auth-form [name=password]').autocomplete=register?'new-password':'current-password';$('#auth-form [name=email]').autocomplete='username';$('#auth-form [name=email]').maxLength=200;if(register){$('#auth-form [name=name]').maxLength=40;$('#auth-form [name=name]').autocomplete='nickname';}$('#auth-reveal').onclick=()=>{const input=$('#auth-password'),show=input.type==='password';input.type=show?'text':'password';$('#auth-reveal').textContent=show?'隱藏':'顯示';$('#auth-reveal').setAttribute('aria-pressed',String(show));$('#auth-reveal').setAttribute('aria-label',show?'隱藏密碼':'顯示密碼');};if(!register)$('#forgot-password').onclick=()=>recoveryUI.forgot($('#auth-form [name=email]').value);$('#switch-auth').onclick=()=>auth(!register,intent);authProtection.mount($('#auth-form'),register,async data=>{await api(register?'/register':'/login','POST',data);$('#dialog').close();await refreshAccount();if(intent?.quickDraft){await activityForm(null,{seed:intent.quickDraft});}else if(intent?.activityId){await navigate(state.view);await detail(intent.activityId);const message=document.querySelector(intent.waitlist?'#waitlist-message':'#apply-form [name=message]');if(message&&intent.message){message.value=intent.message;message.closest('details')?.setAttribute('open','');}(intent.favorite?document.querySelector('#detail-collection [data-favorite]'):document.querySelector('#detail-next'))?.focus();toast(intent.favorite?'已回到原活動，可繼續收藏。':'已回到原活動，請選擇要繼續的操作。');}else{await navigate(register?'email':state.view);toast('歡迎，'+state.user.name)}})}
 async function navigate(view,{workspaceTab}={}){
   navigationRequested=true;if(['profile','security','email','sessions'].includes(view)&&state.view===view)return;
   if(!await profileUI.canLeave()||!await securityUI.canLeave()||!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;
@@ -81,6 +92,7 @@ async function navigate(view,{workspaceTab}={}){
   if(view==='sessions')await sessionsUI.show();else if(view==='email')await emailUI.show();else if(view==='profile')await profileUI.show();else if(view==='security')await securityUI.show();else if(view==='dashboard')await workspaceUI.show(workspaceTab);else await notifications();
   if(changed&&state.view===view&&!$('#dialog').open){const heading=$('#main h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
 }
+$('#nav-publish').onclick=()=>activityForm();
 let discovery;
 function card(a,index){return discovery.card(a,index);}
 async function explore(){return discovery.explore();}
@@ -173,7 +185,9 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   const categoryFields = `<label class="field">活動類型<select name="category"><option value="">由名稱建議</option>${options(state.categories,'',null)}</select></label>
     <label class="field">需求時程<select name="urgency">${Object.entries(urgency).map(([key,label])=>`<option value="${key}" ${key==='soon'?'selected':''}>${label}</option>`).join('')}</select></label>`;
   const startField = field('開始時間','start','datetime-local',start);
-  const endFields = field('結束時間','end','datetime-local',end)+field('報名截止','deadline','datetime-local',deadline);
+  const endField = field('結束時間','end','datetime-local',end);
+  const deadlineField = field('報名截止','deadline','datetime-local',deadline);
+  const endFields = endField+deadlineField;
   const capacityField = field(quick?'總名額':'總名額（含你自己）','capacity','number',a?.capacity||4);
   const locationField = field(quick?'集合地點':'集合地點／線上平台','location','text',a?.location||'','wide');
   const registrationFields=`<label class="check wide"><input type="checkbox" name="approval_required" ${a?.approval_required?'checked':''}>報名需主辦人審核</label>
@@ -193,8 +207,8 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   const assistant = quick && state.user ? `<details class="publish-assistant quick-assistant"><summary>用一句話帶入 ${icon('spark')}</summary>${draftPanel()}</details>` : '';
   const formFields = quick ? quickLayout({
     title:field('想揪什麼？','title','text','','wide'),
-    time:startField, location:locationField, capacity:capacityField, assistant, data:config, esc,
-    advanced:endFields+categoryFields+registrationFields+seriesFields+coordinatesFields+descriptionFields+slotPanel+imageField,
+    time:startField+endField, location:locationField, capacity:capacityField, assistant, data:config, esc,
+    advanced:deadlineField+categoryFields+registrationFields+seriesFields+coordinatesFields+descriptionFields+slotPanel+imageField,
   }) : `<div class="form-grid">${copy?'':identityFields}
     <h3 class="form-section-heading wide">${copy?'先選新活動的時間':'活動時間'}</h3>
     ${editing&&!a.start?'<label class="check wide"><input type="checkbox" name="time_pending" checked>時間待協調</label>':''}
@@ -214,6 +228,31 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
         <button class="btn primary" type="submit">${saveLabel} ${icon('arrow')}</button>
       </div></form>`);
   const form=$('#activity-form');
+  const savedPlaces = state.user?.saved_places || [];
+  if (savedPlaces.length) {
+    const select=document.createElement('select');
+    select.id='activity-saved-place';
+    select.append(new Option('選擇已儲存地點',''),...savedPlaces.map(place=>new Option(place.name,place.id)));
+    const label=document.createElement('label');
+    label.className='field wide activity-saved-place';
+    label.append('我的常用地點',select);
+    form.elements.location.closest('label').after(label);
+    const display=()=>{label.hidden=form.elements.is_online.checked||form.elements.place_mode?.value==='pending';};
+    form.addEventListener('change',display);
+    form.addEventListener('publish:replaced',display);
+    form.elements.location.addEventListener('input',()=>{select.value='';});
+    select.onchange=()=>{
+      const point=savedPlaces.find(place=>place.id===select.value);
+      if(!point)return;
+      form.elements.location.value=point.name;
+      form.elements.location.dispatchEvent(new Event('input',{bubbles:true}));
+      form.elements.latitude.value=point.latitude;
+      form.elements.longitude.value=point.longitude;
+      select.value=point.id;
+      form.elements.longitude.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    display();
+  }
   if(quick){
     slotEditor(form,seed?.poll_slots||config?.draft?.fields?.poll_slots||[]);
     if(config?.recent_titles?.length){const list=document.createElement('datalist');list.id='recent-activity-titles';for(const title of config.recent_titles)list.append(new Option(title));form.append(list);form.elements.title.setAttribute('list',list.id);}
@@ -244,10 +283,11 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
       toggle();
       if(!mode.checked) {
         form.dispatchEvent(new CustomEvent('publish:defaults',{detail:{duration:120,lead:0}}));
-        form.elements.start.focus();
+        form.querySelector('#clock-start')?.focus();
       }
     };toggle();
   }
+  mountFormTime(form);
   if (quick && !form.elements.title.value) form.elements.title.placeholder='例如：下班後一起打羽球';
   if (quick && state.user) mountDraftAssistant({form,api,esc,localDate,online});
   interfaceUI.protect(form,{

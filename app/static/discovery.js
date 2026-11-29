@@ -1,3 +1,4 @@
+import {openPlacePicker} from './place_picker.js';
 // Discovery UI: location stays in memory; recommendation reasons come from the API.
 import {timeFilterFields,bindSearchTime,taipeiBound} from './search_time.js';
 const shapes = {
@@ -28,8 +29,8 @@ const categoryIcons = {'運動健身':'sport','學習共創':'learn','戶外探�
 const urgencyLabels = {urgent:'即時揪團',soon:'近期活動',long:'長期夥伴'};
 
 export function createDiscovery(ctx) {
-  const {state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile} = ctx;
-  let loaded=[],nextPage=null,total=0,moreBusy=false,highlights=[];
+  const {state,api,esc,date,modal,toast,empty,bindDetails,activityForm} = ctx;
+  let loaded=[],nextPage=null,total=0,moreBusy=false;
   const searchKeys=['q','category','urgency','location','format','date','from','to','min_remaining','open','include_online','sort','searchAdvanced'];
   const remember=()=>{
     try{sessionStorage.setItem('joinnow-explore',JSON.stringify(Object.fromEntries(searchKeys.map(key=>[key,state[key]]))));}catch{}
@@ -39,14 +40,14 @@ export function createDiscovery(ctx) {
     for(const key of searchKeys)if(typeof restored[key]===typeof state[key])state[key]=restored[key];
     if(state.sort==='distance')state.sort='time';
   }catch{}
-  let version=0, places=[], pendingLocation=false, locationVersion=0;
+  let version=0, places=[];
   const originQuery=()=>state.origin?`?latitude=${state.origin.latitude}&longitude=${state.origin.longitude}`:'';
   const distanceLabel=a=>a.is_online?'線上參與':a.distance_km!==null&&a.distance_km!==undefined?(a.distance_km<.01?'同一參考位置':`${a.distance_km<1?Math.round(a.distance_km*1000)+' m':a.distance_km.toFixed(1)+' km'} 直線距離`):a.latitude===null?'尚未提供座標':'設定起點看距離';
 
   function card(a, index=0, recommended=false) {
     const action=a.joinable?'尚有 '+a.remaining+' 個名額':a.waitlist_available?'查看候補':'查看活動';
     const kind=categoryIcons[a.category]||'spark';
-    return `<article class="card category-${kind} ${recommended?'recommended-card':''}">
+    return `<article data-card-detail="${a.id}" class="card category-${kind} ${recommended?'recommended-card':''}">
       <div class="card-art"><button type="button" class="card-bookmark" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}：${esc(a.title)}">${icon('bookmark')}<span class="sr-only">${a.saved?'已收藏':'收藏活動'}</span></button><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='CANCELLED'?'活動已取消':a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募'}</span>
       ${icon(kind,'category-art')}</div>
       <div class="card-body"><div class="card-top"><span class="category-label">${esc(a.category)}</span><span class="distance-pill">${icon(a.is_online?'globe':'pin')}${esc(distanceLabel(a))}</span></div>
@@ -65,20 +66,19 @@ export function createDiscovery(ctx) {
   }
 
   async function explore() {
-    if(!places.length)places=(await api('/places')).places;
+    if(!places.length){try{places=(await api('/places')).places;}catch{/* Search remains available without the landmark list. */}}
     if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
-    document.querySelector('#main').innerHTML=`<section class="hero wrap"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LESS SCROLLING. MORE DOING.</div><h1>離你更近，<br>也更<span class="hero-accent">對頻。${icon('spark')}</span></h1><p class="subtitle">一場球、一段山路，或一個還沒成形的點子。<br>找到時間、距離與興趣都剛好的夥伴。</p><div class="hero-actions"><button class="btn primary" id="hero-explore">找到我的交集 ${icon('arrow')}</button><button class="btn outline" type="button" id="hero-create">快速揪團 ${icon('arrow')}</button><button class="hero-location" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'設定探索起點')}</span></button></div></div>${mapArt()}</section>
+    document.querySelector('#main').innerHTML=`<section class="hero wrap"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LESS SCROLLING. MORE DOING.</div><h1>離你更近，<br>也更<span class="hero-accent">對頻。${icon('spark')}</span></h1><p class="subtitle">一場球、一段山路，或一個還沒成形的點子。<br>找到時間、距離與興趣都剛好的夥伴。</p><div class="hero-actions"><button class="btn primary" id="hero-explore">查看活動 ${icon('arrow')}</button><button class="btn outline" type="button" id="hero-create">快速揪團 ${icon('arrow')}</button><button class="hero-location" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'我的目前位置')}</span></button></div></div>${mapArt()}</section>
       <section class="wrap discovery" id="discovery"><form class="search-panel" id="search-form" aria-label="搜尋與篩選活動"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" maxlength="200" placeholder="想找什麼活動？" value="${esc(state.q)}"></label><button class="btn primary" type="submit">搜尋活動 ${icon('arrow')}</button></div>
       <div class="filter-row discovery-primary-filters">
       <label>分類<select name="category"><option value="">全部分類</option>${state.categories.map(value=>`<option value="${esc(value)}" ${state.category===value?'selected':''}>${esc(value)}</option>`).join('')}</select></label>
       <label>活動日期<input type="date" name="date" value="${esc(state.date)}"></label>
       <label>地點<input type="search" name="location" maxlength="200" value="${esc(state.location)}" placeholder="例如：逢甲"></label></div>
       <div class="discovery-filter-summary"><p id="filter-summary" role="status"></p><button class="filter-reset" type="button" id="reset">清除條件</button></div>
-      <details id="advanced-filters" class="advanced-filters" ${state.searchAdvanced?'open':''}><summary>更多篩選</summary>
+      <details id="advanced-filters" class="advanced-filters" ${state.searchAdvanced?'open':''}><summary>更多篩選 <span class="filter-detail-label">時段、距離、名額</span></summary>
       <div class="filter-row"><label>活動形式<select name="format">${[['','全部形式'],['venue','實體活動'],['online','線上活動']].map(([key,label])=>`<option value="${key}" ${state.format===key?'selected':''}>${label}</option>`).join('')}</select></label><label>需求時程<select name="urgency"><option value="">所有時程</option>${Object.entries(urgencyLabels).map(([k,v])=>`<option value="${k}" ${state.urgency===k?'selected':''}>${v}</option>`).join('')}</select></label><label>剩餘名額<select name="min_remaining">${['','1','2','3','5'].map(n=>`<option value="${n}" ${state.min_remaining===n?'selected':''}>${n?'至少 '+n+' 人':'不限人數'}</option>`).join('')}</select></label><label class="check"><input type="checkbox" name="open" ${state.open?'checked':''}>只看招募中</label></div>
       ${timeFilterFields(state,esc,icon)}<div class="distance-row"><button class="origin-control" type="button" id="origin-button">${icon('target')}<span id="origin-name">${esc(state.origin?.name||'設定距離起點')}</span><span class="origin-edit">變更 ↗</span></button><label class="radius-control">距離範圍<select name="radius_km" id="radius" ${state.origin?'':'disabled'}><option value="">不限距離</option>${[1,3,5,10,25,50,100,500].map(n=>`<option value="${n}" ${String(state.radius)===String(n)?'selected':''}>${n} 公里內</option>`).join('')}</select></label><label class="check"><input type="checkbox" name="include_online" ${state.include_online?'checked':''}>包含線上活動</label><span class="distance-note">${state.origin?'直線距離估算':'先設定起點，即可篩選距離。'}</span></div></details></form>
-      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="recommendations" aria-labelledby="recommendations-title"><div class="recommendation-heading"><div><h2 id="recommendations-title">${state.user?'為你，找到交集。':'從這幾個好計畫開始。'} ${icon('spark')}</h2><p id="recommendation-context">依興趣、空閒時間與距離，找到值得一起做的事。</p></div><button id="tune-preferences" class="btn outline">${icon('compass')}${state.user?'調整我的偏好':'登入取得個人推薦'}</button></div><div id="recommendation-cards" class="recommendation-grid" aria-live="polite"><div class="loading wide">正在尋找你的交集…</div></div><div class="recommendation-foot"><span>每一個推薦，都有理由。</span><button class="text-link" id="explain-rules">了解推薦方式 ${icon('arrow')}</button></div></section>
-      <section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">探索活動</h2><p id="result-count" role="status">正在載入活動…</p></div><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
+      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動列表</h2><p id="result-count" role="status">正在載入活動…</p></div><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
       <section class="create-banner"><div><span class="eyebrow">IT STARTS WITH YOU</span><h2>有個想法，<span>就差你開口。</span></h2><p>把需求說出來，讓剛好有空的人找到你。</p></div><button class="btn primary" id="create">快速揪團 ${icon('arrow')}</button><span class="banner-art" aria-hidden="true">${icon('people')}</span></section></section>`;
     document.querySelector('#sort').value=state.sort;
     document.querySelector('#activities-more').onclick=loadMore;
@@ -95,8 +95,6 @@ export function createDiscovery(ctx) {
     document.querySelector('#sort').onchange=e=>{state.sort=e.target.value;search();};
     document.querySelector('#hero-create').onclick=()=>activityForm();
     document.querySelector('#create').onclick=()=>activityForm();
-    document.querySelector('#tune-preferences').onclick=()=>state.user?profile():auth();
-    document.querySelector('#explain-rules').onclick=explain;
     document.querySelector('#origin-button').onclick=locationDialog;
     document.querySelector('#hero-location').onclick=locationDialog;
     const showResults=()=>{const heading=document.querySelector('#activities-title');if(!heading)return;heading.tabIndex=-1;heading.focus({preventScroll:true});document.querySelector('.all-activities').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});};
@@ -116,25 +114,20 @@ export function createDiscovery(ctx) {
   async function loadCards() {
     const current=++version, q=query();q.set('sort',state.sort);
     loaded=[];nextPage=null;moreBusy=false;const more=document.querySelector('#activities-more');more.hidden=true;more.disabled=false;more.textContent='載入更多活動 ↗';
-    const cards=document.querySelector('#cards'), reco=document.querySelector('#recommendation-cards');
-    cards?.setAttribute('aria-busy','true');reco?.setAttribute('aria-busy','true');
+    const cards=document.querySelector('#cards');
+    cards?.setAttribute('aria-busy','true');
     const resultCount=document.querySelector('#result-count');if(resultCount)resultCount.textContent='正在依條件搜尋活動…';
     const filterLabels=[state.q&&`「${state.q}」`,state.category,state.date,state.location,state.format==='online'?'線上活動':state.format==='venue'?'實體活動':'',
       state.urgency&&urgencyLabels[state.urgency],state.radius&&`${state.radius} 公里內`,state.min_remaining&&`尚有至少 ${state.min_remaining} 個名額`,
       (state.from||state.to)&&'指定時段',!state.include_online&&'排除線上活動',!state.open&&'包含停止招募'];
     const activeFilters=filterLabels.filter(Boolean);
     document.querySelector('#filter-summary').textContent=activeFilters.length?activeFilters.join(' · '):'顯示開放招募的活動';
-    const showHighlights=!activeFilters.length && state.sort==='time';
-    const recommendationSection=reco.closest('.recommendations');
-    recommendationSection.hidden=!showHighlights;
-    if(showHighlights)q.set('home','1');
     const [result]=await Promise.allSettled([api('/activities?'+q)]);
     if(current!==version||state.view!=='explore'||!document.querySelector('#cards'))return;
-    cards.removeAttribute('aria-busy');reco.removeAttribute('aria-busy');
-    highlights=result.status==='fulfilled'?(result.value.recommendations||[]).map(a=>a.id):[];
+    cards.removeAttribute('aria-busy');
     if(result.status==='fulfilled'){
       const {activities,meta,pagination:paging}=result.value;loaded=activities;total=paging.total;nextPage=paging.next_page;document.querySelector('#activities-more').hidden=!nextPage;
-      document.querySelector('#result-count').textContent=`${highlights.length?'另有 ':''}${total} 個活動${loaded.length<total?' · 已顯示 '+loaded.length+' 筆':''}${state.from||state.to?' · 符合搜尋時段':''}${state.origin?' · 從 '+state.origin.name+' 出發':''}`;
+      document.querySelector('#result-count').textContent=`${total} 個活動${loaded.length<total?' · 已顯示 '+loaded.length+' 筆':''}${state.from||state.to?' · 符合搜尋時段':''}${state.origin?' · 從 '+state.origin.name+' 出發':''}`;
       cards.innerHTML=activities.length?activities.map((a,i)=>card(a,i)).join(''):empty('還差一點，就找到交集。','試著放寬時段或距離、變更日期或清除篩選，也可以發布自己的需求。');
       if(!activities.length){
         cards.insertAdjacentHTML('beforeend','<div class="state-inline-action empty-next-actions"><button type="button" class="btn outline" id="empty-reset">清除篩選，重新探索</button><button type="button" class="btn primary" id="empty-create">發布自己的需求 ↗</button></div>');
@@ -146,59 +139,29 @@ export function createDiscovery(ctx) {
     }else{
       cards.innerHTML=empty('暫時無法載入活動',result.reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="activities-retry">重新搜尋 ↗</button></div>';document.querySelector('#activities-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};document.querySelector('#result-count').textContent='搜尋未完成，請重試';
     }
-    if(!showHighlights)return;
-    if(result.status==='fulfilled'){
-      const {recommendations,meta}=result.value;
-      reco.innerHTML=recommendations.length?recommendations.map((a,i)=>card(a,i,true)).join(''):empty('先留點空間給下一次相遇。','目前沒有符合條件的新推薦；已加入、待審與時間衝突的活動不會重複推薦。');
-      document.querySelector('#recommendation-context').textContent=state.user?(meta.personalized?'依你的偏好挑選，並避開已加入、待審與時間衝突的活動。':'先探索開放中的活動，設定興趣與空閒時段後，推薦會更貼近你。'):'先依距離、時程探索；登入並設定偏好，找到更適合你的活動。';
-      bindDetails(reco);
-    }else{reco.innerHTML=empty('推薦暫時無法載入',result.reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="recommendations-retry">重新尋找推薦 ↗</button></div>';document.querySelector('#recommendations-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};}
   }
 
   async function loadMore(){
     if(!nextPage||moreBusy)return;
-    const current=version,q=query();q.set('sort',state.sort);q.set('page',nextPage);if(highlights.length)q.set('exclude_ids',highlights.join(','));
+    const current=version,q=query();q.set('sort',state.sort);q.set('page',nextPage);
     const button=document.querySelector('#activities-more');moreBusy=true;button.disabled=true;button.textContent='正在載入…';
     try{const response=await api('/activities?'+q);if(current!==version||state.view!=='explore')return;
       const known=new Set(loaded.map(a=>a.id));const additions=response.activities.filter(a=>!known.has(a.id));loaded.push(...additions);nextPage=response.pagination.next_page;total=response.pagination.total;
       const cards=document.querySelector('#cards');cards.insertAdjacentHTML('beforeend',additions.map((a,i)=>card(a,loaded.length-additions.length+i)).join(''));bindDetails(cards);
-      document.querySelector('#result-count').textContent=`${highlights.length?'另有 ':''}${total} 個活動 · 已顯示 ${loaded.length} 筆${state.from||state.to?' · 符合搜尋時段':''}`;button.hidden=!nextPage;
+      document.querySelector('#result-count').textContent=`${total} 個活動 · 已顯示 ${loaded.length} 筆${state.from||state.to?' · 符合搜尋時段':''}`;button.hidden=!nextPage;
     }catch(e){if(current===version)toast(e.message);}
     finally{if(current===version&&button.isConnected){moreBusy=false;button.disabled=false;button.textContent='載入更多活動 ↗';}}
   }
 
-  function explain() {
-    modal('活動怎麼推薦？',`<ul class="discovery-rules">
-      <li>優先顯示符合興趣、空閒時段或常參與類型的活動。</li>
-      <li>設定探索起點後，也會考量距離。線上活動可跨地區參與。</li>
-      <li>已加入、等待審核、停止招募或和已加入活動撞期的場次會略過。</li>
-      </ul><p class="help">推薦卡片會說明推薦原因。你可以在個人設定調整偏好。</p>`);
-
-  }
-
-  function locationDialog() {
-    const requestVersion=++locationVersion;
-    pendingLocation=false;
-    modal('從哪裡，開始你的下一次？',`<p class="dialog-lead">設定探索起點，找到剛好在附近的好計畫。</p><form id="origin-form"><label class="field">選擇區域參考點<select id="place-choice"><option value="">手動輸入座標</option>${places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><p class="help">參考點為概略區域中心，並非場館入口；也可以輸入你想探索的座標。</p><div class="form-grid"><label class="field">緯度<input name="latitude" type="number" step="any" min="-90" max="90" required value="${esc(state.origin?.latitude??'')}" placeholder="例如 24.1795"></label><label class="field">經度<input name="longitude" type="number" step="any" min="-180" max="180" required value="${esc(state.origin?.longitude??'')}" placeholder="例如 120.6497"></label></div><button class="btn location-geolocate" type="button" id="geolocate">${icon('target')}使用我的目前位置</button><p class="help privacy-note">${icon('pin')}起點僅保留在此頁記憶中，重新整理後清除。只有主動按下定位，才會向瀏覽器要求位置權限。</p><p class="form-error" role="alert"></p><div class="form-actions"><button type="button" class="btn text" id="clear-origin">清除起點</button><button class="btn primary" type="submit">以這裡為起點 ${icon('arrow')}</button></div></form>`);
-    let selectedName=state.origin?.name||'自訂探索起點';
-    const form=document.querySelector('#origin-form'),select=document.querySelector('#place-choice');
-    select.onchange=()=>{const p=places.find(p=>p.id===select.value);if(p){form.elements.latitude.value=p.latitude;form.elements.longitude.value=p.longitude;selectedName=p.name;}};
-    for(const key of ['latitude','longitude'])form.elements[key].oninput=()=>{select.value='';selectedName='自訂探索起點';};
-    const commit=async origin=>{state.origin=origin;if(!origin){state.radius='';if(state.sort==='distance')state.sort='time';}document.querySelector('#dialog').close();await explore();toast(origin?'探索起點已更新':'已清除探索起點');};
-    form.onsubmit=e=>{e.preventDefault();commit({latitude:Number(form.elements.latitude.value),longitude:Number(form.elements.longitude.value),name:selectedName}).catch(e=>toast(e.message));};
-    document.querySelector('#clear-origin').onclick=()=>commit(null).catch(e=>toast(e.message));
-    document.querySelector('#geolocate').onclick=()=>{
-      if(pendingLocation)return;
-      const error=document.querySelector('.form-error',form),button=document.querySelector('#geolocate');
-      if(!navigator.geolocation){error.textContent='此瀏覽器不支援定位，請選擇參考點或輸入座標。';return;}
-      pendingLocation=true;button.disabled=true;button.textContent='正在取得位置…';
-      navigator.geolocation.getCurrentPosition(position=>{
-        if(requestVersion!==locationVersion||!form.isConnected||!document.querySelector('#dialog').open)return;
-        pendingLocation=false;
-        button.disabled=false;button.innerHTML=icon('target')+'重新取得位置';
-        form.elements.latitude.value=position.coords.latitude;form.elements.longitude.value=position.coords.longitude;select.value='';selectedName='我的目前位置';error.textContent='';
-      },reason=>{if(requestVersion!==locationVersion||!form.isConnected||!document.querySelector('#dialog').open)return;pendingLocation=false;button.disabled=false;button.innerHTML=icon('target')+'重試定位';error.textContent=reason.code===1?'定位權限未開啟。你仍可選擇區域參考點或手動輸入座標。':'暫時無法取得位置，請選擇參考點或稍後重試。';},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
-    };
+  function locationDialog(){
+    async function commit(origin){
+      state.origin=origin;
+      if(!origin){state.radius='';if(state.sort==='distance')state.sort='time';}
+      document.querySelector('#dialog').close();
+      await explore();
+      toast(origin?'探索起點已更新':'已清除探索起點');
+    }
+    openPlacePicker({state,places,modal,api,commit:origin=>commit(origin).catch(e=>toast(e.message))});
   }
   return {explore,loadCards,card,originQuery,distanceLabel,places:()=>places};
 }

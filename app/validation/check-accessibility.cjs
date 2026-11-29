@@ -36,12 +36,18 @@ const assert=require('node:assert/strict');
         await page.locator('#activity-form').waitFor();
         assert.equal(await page.locator('#dialog-title').evaluate(el=>el===document.activeElement),true);
         await check('quick');
+        await page.locator('[data-quick-time=custom]').click();
+        await check('24-hour activity controls');
         await page.locator('#quick-advanced summary').click();
         await page.locator('[data-add-slot]').click();
         await check('candidate time controls');
         await page.keyboard.press('Escape');
         if(await page.locator('#confirmation-dialog[open]').count())await page.locator('#confirmation-confirm').click();
         await page.locator('#dialog').waitFor({state:'hidden'});
+        await page.locator('#hero-location').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#origin-form').waitFor();
+        await check('location picker');
       }finally{await context.close();}
     }
   }finally{await browser.close();}

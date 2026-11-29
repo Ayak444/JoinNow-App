@@ -23,7 +23,7 @@ export function bindSearchTime({form,state,esc,icon,apply}){
   function renderApplied(){
     const node=document.querySelector('#time-feedback');if(!node)return;
     const text=state.from&&state.to?`${display(state.from)} → ${display(state.to)}`:state.from?`${display(state.from)} 起` :state.to?`截至 ${display(state.to)}`:'';
-    node.innerHTML=text?`<div>${icon('clock')}<p><b>搜尋時段：${esc(text)}</b><span>臺北時間 · 活動列表與推薦皆套用時段交集${state.user?'，推薦仍會考量你的個人偏好':''}。</span></p></div><button type="button" class="text-link" id="clear-applied-time" aria-label="清除已套用的搜尋時段">清除時段 ${icon('arrow')}</button>`:'';
+    node.innerHTML=text?`<div>${icon('clock')}<p><b>搜尋時段：${esc(text)}</b><span>臺北時間 · 顯示與此時段重疊的活動。</span></p></div><button type="button" class="text-link" id="clear-applied-time" aria-label="清除已套用的搜尋時段">清除時段 ${icon('arrow')}</button>`:'';
     const button=node.querySelector('#clear-applied-time');if(button)button.onclick=reset;
   }
   function reset(){start.value='';end.value='';validate();apply();start.focus({preventScroll:true});}

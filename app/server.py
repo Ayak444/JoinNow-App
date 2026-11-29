@@ -351,6 +351,9 @@ class Handler(BaseHTTPRequestHandler):
                     raise Problem('不支援此操作', 405)
                 files = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'),
                          '/host_flow.js': ('host_flow.js','text/javascript'), '/publishing.js': ('publishing.js','text/javascript'), '/journey.js': ('journey.js','text/javascript'), '/journey.css': ('journey.css','text/css'), '/event_tools.js': ('event_tools.js','text/javascript'), '/event_tools.css': ('event_tools.css','text/css'), '/vendor-jsqr.js': ('vendor-jsqr.js','text/javascript'), '/engagement.js': ('engagement.js','text/javascript'), '/engagement.css': ('engagement.css','text/css'), '/interface.js': ('interface.js', 'text/javascript'), '/discovery.js': ('discovery.js', 'text/javascript'), '/drafting.js': ('drafting.js', 'text/javascript'), '/inbox.js': ('inbox.js','text/javascript'), '/inbox.css': ('inbox.css','text/css'), '/workspace.js': ('workspace.js','text/javascript'), '/workspace.css': ('workspace.css','text/css'), '/profile.js': ('profile.js','text/javascript'), '/security.js': ('security.js','text/javascript'), '/recovery.js': ('recovery.js','text/javascript'), '/email.js': ('email.js','text/javascript'), '/sessions.js': ('sessions.js','text/javascript'), '/search_time.js': ('search_time.js','text/javascript'), '/auth_guard.js': ('auth_guard.js','text/javascript'), '/auth_guard.css': ('auth_guard.css','text/css'), '/paging.css': ('paging.css','text/css'), '/search_time.css': ('search_time.css','text/css'), '/sessions.css': ('sessions.css','text/css'), '/email.css': ('email.css','text/css'), '/recovery.css': ('recovery.css','text/css'), '/profile.css': ('profile.css','text/css'), '/style.css': ('style.css', 'text/css')}
+                files['/place_picker.js']=('place_picker.js','text/javascript')
+                files['/form_time.js']=('form_time.js','text/javascript')
+                files['/feedback_ux.css']=('feedback_ux.css','text/css')
                 files['/coordination.js']=('coordination.js','text/javascript')
                 files.update({'/moderation.js':('moderation.js','text/javascript'),'/community.js':('community.js','text/javascript')})
                 files.update({'/quick_create.js':('quick_create.js','text/javascript'),'/quick_create.css':('quick_create.css','text/css')})
@@ -374,7 +377,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Referrer-Policy','no-referrer')
                 self.send_header('Cache-Control','no-cache' if etag else 'no-store')
                 if etag:self.send_header('ETag',etag)
-                self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-3oFxofzq3N//6J8H86e9ul4WT2OkJrtonB66gn/TLJw='; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
+                self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: https://tile.openstreetmap.org; media-src 'self' blob:; style-src 'self'; style-src-attr 'unsafe-hashes' 'sha256-3oFxofzq3N//6J8H86e9ul4WT2OkJrtonB66gn/TLJw='; script-src 'self'; object-src 'none'; frame-ancestors 'none'")
                 self.end_headers()
                 if self.command != 'HEAD':self.wfile.write(body)
                 return
@@ -492,6 +495,8 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
                 raise Problem('電子郵件格式不正確')
             if action=='register':
+                if 'confirm_password' in data and data['confirm_password'] != password:
+                    raise Problem('兩次輸入的密碼不一致')
                 if len(password) < 8:
                     raise Problem('密碼至少需要 8 個字元')
                 name = required(data, 'name', 40)
@@ -577,7 +582,10 @@ class Handler(BaseHTTPRequestHandler):
             highlights=[]
             home=path=='/api/activities' and q.get('home')=='1' and sort=='time'
             if sort=='recommended' or home:
-                preferences = json.loads(user['preferences']) if user else {}
+                saved = json.loads(user['preferences']) if user else {}
+                preferences = {key: saved[key] for key in ('categories', 'max_distance') if key in saved}
+                if lower is not None and upper is not None:
+                    preferences.update({'from': lower.isoformat(), 'to': upper.isoformat()})
                 history, blocked, occupied = set(), set(), []
                 if user:
                     blocked.update(r['id'] for r in db.execute('SELECT id FROM activities WHERE host_id=?', (user['id'],)))
@@ -590,10 +598,9 @@ class Handler(BaseHTTPRequestHandler):
                             if r['status'] == 'COMPLETED' and r['host_id'] != user['id']:
                                 history.add(r['category'])
                 ranked, conflicts = recommend(items, preferences, history, blocked, occupied, now())
-                meta.update(personalized=bool(user and (preferences.get('categories') or preferences.get('from') or history)),
+                meta.update(personalized=bool(user and (preferences.get('categories') or history)),
                             conflicts_excluded=conflicts, rule_version='rules-v1',
                             missing_signals=([ '設定興趣讓推薦更貼近你' ] if not preferences.get('categories') else []) +
-                            ([ '設定空閒時段以配對活動時間' ] if not preferences.get('from') else []) +
                             ([ '設定探索起點以計算附近活動' ] if not origin else []))
                 favorites={r[0] for r in db.execute('SELECT activity_id FROM favorites WHERE member_id=?',(user['id'],))} if user else set()
                 for item in ranked:item['saved']=item['id'] in favorites
@@ -605,7 +612,8 @@ class Handler(BaseHTTPRequestHandler):
                     excluded={item['id'] for item in highlights}
                     items=[item for item in items if item['id'] not in excluded]
                 else:
-                    items=ranked
+                    ranked_ids = {item['id'] for item in ranked}
+                    items = ranked + [item for item in items if item['id'] not in ranked_ids]
             elif sort == 'distance':
                 items.sort(key=lambda a: (a['distance_km'] is None, a['distance_km'] or 0, a['start'], a['id']))
             elif sort == 'remaining':
@@ -757,6 +765,29 @@ class Handler(BaseHTTPRequestHandler):
             session_manager.create(db,user['id'],replacement,time.time()+604800,self.headers.get('User-Agent',''),self.client_ip(),'password_change')
             updated=db.execute('SELECT * FROM members WHERE id=?',(user['id'],)).fetchone()
             return {'ok':True,'security':security_details(db,updated,replacement)},session_cookie(replacement)
+        if path == '/api/saved-places' and method == 'GET':
+            return {'places': json.loads(user['preferences']).get('saved_places', [])}
+        remove_place = re.fullmatch(r'/api/saved-places/([a-f0-9]{16})/remove', path)
+        if method == 'POST' and (path == '/api/saved-places' or remove_place):
+            uid = user['id']
+            # API writes already hold the same write transaction as profile edits.
+            prefs = json.loads(user['preferences'])
+            places = prefs.get('saved_places', [])
+            if remove_place:
+                places = [place for place in places if place['id'] != remove_place[1]]
+            else:
+                name = required(data, 'name', 80)
+                point = coordinates(data.get('latitude'), data.get('longitude'))
+                if point is None:
+                    raise Problem('請提供緯度和經度')
+                if len(places) >= 10:
+                    raise Problem('最多可儲存 10 個常用地點，請先移除一個。', 409)
+                places.append({'id': secrets.token_hex(8), 'name': name,
+                               'latitude': round(point[0], 6), 'longitude': round(point[1], 6)})
+            prefs['saved_places'] = places
+            db.execute('UPDATE members SET preferences=? WHERE id=?',
+                       (json.dumps(prefs, ensure_ascii=False), uid))
+            return {'places': places}
         if path == '/api/profile' and method == 'PATCH':
             name = required(data, 'name', 40)
             bio=data.get('bio',user['bio'])
@@ -777,6 +808,8 @@ class Handler(BaseHTTPRequestHandler):
                 start=date_value(prefs.get('from')).isoformat(timespec='seconds')
                 end=date_value(prefs.get('to')).isoformat(timespec='seconds')
             prefs = {'categories': list(dict.fromkeys(prefs.get('categories', []))), 'max_distance': distance, 'from': start, 'to': end}
+            if 'saved_places' in json.loads(user['preferences']):
+                prefs['saved_places'] = json.loads(user['preferences'])['saved_places']
             db.execute('UPDATE members SET name=?,preferences=?,bio=? WHERE id=?', (name, json.dumps(prefs, ensure_ascii=False),bio.strip(), user['id']))
             return {'ok': True,'user':self.public_user(db.execute('SELECT * FROM members WHERE id=?',(user['id'],)).fetchone())}
         if path == '/api/activities' and method == 'POST':
@@ -952,7 +985,9 @@ class Handler(BaseHTTPRequestHandler):
 
     @staticmethod
     def public_user(user):
-        return {'role':user['role'], 'id': user['id'], 'name': user['name'], 'email': user['email'], 'bio':user['bio'], 'email_verified_at':user['email_verified_at'], 'preferences': json.loads(user['preferences'])}
+        preferences = json.loads(user['preferences'])
+        saved_places = preferences.pop('saved_places', [])
+        return {'role':user['role'], 'id': user['id'], 'name': user['name'], 'email': user['email'], 'bio':user['bio'], 'email_verified_at':user['email_verified_at'], 'preferences': preferences, 'saved_places': saved_places}
 
 
 def enrich_demo_locations(db):
