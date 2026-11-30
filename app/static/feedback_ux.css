@@ -27,6 +27,19 @@
 .card[data-card-detail] { cursor:pointer; }
 .card[data-card-detail] .card-meta { cursor:inherit; }
 .card[data-card-detail]:focus-within { outline:2px solid var(--green); outline-offset:3px; }
+#dialog[data-activity-card][open] {
+  animation:none;
+  transform-origin:top left;
+  min-height:min(32rem, 90dvh);
+}
+#dialog[data-activity-card]::backdrop { background:#0e2b235e; backdrop-filter:none; }
+#dialog[data-activity-motion="open"]::backdrop { animation:activity-backdrop-in var(--activity-motion-duration,260ms) ease-out both !important; }
+#dialog[data-activity-motion="close"]::backdrop { animation:activity-backdrop-out var(--activity-motion-duration,220ms) ease-out both !important; }
+@keyframes activity-backdrop-in { from { opacity:0; } to { opacity:1; } }
+@keyframes activity-backdrop-out { from { opacity:var(--activity-backdrop-opacity,1); } to { opacity:0; } }
+@media (prefers-reduced-motion:reduce) {
+  #dialog[data-activity-motion]::backdrop { animation-duration:120ms !important; }
+}
 .clock-original { display:none !important; }
 .publish-clock-inputs { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(68px, 1fr); gap:8px; min-width:0; }
 .publish-clock-inputs input { min-height:44px; padding-inline:9px; }
@@ -56,6 +69,7 @@
 .origin-map canvas:focus-visible { outline:3px solid var(--green); outline-offset:-4px; }
 .map-attribution { position:absolute; right:0; bottom:0; padding:4px 7px; background:#fff; text-decoration:underline; color:#17372d; font-size:.72rem; }
 @media (max-width:760px) {
+  #dialog[data-activity-card][open] { min-height:90dvh; }
   .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; padding-block:12px 6px; }
   .nav > .logo { grid-row:1; grid-column:1; justify-self:start; }
   .nav #account { grid-row:1; grid-column:1/-1; justify-self:end; max-width:calc(100% - 138px); }

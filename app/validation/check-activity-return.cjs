@@ -76,6 +76,17 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     const triggerSelector=`#cards .title-link[data-detail="${id}"]`;
     const trigger=page.locator(triggerSelector);
     const listY=await scrollAndRecord(trigger);
+    await page.evaluate(()=>{
+      const dialog=document.querySelector('#dialog');
+      const record=[];
+      const animate=dialog.animate.bind(dialog);
+      dialog.animate=(frames,options)=>{
+        const backdrop=getComputedStyle(dialog,'::backdrop');
+        record.push({frames,options,backdrop:backdrop.animationName,backdropDuration:backdrop.animationDuration});
+        return animate(frames,options);
+      };
+      window.activityMotionRecord=record;
+    });
     await activateInPlace(trigger);
     await page.locator('.detail-title').waitFor();
     const savedY=await page.evaluate(()=>history.state?.joinnowActivityDetail?.y);
@@ -88,6 +99,30 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     await activate(page.getByRole('button',{name:'返回活動列表'}));
     await expectOrigin(triggerSelector,listY);
     assert.equal(await cards.count(),loaded);
+    const reduced=await page.evaluate(()=>window.activityMotionRecord.splice(0));
+    assert.equal(reduced.length,4);
+    for(const {frames,options,backdrop,backdropDuration} of reduced){
+      assert(frames.every(frame=>!('transform' in frame)),JSON.stringify(frames));
+      assert.notEqual(Number(frames[0].opacity),Number(frames[1].opacity));
+      assert(options.duration>0);
+      assert.match(backdrop,/^activity-backdrop-(in|out)$/);
+      assert.equal(backdropDuration,'0.12s');
+    }
+
+    step('mobile activity opens from its card and closes to the same card');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await activateInPlace(trigger);
+    await page.locator('.detail-title').waitFor();
+    await activate(page.getByRole('button',{name:'返回活動列表'}));
+    await expectOrigin(triggerSelector,listY);
+    const [opening,closing]=await page.evaluate(()=>window.activityMotionRecord.splice(0));
+    assert.match(opening.frames[0].transform,/^translate\(.+\) scale\(/);
+    assert.equal(opening.frames[1].transform,'none');
+    assert.match(closing.frames[1].transform,/^translate\(.+\) scale\(/);
+    assert.equal(await cards.count(),loaded);
+    assert.equal(await page.locator('#search-q').inputValue(),name);
+    assert.equal(await page.locator('#dialog[data-activity-motion]').count(),0);
+    await page.emulateMedia({reducedMotion:'reduce'});
 
     step('mobile browser back protects unsaved activity edits');
     await activateInPlace(trigger);
@@ -121,6 +156,6 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     await expectOrigin(noticeSelector,noticeY);
     assert.equal(await notices.count(),shown);
     assert.equal(await page.locator('[data-inbox-kind=application]').getAttribute('aria-pressed'),'true');
-    report.scenarios.push({width,flow:'手機搜尋逐項移除、活動詳情瀏覽器返回、通知保留原位與載入頁數',touch,verified:true});
+    report.scenarios.push({width,flow:'手機篩選、活動卡開合與減少動態效果、返回原位、通知保留載入頁數',touch,verified:true});
   }finally{await member.close();await host.close();}
 }

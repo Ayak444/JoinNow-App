@@ -1,14 +1,24 @@
 /** Shared presentation states; all actions remain explicit user decisions. */
+import {createActivityMotion} from './activity_motion.js';
+
 const profileBackButton='<button type="button" class="btn outline profile-back" data-profile-back><span aria-hidden="true">←</span> 返回個人設定</button>';
 export const profilePageBack=`<div class="profile-back-bar">${profileBackButton}</div>`;
 
 export function createInterface({esc,icon,toast,returnToProfile}){
   const dialog=document.querySelector('#dialog');
-  let version=0,guard=null,dirty=null,closing=false,dispose=null;
+  const motion=createActivityMotion(dialog);
+  let version=0,guard=null,dirty=null,closing=null,dispose=null,cardSource=null;
   function cleanup(){const callback=dispose;dispose=null;if(callback)callback();}
-  function modal(title,body,{backToProfile=false,returnLabel=''}={}){
+  function modal(title,body,{backToProfile=false,returnLabel='',activityCard=null}={}){
     cleanup();
     version++;guard=null;dirty=null;
+    const opening=!dialog.open;
+    const card=activityCard?.();
+    const origin=opening&&card?.getBoundingClientRect();
+    const keepCard=card||activityCard===cardSource;
+    cardSource=keepCard?activityCard:null;
+    if(!cardSource||closing)motion.clear();
+    dialog.toggleAttribute('data-activity-card',Boolean(cardSource));
     const back=backToProfile?profileBackButton:returnLabel?`<button type="button" class="btn outline profile-back" data-activity-return><span aria-hidden="true">←</span> ${esc(returnLabel)}</button>`:'';
     document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head${back?' with-return':''}">${back}<h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${body}</div>`;
     dialog.querySelector('.close').onclick=requestClose;
@@ -16,22 +26,32 @@ export function createInterface({esc,icon,toast,returnToProfile}){
     if(backToProfile)dialog.querySelector('[data-profile-back]').onclick=async()=>{
       if(await requestClose())await returnToProfile();
     };
-    if(!dialog.open)dialog.showModal();
+    if(opening)dialog.showModal();
     dialog.scrollTop=0;document.querySelector('#dialog-title').focus({preventScroll:true});
+    if(origin)motion.open(origin);
     return version;
   }
-  async function requestClose(){
-    if(closing)return;closing=true;
-    try {
-      if (guard && !await guard()) return false;
-      version++;
-      dialog.close();
-      return true;
-    }
-    finally{closing=false;}
+  async function closeCurrent(){
+    const ticket=version;
+    if(guard&&!await guard())return false;
+    if(!dialog.open||version!==ticket)return false;
+    const closeVersion=++version;
+    if(cardSource)await motion.close(cardSource());
+    if(!dialog.open||version!==closeVersion)return false;
+    dialog.close();
+    motion.clear();
+    return true;
+  }
+  function requestClose(){
+    if(!closing)closing=closeCurrent().finally(()=>{closing=null;});
+    return closing;
   }
   dialog.addEventListener('cancel',event=>{event.preventDefault();requestClose();});
-  dialog.addEventListener('close',()=>{if(!dialog.open){cleanup();version++;guard=null;dirty=null;}});
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    motion.clear();cardSource=null;dialog.removeAttribute('data-activity-card');
+    cleanup();version++;guard=null;dirty=null;
+  });
   window.addEventListener('beforeunload',event=>{if(dialog.open&&dirty?.()){event.preventDefault();event.returnValue='';}});
   async function confirm({title,message,confirmLabel='確認',cancelLabel='先保留',danger=false,eyebrow='ONE MOMENT, ONE CLEAR CHOICE'}){
     let panel=document.querySelector('#confirmation-dialog');
