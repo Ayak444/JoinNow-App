@@ -4,6 +4,25 @@
 .discovery .search-panel { margin-bottom:20px; }
 .discovery .all-activities { margin-top:0; }
 .filter-detail-label { margin-inline-start:.5em; color:var(--muted); font-size:.85em; font-weight:400; }
+.discovery .discovery-filter-summary { align-items:flex-start; flex-wrap:wrap; }
+.applied-search-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:1 1 12rem; min-width:0; min-height:44px; }
+.search-filter-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  max-width:100%;
+  min-height:44px;
+  padding:6px 11px;
+  border:1px solid #c9d8c3;
+  border-radius:999px;
+  background:#edf3e7;
+  color:var(--green);
+  font-size:.84rem;
+}
+.search-filter-chip span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.search-filter-chip span:last-child { font-size:1rem; line-height:1; }
+.search-filter-chip:hover { background:#dfead7; }
+.search-filter-chip:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
 #origin-map-panel canvas:active { cursor:grabbing; }
 .card[data-card-detail] { cursor:pointer; }
 .card[data-card-detail] .card-meta { cursor:inherit; }

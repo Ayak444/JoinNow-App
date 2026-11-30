@@ -82,7 +82,7 @@ async function editSearch(page,title) {
         await context.close();
         continue;
       }
-      await page.goto(base);
+      await page.goto(base,{waitUntil:'domcontentloaded'});
       await page.locator('#cards .card').first().waitFor();
       await screenshot(page,width,'home');
       const started=Date.now();
@@ -268,6 +268,7 @@ async function editSearch(page,title) {
     if(!feedbackOnly){
       current='V3 協調、圖片、封鎖、回饋與私人證據';
       await require('./check-coordination.cjs')({browser,base,call,track,report,openQuick,screenshot});
+      await require('./check-activity-return.cjs')({browser,hostStorage,touch:engine!==firefox,base,call,track,editSearch,element,password,report,step:name=>{current=name;}});
     }
   }finally{await browser.close();}
 })().catch(error=>{report.failures.push({current,error:error.stack});process.exitCode=1;})
