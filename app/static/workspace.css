@@ -71,5 +71,5 @@
   .departure-facts { grid-template-columns:1fr; }
 }
 @media(max-width:480px) {
-  .departure-actions .btn { flex:1 1 96px; min-width:0; }
+  .departure-actions .btn { flex:1 1 96px; min-width:0; gap:6px; padding-inline:8px; white-space:nowrap; }
 }

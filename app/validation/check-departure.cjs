@@ -51,8 +51,11 @@ module.exports=async function checkDeparture({browser,base,call,track,report,hos
     await mapPage.waitForURL(target.toString());
     await mapPage.close();
     assert.equal(await page.locator(`[data-workspace-departure="${online.id}"]`).getByRole('link',{name:'開啟地圖'}).count(),0);
-    assert.equal(await card.getByRole('button',{name:'我的報到碼'}).evaluate(button=>button.offsetHeight>=44),true);
-    await activate(card.getByRole('button',{name:'我的報到碼'}));
+    const ticket=card.getByRole('button',{name:'我的報到碼'});
+    const height=await ticket.evaluate(button=>button.offsetHeight);
+    assert(height>=44);
+    assert.equal(height,await map.evaluate(link=>link.offsetHeight));
+    await activate(ticket);
     await page.locator('#ticket-code').waitFor();
     await close(page);
     await screenshot(page,width,'departure-card');

@@ -114,10 +114,10 @@ export function createWorkspace({state,api,esc,date,openActivity,activityForm,na
       ? `https://www.google.com/maps/search/?${new URLSearchParams({api:'1',query:position})}` : '';
     let notice='<p class="departure-no-announcement">主辦人尚未發布公告。</p>';
     if(announcement){
-      const characters=[...announcement.body];
+      const characters=[...announcement.body],previewLength=90;
       const message=`<p class="departure-message">${esc(announcement.body)}</p>`;
-      notice=`<time datetime="${esc(announcement.created)}">${esc(date(announcement.created))}</time>`+(characters.length>150
-        ? `<details class="departure-announcement-details"><summary><span class="departure-preview">${esc(characters.slice(0,150).join(''))}…</span><span class="departure-expand"><span>查看完整公告</span><span>收合公告</span></span></summary>${message}</details>`
+      notice=`<time datetime="${esc(announcement.created)}">${esc(date(announcement.created))}</time>`+(characters.length>previewLength
+        ? `<details class="departure-announcement-details"><summary><span class="departure-preview">${esc(characters.slice(0,previewLength).join(''))}…</span><span class="departure-expand"><span>查看完整公告</span><span>收合公告</span></span></summary>${message}</details>`
         : message);
     }
     return `<section class="workspace-departure" data-workspace-departure="${id}" aria-labelledby="departure-title-${id}">
