@@ -45,7 +45,7 @@ function metric(event){if(state.user&&state.metrics)api('/metrics/event','POST',
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function empty(title, message){return `<div class="empty"><b>${esc(title)}</b>${esc(message)}</div>`}
 const interfaceUI=createInterface({esc,icon,toast});
-function modal(title,body){return interfaceUI.modal(title,body);}
+function modal(title,body,options){return interfaceUI.modal(title,body,options);}
 function field(label, name, type='text', value='', extra=''){return `<label class="field ${extra}">${label}<input type="${type}" name="${name}" value="${esc(value)}" required></label>`}
 function options(values, selected='', label='全部'){return `${label===null?'':`<option value="">${label}</option>`}`+values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('')}
 function bindDetails(root=document){
@@ -77,10 +77,11 @@ async function refreshUnread(){
   finally{unreadRequest=false;}
 }
 async function auth(register=false,intent=null){if(authProtection.busy())return;if(!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;sessionsUI.resetState();emailUI.resetState();recoveryUI.resetState();authProtection.dispose();modal(register?'加入，一起讓想法成行':'歡迎回來',`<p class="help">${intent?.quickDraft?'登入後會保留剛才的內容，確認後即可發布。':intent?.favorite?'登入後會回到剛才的活動，接著就能收藏。':intent?.activityId?'登入後會回到剛才的活動，保留留言；確認送出後才會申請。':register?'建立帳號，找到你的下一個夥伴。':'登入後即可發布需求、申請活動與管理夥伴。'}</p><form id="auth-form"><div class="form-grid">${register?field('怎麼稱呼你','name','text','','wide'):''}${field('電子郵件','email','email','','wide')}<div class="field wide"><label for="auth-password">密碼（至少 8 字元）</label><div class="security-password"><input id="auth-password" name="password" type="password" required><button type="button" class="security-reveal" id="auth-reveal" aria-label="顯示密碼" aria-pressed="false">顯示</button></div></div>${register?'<label class="field wide">確認密碼<input id="auth-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>':''}</div><p class="form-error" role="alert"></p>${register?'':'<button type="button" class="text-link auth-forgot" id="forgot-password">忘記密碼？</button>'}<div class="form-actions"><button type="button" class="btn text" id="switch-auth">${register?'已有帳號？登入':'還沒有帳號？註冊'}</button><button class="btn primary" type="submit">${register?'建立帳號':'登入'} ↗</button></div></form>`);$('#auth-form [name=password]').minLength=8;$('#auth-form [name=password]').maxLength=128;$('#auth-form [name=password]').autocomplete=register?'new-password':'current-password';$('#auth-form [name=email]').autocomplete='username';$('#auth-form [name=email]').maxLength=200;if(register){$('#auth-form [name=name]').maxLength=40;$('#auth-form [name=name]').autocomplete='nickname';}$('#auth-reveal').onclick=()=>{const input=$('#auth-password'),show=input.type==='password';input.type=show?'text':'password';$('#auth-reveal').textContent=show?'隱藏':'顯示';$('#auth-reveal').setAttribute('aria-pressed',String(show));$('#auth-reveal').setAttribute('aria-label',show?'隱藏密碼':'顯示密碼');};if(!register)$('#forgot-password').onclick=()=>recoveryUI.forgot($('#auth-form [name=email]').value);$('#switch-auth').onclick=()=>auth(!register,intent);authProtection.mount($('#auth-form'),register,async data=>{await api(register?'/register':'/login','POST',data);$('#dialog').close();await refreshAccount();if(intent?.quickDraft){await activityForm(null,{seed:intent.quickDraft});}else if(intent?.activityId){await navigate(state.view);await detail(intent.activityId);const message=document.querySelector(intent.waitlist?'#waitlist-message':'#apply-form [name=message]');if(message&&intent.message){message.value=intent.message;message.closest('details')?.setAttribute('open','');}(intent.favorite?document.querySelector('#detail-collection [data-favorite]'):document.querySelector('#detail-next'))?.focus();toast(intent.favorite?'已回到原活動，可繼續收藏。':'已回到原活動，請選擇要繼續的操作。');}else{await navigate(register?'email':state.view);toast('歡迎，'+state.user.name)}})}
-async function navigate(view,{workspaceTab}={}){
+async function navigate(view,{workspaceTab,fromProfile=false}={}){
   navigationRequested=true;if(['profile','security','email','sessions'].includes(view)&&state.view===view)return;
   if(!await profileUI.canLeave()||!await securityUI.canLeave()||!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;
   const changed=state.view!==view;state.view=view;
+  state.notificationsFromProfile=view==='notifications'&&fromProfile;
   document.querySelectorAll('[data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
   const titles={dashboard:'我的活動',notifications:'通知中心',profile:'個人資料與偏好',security:'帳號安全',email:'信箱驗證與變更',sessions:'登入紀錄與裝置'};
   if(view==='explore'){metric('home');return explore();}
@@ -88,7 +89,10 @@ async function navigate(view,{workspaceTab}={}){
     $('#main').innerHTML=`<section class="wrap page access-page"><div class="eyebrow">YOUR PLANS, YOUR SPACE</div><h1>${titles[view]||'你的個人空間'}</h1><div class="access-layout"><div class="access-story"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h2>每個好計畫，<br>都值得好好接續。</h2><p>登入後，查看活動進度、接收夥伴的回音，<br>把下一次相約，安心放在這裡。</p></div><div class="access-content"><span class="badge">專屬於你的空間</span><h2>登入，接回你的下一個一起。</h2><p>活動紀錄與通知只會顯示給你。<br>還沒有帳號，也可以從登入視窗切換註冊。</p><div class="form-actions"><button type="button" id="page-login" class="btn primary">登入 JoinNow ${icon('arrow')}</button><button type="button" id="page-explore" class="btn text">先探索活動</button></div></div></div></section>`;
     $('#page-login').onclick=()=>auth();$('#page-explore').onclick=()=>navigate('explore');return;
   }
-  if(changed)interfaceUI.pending(titles[view]||'你的好計畫');
+  if(changed){
+    interfaceUI.pending(titles[view]||'你的好計畫');
+    if(['profile','security','email','sessions'].includes(view)||state.notificationsFromProfile)window.scrollTo({top:0,behavior:'instant'});
+  }
   if(view==='sessions')await sessionsUI.show();else if(view==='email')await emailUI.show();else if(view==='profile')await profileUI.show();else if(view==='security')await securityUI.show();else if(view==='dashboard')await workspaceUI.show(workspaceTab);else await notifications();
   if(changed&&state.view===view&&!$('#dialog').open){const heading=$('#main h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
 }
@@ -375,6 +379,10 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
 async function dashboard(){return workspaceUI.show();}
 async function notifications(){return inboxUI.show();}
 function profile(){return navigate('profile');}
+function returnToProfile(){return profile().catch(e=>toast(e.message));}
+$('#main').addEventListener('click',event=>{
+  if(event.target.closest('[data-profile-back]'))returnToProfile();
+});
 
 discovery=createDiscovery({metric,state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile});
 const authProtection=createAuthProtection();
@@ -389,7 +397,14 @@ const sessionsUI=createSessions({state,api,esc,navigate,auth,modal,refreshAccoun
 const emailUI=createEmail({state,api,esc,navigate,auth,modal,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const recoveryUI=createRecovery({state,api,esc,modal,auth,navigate,refreshAccount,toast,clearAuthCooldowns:()=>authProtection.clearCredentials()});
 const securityUI=createSecurity({state,api,esc,navigate,toast,modal,recover:async()=>{if(await securityUI.canLeave())await recoveryUI.forgot(state.user?.email||'');}});
-const profileUI=createProfile({manageBlocks:coordinateUI.blocks,metricsPreference:coordinateUI.metricsPreference,metricsAdmin:coordinateUI.metricsAdmin,state,api,esc,localDate,refreshAccount,navigate,toast,modal,notificationSettings:async()=>{await navigate('notifications');if(state.view==='notifications')await inboxUI.preferences();}});
+const profileUI=createProfile({
+  manageBlocks:coordinateUI.blocks,metricsPreference:coordinateUI.metricsPreference,metricsAdmin:coordinateUI.metricsAdmin,
+  state,api,esc,localDate,refreshAccount,navigate,toast,modal,
+  notificationSettings:async()=>{
+    await navigate('notifications',{fromProfile:true});
+    if(state.notificationsFromProfile)await inboxUI.preferences(returnToProfile);
+  },
+});
 const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows:()=>engagementUI.follows(),showCalendar:()=>communityUI.calendar(),downloadCalendar:(id,button)=>engagementUI.downloadCalendar(id,button),bindFavorites:root=>engagementUI.bindFavorites(root),rerun:async id=>{try{const a=await api('/activities/'+id);await activityForm(null,{seed:{...templateFields(a),start:'',end:'',deadline:''}});}catch(error){toast(error.message);}},showScanner:id=>eventsUI.scannerFor(id),showTicket:id=>eventsUI.ticketFor(id)});
 const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,onDispose:interfaceUI.onDispose,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,showFavorites:async()=>{document.querySelector('#dialog').close();await navigate('dashboard',{workspaceTab:'favorites'});},refreshWorkspace:favoriteId=>state.view==='dashboard'?workspaceUI.show(undefined,favoriteId):Promise.resolve()});
 const eventsUI=createEventTools({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,onDispose:interfaceUI.onDispose,toast,detail,activityForm,refreshUnread});

@@ -65,7 +65,7 @@ export function createProfile({manageBlocks,metricsPreference,metricsAdmin,state
     document.querySelector('#profile-reminders').onclick=()=>notificationSettings().catch(e=>toast(e.message));
     document.querySelectorAll('[data-profile-section]').forEach(button=>button.onclick=()=>{const heading=form.querySelectorAll('.profile-section-title h2')[Number(button.dataset.profileSection)];heading.tabIndex=-1;heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});heading.focus({preventScroll:true});});
     document.querySelector('#profile-security').onclick=()=>navigate('security');
-    document.querySelector('#profile-notifications').onclick=()=>navigate('notifications');
+    document.querySelector('#profile-notifications').onclick=()=>navigate('notifications',{fromProfile:true});
     form.onsubmit=async e=>{
       e.preventDefault();if(loading)return;
       const error=document.querySelector('#profile-error');error.textContent='';
