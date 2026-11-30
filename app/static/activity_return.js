@@ -13,16 +13,28 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
     if(dialog.open||active||!opener)return;
     const attr=openerAttributes.find(name=>opener.hasAttribute(name));
     if(!attr)return;
-    const selector=`#main [${attr}="${CSS.escape(opener.getAttribute(attr))}"]`;
+    const card=opener.closest('[data-card-detail]');
+    const scope=card?`[data-card-detail="${CSS.escape(card.dataset.cardDetail)}"]${card.matches('.recommended-card')?'.recommended-card':':not(.recommended-card)'} `:'';
+    const link=card&&opener.matches('.card-link')?'.card-link':card&&opener.matches('.title-link')?'.title-link':'';
+    const selector=`#main ${scope}${link}[${attr}="${CSS.escape(opener.getAttribute(attr))}"]`;
     const marker={key:`${Date.now()}:${++sequence}`,id,view:getView(),selector,x:window.scrollX,y:window.scrollY};
     active={marker,opener};
     push(marker);
   }
 
+  function findOpener({marker,opener}){
+    return opener?.isConnected?opener:document.querySelector(marker.selector);
+  }
+
+  function card(id){
+    if(active?.marker.id!==id||active.marker.view!==getView())return null;
+    return findOpener(active)?.closest('[data-card-detail]')||null;
+  }
+
   function restore({marker,opener}){
     requestAnimationFrame(()=>{
       if(dialog.open||getView()!==marker.view)return;
-      const target=opener?.isConnected?opener:document.querySelector(marker.selector)||document.querySelector('#main');
+      const target=findOpener({marker,opener})||document.querySelector('#main');
       target?.focus({preventScroll:true});
       window.scrollTo({left:marker.x,top:marker.y,behavior:'instant'});
     });
@@ -60,5 +72,5 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
     openDetail(marker.id).catch(onError);
   });
 
-  return {remember,label:()=>returnLabels[active?.marker.view||getView()]||'返回原頁'};
+  return {remember,card,label:()=>returnLabels[active?.marker.view||getView()]||'返回原頁'};
 }
