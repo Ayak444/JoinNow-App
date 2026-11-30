@@ -2,6 +2,7 @@
 from datetime import datetime
 
 from matching import MatchingError, coordinates, haversine
+from community import latest_announcements
 
 
 def radius_page(db, current, category, origin, radius, include_online, sort, window):
@@ -88,8 +89,8 @@ def workspace(db,uid,current,q):
     """
     sources={
       'hosted':"SELECT a.*,m.name host_name,a.capacity-a.confirmed-a.reserved remaining,(a.status='OPEN' AND julianday(a.deadline)>julianday(:clock) AND a.confirmed+a.reserved<a.capacity) joinable FROM activity a JOIN members m ON m.id=a.host_id WHERE a.host_id=:uid",
-      'joined':"SELECT p.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid AND p.role<>'HOST' AND p.status='ACTIVE' AND a.phase IN ('upcoming','ongoing','time_pending')",
-      'participations':"SELECT p.*,(SELECT status FROM attendance WHERE participation_id=p.id) attendance_status,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid",
+      'joined':"SELECT p.*,a.title,a.start,a.end,a.location,a.latitude,a.longitude,a.is_online,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid AND p.role<>'HOST' AND p.status='ACTIVE' AND a.phase IN ('upcoming','ongoing','time_pending')",
+      'participations':"SELECT p.*,(SELECT status FROM attendance WHERE participation_id=p.id) attendance_status,a.title,a.start,a.end,a.location,a.latitude,a.longitude,a.is_online,a.category,a.status activity_status,a.phase FROM participations p JOIN activity a ON a.id=p.activity_id WHERE p.member_id=:uid",
       'applications':"SELECT j.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase,p.status participation_status,(j.status='PENDING' AND (a.status<>'OPEN' OR julianday(a.deadline)<=julianday(:clock) OR a.confirmed+a.reserved>=a.capacity)) review_blocked FROM applications j JOIN activity a ON a.id=j.activity_id LEFT JOIN participations p ON p.application_id=j.id WHERE j.member_id=:uid"}
     sources['favorites']="SELECT a.*,a.id activity_id,f.created FROM favorites f JOIN activity a ON a.id=f.activity_id WHERE f.member_id=:uid"
     sources['waitlist']="SELECT w.*,a.title,a.start,a.end,a.location,a.category,a.status activity_status,a.phase FROM waitlist_entries w JOIN activity a ON a.id=w.activity_id WHERE w.member_id=:uid"
@@ -135,6 +136,13 @@ def workspace(db,uid,current,q):
         tab = preferred
     if tab not in sources:raise MatchingError('活動分類無效')
     items,paging=fetch(tab)
+    if tab in ('hosted','joined','participations'):
+        upcoming=[item for item in items if item['phase'] in ('upcoming','ongoing')
+                  and (tab!='participations' or item['status']=='ACTIVE')]
+        activity_key='id' if tab=='hosted' else 'activity_id'
+        announcements=latest_announcements(db,[item[activity_key] for item in upcoming],uid)
+        for item in upcoming:
+            item['latest_announcement']=announcements.get(item[activity_key])
     result={'items':items,'pagination':paging,'counts':counts,'summary':summary,'tab':tab,'suggested_tab':preferred}
     # Bounded compatibility for older clients: never return an unbounded dashboard.
     if 'tab' not in q:

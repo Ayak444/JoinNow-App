@@ -610,6 +610,28 @@ class JoinNowTests(unittest.TestCase):
         self.assertNotIn('pending_count',member['applications'][0])
         self.assertEqual(Client(self.base).call('/dashboard')[0],401)
 
+    def test_departure_shows_latest_visible_announcement_for_confirmed_attendees(self):
+        application_id=self.apply(self.member)
+        self.apply(self.other)
+        self.review(application_id)
+        host_id=self.host.call('/me')[1]['user']['id']
+        chat=f'/activities/{self.id}/chat'
+        for key,body in [('09982cda-10ab-46e8-92b5-6722b176175c','舊集合點'),
+                         ('e0deafa6-9e56-4458-a06a-941489a8b863','最新集合點')]:
+            self.assertEqual(self.host.call(chat,'POST',{'kind':'announcement','message':body,'request_id':key})[0],200)
+        # A busy regular chat must not hide the last announcement from the departure card.
+        with server.connect() as db:
+            for index in range(41):
+                db.execute("""INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id)
+                    VALUES (?,?,'chat',?,?,?)""",(self.id,host_id,'一般訊息',server.stamp(),f'departure-fixture-{index}'))
+        for client,tab in [(self.host,'hosted'),(self.member,'joined'),(self.member,'participations')]:
+            item=client.call('/dashboard?tab='+tab)[1]['items'][0]
+            self.assertEqual(item['latest_announcement']['body'],'最新集合點')
+        pending=self.other.call('/dashboard?tab=applications')[1]['items'][0]
+        self.assertNotIn('latest_announcement',pending)
+        self.assertEqual(self.member.call(f'/blocks/{host_id}','POST',{})[0],200)
+        self.assertIsNone(self.member.call('/dashboard?tab=joined')[1]['items'][0]['latest_announcement'])
+
     def test_workspace_end_time_does_not_complete_activity(self):
         from unittest.mock import patch
         end=server.date_value(self.payload['end'])
