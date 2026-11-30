@@ -146,6 +146,15 @@ async function editSearch(page,title) {
         if(await page.locator('#dialog[open]').count())await close(page);
         await page.locator('#profile-button').click();
         const profile=page.locator('#profile-settings');
+        const expectShortcuts=async()=>{
+          await profile.waitFor();
+          await page.waitForFunction(()=>{
+            const shortcuts=document.querySelector('.profile-shortcuts');
+            if(!shortcuts||document.activeElement!==shortcuts)return false;
+            const bounds=shortcuts.getBoundingClientRect();
+            return bounds.top>=0&&bounds.bottom<=innerHeight;
+          });
+        };
         const pageBack=page.locator('#main [data-profile-back]');
         const dialogBack=page.locator('#dialog [data-profile-back]');
         for(const [shortcut,destination] of [
@@ -164,15 +173,22 @@ async function editSearch(page,title) {
           try{
             await page.locator(`#profile-${shortcut}`).click();
             await page.locator(destination).waitFor();
+            if(shortcut==='security'){
+              await page.locator('#security-form [type=submit]').scrollIntoViewIfNeeded();
+              assert(await pageBack.evaluate(button=>{
+                const bounds=button.getBoundingClientRect();
+                return bounds.top>=0&&bounds.bottom<=innerHeight;
+              }), 'the return button stays visible when scrolling account security');
+            }
             await pageBack.press('Enter');
-            await profile.waitFor();
+            await expectShortcuts();
           }finally{releaseStatus?.();}
         }
         for(const shortcut of ['metrics','blocks']){
           await page.locator(`#profile-${shortcut}`).click();
           await dialogBack.click();
           await page.locator('#dialog[open]').waitFor({state:'hidden'});
-          assert(await profile.isVisible());
+          await expectShortcuts();
         }
         await page.locator('#profile-reminders').click();
         const reminders=page.locator('#notification-settings');
@@ -183,8 +199,27 @@ async function editSearch(page,title) {
         assert(await reminders.isVisible());
         await dialogBack.click();
         await page.locator('#confirmation-confirm').click();
-        await profile.waitFor();
-        report.scenarios.push({width,flow:'帳號設定與通知可返回個人設定，提醒保留未儲存確認',verified:true});
+        await expectShortcuts();
+
+        current=`profile settings return ${width}: main navigation and nested reminder`;
+        await page.locator('[data-view=notifications]').click();
+        await page.locator('.inbox-page').waitFor();
+        await page.locator('#inbox-settings').click();
+        await page.locator('#dialog .dialog-head [data-profile-back]').click();
+        await expectShortcuts();
+
+        let releaseInbox;
+        const pendingInbox=new Promise(resolve=>{releaseInbox=resolve;});
+        await page.route(/\/api\/notifications\?/,async route=>{
+          await pendingInbox;
+          await route.continue();
+        },{times:1});
+        try{
+          await page.locator('[data-view=notifications]').click();
+          await page.locator('.state-page [data-profile-back]').click();
+          await expectShortcuts();
+        }finally{releaseInbox();}
+        report.scenarios.push({width,flow:'帳號設定與通知返回捷徑列，含捲動、載入、通知內提醒與未儲存確認',verified:true});
 
         current=`account export ${width}`;
         const download=page.waitForEvent('download');

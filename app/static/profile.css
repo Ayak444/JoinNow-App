@@ -13,7 +13,24 @@
 @media(max-width:760px){.profile-page .profile-summary>p:not(.profile-summary-email){display:none}.profile-page .profile-summary{margin-bottom:0}.profile-page .profile-heading{margin-bottom:27px}.profile-shortcuts{gap:8px}.profile-shortcuts button{flex:1 1 140px}.profile-shortcuts button:last-child{flex-grow:0}.profile-section-nav{gap:3px;justify-content:space-between}.profile-section-nav button{font-size:11px;padding-inline:6px}.profile-settings .profile-save-bar.is-dirty{bottom:12px}.profile-save-bar.is-dirty>div:first-child>span{display:none}.profile-save-bar.is-dirty{gap:11px;padding:14px 17px}.profile-settings{scroll-padding-bottom:140px}}
 .btn.profile-back {
   min-height:44px;
-  margin-bottom:16px;
   padding:10px 14px;
   font-size:12px;
+  background:var(--white);
+}
+.profile-back-bar {
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:8px 0;
+  margin:-8px 0 8px;
+  background:var(--cream);
+}
+.dialog-head.with-profile-back {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  row-gap:10px;
+}
+.dialog-head.with-profile-back > .profile-back {
+  grid-column:1/-1;
+  justify-self:start;
 }
