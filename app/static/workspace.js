@@ -3,7 +3,7 @@ const phases={cancelled:'活動已取消',time_pending:'時間待協調',upcomin
 const statuses={PENDING:'等待審核',ACCEPTED:'申請通過',REJECTED:'未通過',ACTIVE:'有效參與',LEFT:'已退出',REMOVED:'已移除',WAITING:'等待資格審核',APPROVED:'候補資格通過',OFFERED:'待確認遞補',JOINED:'已遞補加入',CANCELLED:'已取消候補',EXPIRED:'候補已結束'};
 const tabs={hosted:'我發起的',joined:'已加入',applications:'申請進度',participations:'參與紀錄',favorites:'我的收藏',waitlist:'候補進度'};
 
-export function createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows,showTicket,showScanner,downloadCalendar,bindFavorites,rerun,showCalendar}){
+export function createWorkspace({state,api,esc,date,openActivity,activityForm,navigate,toast,showFollows,showTicket,showScanner,downloadCalendar,bindFavorites,rerun,showCalendar}){
   let owner=null,tab='joined',filter='',category='',keyword='',attendance='',page=1,data=null,request=0,focusAfter=null;
   function rememberSearch(){const input=document.querySelector('#workspace-search [name=q]');if(input)keyword=input.value.trim();}
   function chooseTab(next,status=''){tab=next;filter=status;category='';keyword='';attendance='';page=1;focusAfter='[data-workspace-tab="'+tab+'"]';reload();}
@@ -75,7 +75,7 @@ export function createWorkspace({state,api,esc,date,detail,activityForm,navigate
       actionRegion.hidden=false;
       const labels={poll:'回覆候選時段',rsvp:'確認出席',offer:'確認候補名額'};
       actionRegion.innerHTML='<h2>待你確認</h2>'+items.map(item=>`<button type="button" class="calendar-entry" data-action-event="${item.id}" data-action-kind="${item.kind}"><strong>${esc(item.title)}</strong><span>${labels[item.kind]} · ${esc(date(item.due))}</span></button>`).join('');
-      actionRegion.querySelectorAll('button').forEach(button=>button.onclick=()=>detail(Number(button.dataset.actionEvent),{actionFocus:button.dataset.actionKind}));
+      actionRegion.querySelectorAll('button').forEach(button=>button.onclick=()=>openActivity(Number(button.dataset.actionEvent),button,{actionFocus:button.dataset.actionKind}).catch(e=>toast(e.message)));
     }).catch(()=>{});
     document.querySelector('#workspace-follows')?.addEventListener('click',showFollows);document.querySelector('#workspace-calendar').onclick=()=>showCalendar();document.querySelector('#workspace-create').onclick=()=>activityForm();document.querySelector('#workspace-refresh').onclick=show;
     document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.onclick=()=>chooseTab(b.dataset.workspaceTab));
@@ -105,7 +105,7 @@ export function createWorkspace({state,api,esc,date,detail,activityForm,navigate
     container.querySelectorAll('[data-workspace-scanner]').forEach(b=>b.onclick=()=>showScanner(Number(b.dataset.workspaceScanner)).catch(e=>toast(e.message)));
     container.querySelectorAll('[data-workspace-ticket]').forEach(b=>b.onclick=()=>showTicket(Number(b.dataset.workspaceTicket)).catch(e=>toast(e.message)));
     container.querySelectorAll('[data-workspace-rerun]').forEach(button=>button.onclick=()=>rerun(Number(button.dataset.workspaceRerun)));
-    container.querySelectorAll('[data-workspace-open]').forEach(b=>b.onclick=()=>detail(Number(b.dataset.workspaceOpen)).catch(e=>toast(e.message)));
+    container.querySelectorAll('[data-workspace-open]').forEach(b=>b.onclick=()=>openActivity(Number(b.dataset.workspaceOpen),b).catch(e=>toast(e.message)));
   }
   function row(a){
     const dateObj=a.start?new Date(a.start):null,month=dateObj?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'short'}).format(dateObj):'待協調',day=dateObj?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',day:'numeric'}).format(dateObj):'–';

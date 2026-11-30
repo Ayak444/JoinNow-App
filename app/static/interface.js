@@ -6,11 +6,13 @@ export function createInterface({esc,icon,toast,returnToProfile}){
   const dialog=document.querySelector('#dialog');
   let version=0,guard=null,dirty=null,closing=false,dispose=null;
   function cleanup(){const callback=dispose;dispose=null;if(callback)callback();}
-  function modal(title,body,{backToProfile=false}={}){
+  function modal(title,body,{backToProfile=false,returnLabel=''}={}){
     cleanup();
     version++;guard=null;dirty=null;
-    document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head${backToProfile?' with-profile-back':''}">${backToProfile?profileBackButton:''}<h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${body}</div>`;
+    const back=backToProfile?profileBackButton:returnLabel?`<button type="button" class="btn outline profile-back" data-activity-return><span aria-hidden="true">←</span> ${esc(returnLabel)}</button>`:'';
+    document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head${back?' with-return':''}">${back}<h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${body}</div>`;
     dialog.querySelector('.close').onclick=requestClose;
+    if(returnLabel)dialog.querySelector('[data-activity-return]').onclick=requestClose;
     if(backToProfile)dialog.querySelector('[data-profile-back]').onclick=async()=>{
       if(await requestClose())await returnToProfile();
     };

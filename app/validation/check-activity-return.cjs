@@ -1,0 +1,111 @@
+const assert=require('node:assert/strict');
+
+module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,base,call,track,step,editSearch,element,password,report}){
+  const width=360;
+  const host=await browser.newContext({storageState:hostStorage,viewport:{width,height:740},reducedMotion:'reduce',...(touch?{hasTouch:true,isMobile:true}:{})});
+  const member=await browser.newContext();
+  const name='返回原位驗收';
+  const iso=hours=>new Date(Date.now()+hours*3600000).toISOString();
+  const activity={category:'其他',description:name,location:'隔離回程地點',start:iso(144),end:iso(146),deadline:iso(142),capacity:4,urgency:'soon'};
+  try{
+    step('mobile return fixtures');
+    await call(member,'/login','POST',{email:'member@joinnow.local',password});
+    for(let n=1;n<=22;n++){
+      const {id}=await call(host,'/activities','POST',{...activity,title:`${name} ${n}`});
+      await call(member,`/activities/${id}/apply`,'POST',{message:`返回通知 ${n}`});
+    }
+    const page=await host.newPage();
+    await track(page,host);
+    page.setDefaultTimeout(8000);
+    const activate=element=>touch?element.tap():element.click();
+    const scrollAndRecord=async locator=>{
+      await locator.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      return page.evaluate(()=>window.scrollY);
+    };
+    const expectOrigin=async (selector,y)=>{
+      await page.locator('#dialog[open]').waitFor({state:'hidden'});
+      await page.waitForFunction(({selector,y})=>document.activeElement===document.querySelector(selector)&&Math.abs(window.scrollY-y)<=1,{selector,y});
+    };
+
+    step('mobile search chips remove one active condition');
+    await page.goto(base);
+    await page.locator('#search-form [name=category]').selectOption('其他');
+    await page.locator('#search-form [name=location]').fill('沒有符合的隔離地點');
+    await editSearch(page,name);
+    await page.locator('#cards .empty').waitFor();
+    const locationChip=page.locator('#filter-summary [data-filter-remove=location]');
+    assert(await locationChip.evaluate(button=>button.offsetHeight>=44));
+    await activate(locationChip);
+    await page.locator('#cards .card').first().waitFor();
+    assert.equal(await locationChip.count(),0);
+    assert.equal(await page.locator('#search-q').inputValue(),name);
+    assert.equal(await page.locator('[name=category]').inputValue(),'其他');
+    assert.equal(await page.locator('#search-form [name=location]').inputValue(),'');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.locator('#search-form [name=location]').fill('另一個沒有結果的地點');
+    await editSearch(page,name);
+    await activate(page.locator('#cards [data-filter-remove=location]'));
+    await page.locator('#cards .card').first().waitFor();
+    assert.equal(await locationChip.count(),0);
+    assert.equal(await page.locator('#search-q').inputValue(),name);
+    await page.reload();
+    await page.locator('#cards .card').first().waitFor();
+    assert.equal(await locationChip.count(),0);
+    assert.equal(await page.locator('#filter-summary [data-filter-remove=category]').count(),1);
+
+    step('mobile activity return preserves loaded result page and focus');
+    await activate(page.locator('#activities-more'));
+    await page.waitForFunction(()=>document.querySelectorAll('#cards .card').length>12);
+    const cards=page.locator('#cards .card');
+    const loaded=await cards.count();
+    const id=await cards.last().getAttribute('data-card-detail');
+    const triggerSelector=`#cards .title-link[data-detail="${id}"]`;
+    const trigger=page.locator(triggerSelector);
+    const listY=await scrollAndRecord(trigger);
+    await activate(trigger);
+    await page.locator('.detail-title').waitFor();
+    await page.goBack();
+    await expectOrigin(triggerSelector,listY);
+    assert.equal(await cards.count(),loaded);
+    assert.equal(await page.locator('#search-q').inputValue(),name);
+    await page.goForward();
+    await page.locator('.detail-title').waitFor();
+    await activate(page.getByRole('button',{name:'返回活動列表'}));
+    await expectOrigin(triggerSelector,listY);
+    assert.equal(await cards.count(),loaded);
+
+    step('mobile browser back protects unsaved activity edits');
+    await activate(trigger);
+    await activate(page.locator('#edit-activity'));
+    const description=element(page,'description');
+    await description.fill('不儲存的手機驗收修改');
+    await page.goBack();
+    await activate(page.locator('#confirmation-cancel'));
+    assert.equal(await description.inputValue(),'不儲存的手機驗收修改');
+    await page.waitForFunction(()=>Boolean(history.state?.joinnowActivityDetail));
+    await page.goBack();
+    await activate(page.locator('#confirmation-confirm'));
+    await expectOrigin(triggerSelector,listY);
+
+    step('mobile notification return preserves older loaded messages');
+    await activate(page.locator('[data-view=notifications]'));
+    await activate(page.locator('[data-inbox-kind=application]'));
+    await page.waitForFunction(()=>document.querySelector('[data-inbox-kind=application]')?.getAttribute('aria-pressed')==='true');
+    await activate(page.locator('#inbox-more'));
+    await page.waitForFunction(()=>document.querySelectorAll('#inbox-list .notice').length>20);
+    const notices=page.locator('#inbox-list .notice');
+    const shown=await notices.count();
+    const older=notices.nth(20).locator('[data-notice-open]');
+    const noticeId=await older.getAttribute('data-notice-open');
+    const noticeSelector=`#inbox-list [data-notice-open="${noticeId}"]`;
+    const noticeY=await scrollAndRecord(older);
+    await activate(older);
+    await page.locator('.detail-title').waitFor();
+    await page.locator(`${noticeSelector}[data-unread="0"]`).waitFor({state:'attached'});
+    await activate(page.getByRole('button',{name:'返回通知中心'}));
+    await expectOrigin(noticeSelector,noticeY);
+    assert.equal(await notices.count(),shown);
+    assert.equal(await page.locator('[data-inbox-kind=application]').getAttribute('aria-pressed'),'true');
+    report.scenarios.push({width,flow:'手機搜尋逐項移除、活動詳情瀏覽器返回、通知保留原位與載入頁數',touch,verified:true});
+  }finally{await member.close();await host.close();}
+}

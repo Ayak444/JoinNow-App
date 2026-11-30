@@ -19,6 +19,7 @@ import {createWorkspace} from './workspace.js';
 import { createDiscovery, icon } from './discovery.js';
 import { draftPanel, mountDraftAssistant } from './drafting.js';
 import { createInbox } from './inbox.js';
+import {createActivityReturn} from './activity_return.js';
 const $ = (s, root = document) => root.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = {user:null, categories:[], view:'explore', category:'', urgency:'', q:'', location:'', format:'', searchAdvanced:false, date:'', from:'', to:'', min_remaining:'', open:true, sort:'time',origin:null,radius:'',include_online:true};
@@ -45,16 +46,23 @@ function metric(event){if(state.user&&state.metrics)api('/metrics/event','POST',
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4000)}
 function empty(title, message){return `<div class="empty"><b>${esc(title)}</b>${esc(message)}</div>`}
 const interfaceUI=createInterface({esc,icon,toast,returnToProfile});
+const activityReturn=createActivityReturn({
+  dialog:$('#dialog'),requestClose:interfaceUI.requestClose,getView:()=>state.view,openDetail:detail,onError:e=>toast(e.message),
+});
 function modal(title,body,options){return interfaceUI.modal(title,body,options);}
 function field(label, name, type='text', value='', extra=''){return `<label class="field ${extra}">${label}<input type="${type}" name="${name}" value="${esc(value)}" required></label>`}
 function options(values, selected='', label='全部'){return `${label===null?'':`<option value="">${label}</option>`}`+values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('')}
+function openActivity(id,opener,options){
+  activityReturn.remember(id,opener);
+  return detail(id,options);
+}
 function bindDetails(root=document){
-  const open=id=>detail(Number(id)).catch(e=>toast(e.message));
-  root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>open(el.dataset.detail));
+  const open=button=>openActivity(Number(button.dataset.detail),button).catch(e=>toast(e.message));
+  root.querySelectorAll('[data-detail]').forEach(el=>el.onclick=()=>open(el));
   root.querySelectorAll('[data-card-detail]').forEach(card=>{
     card.onclick=event=>{
       if(event.target.closest('button,a,input,select,textarea,label')||getSelection()?.toString())return;
-      open(card.dataset.cardDetail);
+      open(card.querySelector('[data-detail]'));
     };
   });
   engagementUI.bindFavorites(root);
@@ -105,8 +113,11 @@ let discovery;
 function card(a,index){return discovery.card(a,index);}
 async function explore(){return discovery.explore();}
 async function loadCards(){return discovery.loadCards();}
-async function detail(id,{section=null,seriesFocus=false,actionFocus=null,justPublished=false}={}){const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`);let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;metric('view');const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
-    <div id="detail-actions"></div><div id="management"></div>`);
+async function detail(id,{section=null,seriesFocus=false,actionFocus=null,justPublished=false}={}){
+  const backOptions={returnLabel:activityReturn.label()};
+  const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`,backOptions);
+  let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`,backOptions);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;metric('view');const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
+    <div id="detail-actions"></div><div id="management"></div>`,backOptions);
   const actions=$('#detail-actions');
   if (host) {
     if(justPublished){
@@ -419,10 +430,10 @@ const profileUI=createProfile({
     if(state.view==='notifications')await inboxUI.preferences();
   },
 });
-const workspaceUI=createWorkspace({state,api,esc,date,detail,activityForm,navigate,toast,showFollows:()=>engagementUI.follows(),showCalendar:()=>communityUI.calendar(),downloadCalendar:(id,button)=>engagementUI.downloadCalendar(id,button),bindFavorites:root=>engagementUI.bindFavorites(root),rerun:async id=>{try{const a=await api('/activities/'+id);await activityForm(null,{seed:{...templateFields(a),start:'',end:'',deadline:''}});}catch(error){toast(error.message);}},showScanner:id=>eventsUI.scannerFor(id),showTicket:id=>eventsUI.ticketFor(id)});
+const workspaceUI=createWorkspace({state,api,esc,date,openActivity,activityForm,navigate,toast,showFollows:()=>engagementUI.follows(),showCalendar:()=>communityUI.calendar(),downloadCalendar:(id,button)=>engagementUI.downloadCalendar(id,button),bindFavorites:root=>engagementUI.bindFavorites(root),rerun:async id=>{try{const a=await api('/activities/'+id);await activityForm(null,{seed:{...templateFields(a),start:'',end:'',deadline:''}});}catch(error){toast(error.message);}},showScanner:id=>eventsUI.scannerFor(id),showTicket:id=>eventsUI.ticketFor(id)});
 const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,onDispose:interfaceUI.onDispose,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,showFavorites:async()=>{document.querySelector('#dialog').close();await navigate('dashboard',{workspaceTab:'favorites'});},refreshWorkspace:favoriteId=>state.view==='dashboard'?workspaceUI.show(undefined,favoriteId):Promise.resolve()});
 const eventsUI=createEventTools({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,onDispose:interfaceUI.onDispose,toast,detail,activityForm,refreshUnread});
-const inboxUI=createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect:interfaceUI.protect,openCases:()=>moderationUI.mine()});
+const inboxUI=createInbox({state,api,esc,date,modal,toast,openActivity,refreshUnread,protect:interfaceUI.protect,openCases:()=>moderationUI.mine()});
 const pollUnread=()=>{if(state.user&&!document.hidden)refreshUnread().catch(()=>inboxUI.disconnected());};
 setInterval(pollUnread,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollUnread();});

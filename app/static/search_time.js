@@ -26,9 +26,11 @@ export function bindSearchTime({form,state,esc,icon,apply}){
     node.innerHTML=text?`<div>${icon('clock')}<p><b>搜尋時段：${esc(text)}</b><span>臺北時間 · 顯示與此時段重疊的活動。</span></p></div><button type="button" class="text-link" id="clear-applied-time" aria-label="清除已套用的搜尋時段">清除時段 ${icon('arrow')}</button>`:'';
     const button=node.querySelector('#clear-applied-time');if(button)button.onclick=reset;
   }
-  function reset(){start.value='';end.value='';validate();apply();start.focus({preventScroll:true});}
+  function read(focus=false){if(!validate(focus))return false;state.from=start.value;state.to=end.value;renderApplied();validate();return true;}
+  function clearApplied(){start.value='';end.value='';read();}
+  function reset(){clearApplied();apply();start.focus({preventScroll:true});}
   clear.onclick=reset;
   start.addEventListener('input',()=>validate());end.addEventListener('input',()=>validate());
   validate();renderApplied();
-  return {read(focus=false){if(!validate(focus))return false;state.from=start.value;state.to=end.value;renderApplied();validate();return true;}};
+  return {read,clearApplied};
 }

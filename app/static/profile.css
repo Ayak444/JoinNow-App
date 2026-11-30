@@ -25,12 +25,12 @@
   margin:-8px 0 8px;
   background:var(--cream);
 }
-.dialog-head.with-profile-back {
+.dialog-head.with-return {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   row-gap:10px;
 }
-.dialog-head.with-profile-back > .profile-back {
+.dialog-head.with-return > .profile-back {
   grid-column:1/-1;
   justify-self:start;
 }

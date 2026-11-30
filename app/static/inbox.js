@@ -3,7 +3,7 @@ import {profilePageBack} from './interface.js';
 const kinds={all:'全部消息',application:'申請與審核',activity:'活動異動',reminder:'活動提醒',general:'其他消息'};
 const symbols={application:'people',activity:'compass',reminder:'clock',general:'spark'};
 
-export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread,protect,openCases}) {
+export function createInbox({state,api,esc,date,modal,toast,openActivity,refreshUnread,protect,openCases}) {
   let filter='all',kind='all',items=[],cursor=null,latest=0,generation=0,loading=false,owner=null,marking=false;
   const current=id=>state.view==='notifications'&&state.user?.id===id;
   const query=before=>new URLSearchParams({read:filter,kind,...(before?{before}:{}),limit:20});
@@ -55,8 +55,14 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
     document.querySelectorAll('[data-inbox-read]').forEach(b=>b.onclick=()=>{filter=b.dataset.inboxRead;show();});
     document.querySelectorAll('[data-inbox-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.inboxKind;show();});
     document.querySelectorAll('[data-notice-toggle]').forEach(b=>b.onclick=()=>toggle(Number(b.dataset.noticeToggle),b.dataset.read==='1'));
-    document.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=async()=>{try{if(b.dataset.case==='true')await openCases();else await detail(Number(b.dataset.activity));if(b.dataset.unread==='1')await toggle(Number(b.dataset.noticeOpen),true);}catch(e){toast(e.message);}});
-    document.querySelectorAll('[data-upcoming]').forEach(b=>b.onclick=()=>detail(Number(b.dataset.upcoming)).catch(e=>toast(e.message)));
+    document.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=async()=>{
+      try{
+        if(b.dataset.case==='true')await openCases();
+        else await openActivity(Number(b.dataset.activity),b);
+        if(b.dataset.unread==='1')await markOpenedRead(b);
+      }catch(e){toast(e.message);}
+    });
+    document.querySelectorAll('[data-upcoming]').forEach(b=>b.onclick=()=>openActivity(Number(b.dataset.upcoming),b).catch(e=>toast(e.message)));
     document.querySelector('#inbox-more')?.addEventListener('click',()=>show(true));
     if(restore){const target=document.querySelector(restore)||document.querySelector(`[data-inbox-read="${filter}"]`);target?.focus({preventScroll:true});}
     window.scrollTo({top:y,behavior:'instant'});
@@ -69,6 +75,23 @@ export function createInbox({state,api,esc,date,modal,toast,detail,refreshUnread
     }).join('');
   }
   async function toggle(id,read){try{await api('/notifications/'+id+'/read','POST',{read});await refreshUnread();await show();}catch(e){toast(e.message);}}
+  async function markOpenedRead(opener){
+    const id=Number(opener.dataset.noticeOpen),memberId=state.user?.id;
+    await api('/notifications/'+id+'/read','POST',{read:true});
+    if(state.user?.id!==memberId)return;
+    const item=items.find(notice=>notice.id===id);
+    if(item)item.read=true;
+    const row=document.querySelector(`[data-notice-open="${id}"]`)?.closest('.notice');
+    if(row){
+      row.classList.remove('notice-unread');
+      row.querySelector('.notice-dot')?.remove();
+      row.querySelector('[data-notice-open]').dataset.unread='0';
+      const toggleButton=row.querySelector('[data-notice-toggle]');
+      toggleButton.dataset.read='0';
+      toggleButton.textContent='標為未讀';
+    }
+    await refreshUnread();
+  }
   async function preferences(){
     const memberId=state.user?.id;
     try{
