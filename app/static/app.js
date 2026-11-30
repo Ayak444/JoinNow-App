@@ -80,6 +80,7 @@ async function auth(register=false,intent=null){if(authProtection.busy())return;
 async function navigate(view,{workspaceTab,fromProfile=false}={}){
   navigationRequested=true;if(['profile','security','email','sessions'].includes(view)&&state.view===view)return;
   if(!await profileUI.canLeave()||!await securityUI.canLeave()||!await recoveryUI.canLeave()||!await emailUI.canLeave()||!await sessionsUI.canLeave())return;
+  const previousFocus=document.activeElement;
   const changed=state.view!==view;state.view=view;
   state.notificationsFromProfile=view==='notifications'&&fromProfile;
   document.querySelectorAll('[data-view]').forEach(button=>{const active=button.dataset.view===view;button.classList.toggle('active',active);if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
@@ -94,7 +95,10 @@ async function navigate(view,{workspaceTab,fromProfile=false}={}){
     if(['profile','security','email','sessions'].includes(view)||state.notificationsFromProfile)window.scrollTo({top:0,behavior:'instant'});
   }
   if(view==='sessions')await sessionsUI.show();else if(view==='email')await emailUI.show();else if(view==='profile')await profileUI.show();else if(view==='security')await securityUI.show();else if(view==='dashboard')await workspaceUI.show(workspaceTab);else await notifications();
-  if(changed&&state.view===view&&!$('#dialog').open){const heading=$('#main h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+  const currentFocus=document.activeElement;
+  if(changed&&state.view===view&&!$('#dialog').open&&(currentFocus===document.body||currentFocus===previousFocus)){
+    const heading=$('#main h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+  }
 }
 $('#nav-publish').onclick=()=>activityForm();
 let discovery;

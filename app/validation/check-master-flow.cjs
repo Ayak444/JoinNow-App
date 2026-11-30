@@ -152,10 +152,21 @@ async function editSearch(page,title) {
           ['email','#email-change-form'],['security','#security-form'],
           ['sessions','#sessions-list'],['notifications','.inbox-page'],
         ]){
-          await page.locator(`#profile-${shortcut}`).click();
-          await page.locator(destination).waitFor();
-          await pageBack.press('Enter');
-          await profile.waitFor();
+          current=`profile settings return ${width}: ${shortcut}`;
+          let releaseStatus;
+          if(shortcut==='email'){
+            const pendingStatus=new Promise(resolve=>{releaseStatus=resolve;});
+            await page.route('**/api/email/status',async route=>{
+              await pendingStatus;
+              await route.continue();
+            },{times:1});
+          }
+          try{
+            await page.locator(`#profile-${shortcut}`).click();
+            await page.locator(destination).waitFor();
+            await pageBack.press('Enter');
+            await profile.waitFor();
+          }finally{releaseStatus?.();}
         }
         for(const shortcut of ['metrics','blocks']){
           await page.locator(`#profile-${shortcut}`).click();
