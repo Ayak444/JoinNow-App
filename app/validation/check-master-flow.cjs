@@ -142,9 +142,51 @@ async function editSearch(page,title) {
       if(width===1440)await drill(page,context,id,title,browser);
       if(width===768)await categoryFilter(page,width,title,id);
       if(width===1440||width===360){
-        current=`account export ${width}`;
+        current=`profile settings return ${width}`;
         if(await page.locator('#dialog[open]').count())await close(page);
         await page.locator('#profile-button').click();
+        const profile=page.locator('#profile-settings');
+        const pageBack=page.locator('#main [data-profile-back]');
+        const dialogBack=page.locator('#dialog [data-profile-back]');
+        for(const [shortcut,destination] of [
+          ['email','#email-change-form'],['security','#security-form'],
+          ['sessions','#sessions-list'],['notifications','.inbox-page'],
+        ]){
+          current=`profile settings return ${width}: ${shortcut}`;
+          let releaseStatus;
+          if(shortcut==='email'){
+            const pendingStatus=new Promise(resolve=>{releaseStatus=resolve;});
+            await page.route('**/api/email/status',async route=>{
+              await pendingStatus;
+              await route.continue();
+            },{times:1});
+          }
+          try{
+            await page.locator(`#profile-${shortcut}`).click();
+            await page.locator(destination).waitFor();
+            await pageBack.press('Enter');
+            await profile.waitFor();
+          }finally{releaseStatus?.();}
+        }
+        for(const shortcut of ['metrics','blocks']){
+          await page.locator(`#profile-${shortcut}`).click();
+          await dialogBack.click();
+          await page.locator('#dialog[open]').waitFor({state:'hidden'});
+          assert(await profile.isVisible());
+        }
+        await page.locator('#profile-reminders').click();
+        const reminders=page.locator('#notification-settings');
+        const startReminders=reminders.locator('[name=start_reminders]');
+        await startReminders.setChecked(!await startReminders.isChecked());
+        await dialogBack.click();
+        await page.locator('#confirmation-cancel').click();
+        assert(await reminders.isVisible());
+        await dialogBack.click();
+        await page.locator('#confirmation-confirm').click();
+        await profile.waitFor();
+        report.scenarios.push({width,flow:'帳號設定與通知可返回個人設定，提醒保留未儲存確認',verified:true});
+
+        current=`account export ${width}`;
         const download=page.waitForEvent('download');
         await page.getByRole('button',{name:'下載我的資料'}).click();
         const file=await download;

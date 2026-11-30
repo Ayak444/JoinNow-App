@@ -1,13 +1,18 @@
 /** Shared presentation states; all actions remain explicit user decisions. */
+export const profileBackButton='<button type="button" class="btn outline profile-back" data-profile-back><span aria-hidden="true">←</span> 返回個人設定</button>';
+
 export function createInterface({esc,icon,toast}){
   const dialog=document.querySelector('#dialog');
   let version=0,guard=null,dirty=null,closing=false,dispose=null;
   function cleanup(){const callback=dispose;dispose=null;if(callback)callback();}
-  function modal(title,body){
+  function modal(title,body,{backToProfile=false,onBack}={}){
     cleanup();
     version++;guard=null;dirty=null;
-    document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${body}</div>`;
+    document.querySelector('#dialog-content').innerHTML=`<div class="dialog-head"><h2 id="dialog-title" tabindex="-1">${esc(title)}</h2><button type="button" class="close" aria-label="關閉視窗">×</button></div><div class="dialog-body">${backToProfile?profileBackButton:''}${body}</div>`;
     dialog.querySelector('.close').onclick=requestClose;
+    if(backToProfile)dialog.querySelector('[data-profile-back]').onclick=async()=>{
+      if(await requestClose())await onBack?.();
+    };
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;document.querySelector('#dialog-title').focus({preventScroll:true});
     return version;

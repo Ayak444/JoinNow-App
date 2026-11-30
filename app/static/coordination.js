@@ -60,12 +60,12 @@ export function validatedSlots(root){
 }
 export function coordination({state,api,modal,detail,date,esc,submit,toast,confirm,isCurrent}){
   async function blocks(){
-    const t=modal('已封鎖的使用者','<div id="blocked-list" aria-live="polite">正在載入…</div>');
+    const t=modal('已封鎖的使用者','<div id="blocked-list" aria-live="polite">正在載入…</div>',{backToProfile:true});
     try{
       const {items}=await api('/blocks');if(!isCurrent(t))return;
       const root=el('#blocked-list');
       root.innerHTML=items.length?items.map(x=>`<p class="review-row"><b>${esc(x.name)}</b><button class="btn outline" data-unblock="${x.id}">解除封鎖</button></p>`).join(''):'<p>目前沒有已封鎖的使用者。</p>';
-      root.onclick=async e=>{const b=e.target.closest('[data-unblock]');if(b)try{await api('/blocks/'+b.dataset.unblock+'/remove','POST',{});await blocks();}catch(err){toast(err.message);}};
+      root.onclick=async e=>{const b=e.target.closest('[data-unblock]');if(b)try{await api('/blocks/'+b.dataset.unblock+'/remove','POST',{});if(isCurrent(t))await blocks();}catch(err){toast(err.message);}};
     }catch(e){if(isCurrent(t))el('#blocked-list').textContent=e.message;}
   }
   async function poll(a,host){
@@ -161,19 +161,19 @@ export function coordination({state,api,modal,detail,date,esc,submit,toast,confi
     }
   }
   function metricsPreference(){
-    modal('使用統計與隱私',`<form id="metrics-form"><label class="check"><input name="enabled" type="checkbox" ${state.metrics?'checked':''}>允許分享基本使用統計</label>
+    const ticket=modal('使用統計與隱私',`<form id="metrics-form"><label class="check"><input name="enabled" type="checkbox" ${state.metrics?'checked':''}>允許分享基本使用統計</label>
       <p class="help">彙整登入後的頁面與操作次數，以及發布所需時間區間。統計保留 30 天，表單文字、搜尋字詞、位置、信箱和檢舉內容皆不納入。停用後即停止收集。</p>
-      <p class="form-error" role="alert"></p><button type="submit" class="btn primary">儲存偏好</button></form>`);
+      <p class="form-error" role="alert"></p><button type="submit" class="btn primary">儲存偏好</button></form>`,{backToProfile:true});
     const form=el('#metrics-form');
     submit(form,async()=>{
       const {enabled}=await api('/metrics/settings','PATCH',{enabled:form.elements.enabled.checked});
       state.metrics=enabled;
       toast('使用統計偏好已儲存');
-      el('#dialog').close();
+      if(isCurrent(ticket))el('#dialog').close();
     });
   }
   async function metricsAdmin(){
-    const ticket=modal('營運統計','<div id="metrics-overview" aria-live="polite">正在載入…</div>');
+    const ticket=modal('營運統計','<div id="metrics-overview" aria-live="polite">正在載入…</div>',{backToProfile:true});
     try{
       const s=await api('/metrics/admin');if(!isCurrent(ticket))return;
       const totals={};for(const row of s.daily)totals[row.event]=(totals[row.event]||0)+row.total;
