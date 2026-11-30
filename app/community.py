@@ -8,6 +8,8 @@ from interactions import blocked
 
 
 UNHANDLED=object()
+VISIBLE_MESSAGE = """NOT EXISTS(SELECT 1 FROM member_blocks b WHERE
+    (b.owner_id=? AND b.target_id=m.member_id) OR (b.target_id=? AND b.owner_id=m.member_id))"""
 
 
 def conflicts(db, activity, uid):
@@ -36,9 +38,8 @@ def calendar(db, member, value, current):
 def messages(db, aid, before, viewer):
     if before is not None and (not before.isdigit() or not 0<int(before)<2147483648):
         raise EngagementError('聊天分頁值無效。')
-    query="""SELECT m.*,u.name FROM activity_messages m JOIN members u ON u.id=m.member_id
-        WHERE m.activity_id=? AND NOT EXISTS(SELECT 1 FROM member_blocks b WHERE
-          (b.owner_id=? AND b.target_id=m.member_id) OR (b.target_id=? AND b.owner_id=m.member_id))"""
+    query=f"""SELECT m.*,u.name FROM activity_messages m JOIN members u ON u.id=m.member_id
+        WHERE m.activity_id=? AND {VISIBLE_MESSAGE}"""
     args=[aid,viewer,viewer]
     if before:
         query+=' AND m.id<?'
@@ -48,6 +49,22 @@ def messages(db, aid, before, viewer):
     return {'messages':[dict(row) for row in reversed(rows[:40])],
             'pinned':dict(pinned) if pinned else None,
             'next_before':rows[39]['id'] if len(rows)>40 else None}
+
+
+def latest_announcements(db, activity_ids, viewer):
+    """Read one visible announcement per activity for the viewer's active plans."""
+    if not activity_ids:
+        return {}
+    marks=','.join('?' for _ in activity_ids)
+    rows=db.execute(f"""SELECT a.id activity_id,latest.body,latest.created FROM activities a
+        JOIN activity_messages latest ON latest.id=(
+            SELECT m.id FROM activity_messages m
+            WHERE m.activity_id=a.id AND m.kind='announcement' AND {VISIBLE_MESSAGE}
+            ORDER BY m.id DESC LIMIT 1)
+        WHERE a.id IN ({marks}) AND (a.host_id=? OR EXISTS(
+            SELECT 1 FROM participations p WHERE p.activity_id=a.id AND p.member_id=? AND p.status='ACTIVE'
+        ))""", (viewer,viewer,*activity_ids,viewer,viewer))
+    return {row['activity_id']:{'body':row['body'],'created':row['created']} for row in rows}
 
 
 def route(db,path,method,data,user,current,activity,notify,q):
