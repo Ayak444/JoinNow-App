@@ -18,13 +18,27 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     await track(page,host);
     page.setDefaultTimeout(8000);
     const activate=element=>touch?element.tap():element.click();
-    const scrollAndRecord=async locator=>{
-      await locator.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-      return page.evaluate(()=>window.scrollY);
+    const activateInPlace=async element=>{
+      if(!touch)return element.click();
+      const box=await element.boundingBox();
+      assert(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height);
+      await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
     };
-    const expectOrigin=async (selector,y)=>{
+    const scrollAndRecord=async locator=>{
+      return locator.evaluate(async el=>{
+        el.scrollIntoView({block:'center',behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return window.scrollY;
+      });
+    };
+    const expectOrigin=async (selector,y,savedY=y)=>{
       await page.locator('#dialog[open]').waitFor({state:'hidden'});
-      await page.waitForFunction(({selector,y})=>document.activeElement===document.querySelector(selector)&&Math.abs(window.scrollY-y)<=1,{selector,y});
+      try{
+        await page.waitForFunction(({selector,y})=>!history.state?.joinnowActivityDetail&&document.activeElement===document.querySelector(selector)&&Math.abs(window.scrollY-y)<=1,{selector,y});
+      }catch(error){
+        const observed=await page.evaluate(selector=>({y:window.scrollY,focused:document.activeElement===document.querySelector(selector),view:document.querySelector('.nav-link.active')?.dataset.view}),selector);
+        throw new Error(`Expected return to ${selector} at scroll position ${y} (saved ${savedY}), observed ${JSON.stringify(observed)}`,{cause:error});
+      }
     };
 
     step('mobile search chips remove one active condition');
@@ -62,10 +76,11 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     const triggerSelector=`#cards .title-link[data-detail="${id}"]`;
     const trigger=page.locator(triggerSelector);
     const listY=await scrollAndRecord(trigger);
-    await activate(trigger);
+    await activateInPlace(trigger);
     await page.locator('.detail-title').waitFor();
+    const savedY=await page.evaluate(()=>history.state?.joinnowActivityDetail?.y);
     await page.goBack();
-    await expectOrigin(triggerSelector,listY);
+    await expectOrigin(triggerSelector,listY,savedY);
     assert.equal(await cards.count(),loaded);
     assert.equal(await page.locator('#search-q').inputValue(),name);
     await page.goForward();
@@ -75,7 +90,7 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     assert.equal(await cards.count(),loaded);
 
     step('mobile browser back protects unsaved activity edits');
-    await activate(trigger);
+    await activateInPlace(trigger);
     await activate(page.locator('#edit-activity'));
     const description=element(page,'description');
     await description.fill('不儲存的手機驗收修改');
@@ -99,7 +114,7 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     const noticeId=await older.getAttribute('data-notice-open');
     const noticeSelector=`#inbox-list [data-notice-open="${noticeId}"]`;
     const noticeY=await scrollAndRecord(older);
-    await activate(older);
+    await activateInPlace(older);
     await page.locator('.detail-title').waitFor();
     await page.locator(`${noticeSelector}[data-unread="0"]`).waitFor({state:'attached'});
     await activate(page.getByRole('button',{name:'返回通知中心'}));

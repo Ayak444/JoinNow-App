@@ -28,7 +28,7 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
     });
   }
 
-  dialog.addEventListener('close',()=>{
+  function finish(){
     if(dialog.open||!active)return;
     const source=active;
     active=null;
@@ -36,7 +36,8 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
       returning=source;
       history.back();
     }else restore(source);
-  });
+  }
+  dialog.addEventListener('close',finish);
 
   window.addEventListener('popstate',async event=>{
     const marker=event.state?.[entryKey];
@@ -48,7 +49,8 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
       if(!dialog.open||marker?.key===active.marker.key)return;
       const source=active;
       const closed=await requestClose();
-      if(closed===false&&dialog.open&&active===source)push(source.marker);
+      if(closed===true)finish();
+      else if(dialog.open&&active===source&&history.state?.[entryKey]?.key!==source.marker.key)push(source.marker);
       return;
     }
     if(!marker||dialog.open||marker.view!==getView())return;
@@ -58,5 +60,5 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
     openDetail(marker.id).catch(onError);
   });
 
-  return {remember,label:()=>returnLabels[active?.marker.view||getView()]||returnLabels.explore};
+  return {remember,label:()=>returnLabels[active?.marker.view||getView()]||'返回原頁'};
 }

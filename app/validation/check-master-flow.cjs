@@ -82,7 +82,7 @@ async function editSearch(page,title) {
         await context.close();
         continue;
       }
-      await page.goto(base);
+      await page.goto(base,{waitUntil:'domcontentloaded'});
       await page.locator('#cards .card').first().waitFor();
       await screenshot(page,width,'home');
       const started=Date.now();
