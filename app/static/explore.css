@@ -1,0 +1,122 @@
+.hero .hero-copy, .hero .connection-art { animation:none; }
+.hero .connection-art { min-width:0; }
+.hero #hero-featured[data-card-detail] {
+  top:18%;
+  left:6%;
+  width:min(78%, 320px);
+  max-width:none;
+  padding:0;
+  transform:none;
+  z-index:1;
+}
+.hero-featured-link {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:center;
+  gap:5px 12px;
+  width:100%;
+  padding:16px 18px;
+  border:0;
+  border-radius:inherit;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+}
+.hero-featured-link:hover { background:var(--green-deep); }
+.hero-featured-link:focus-visible { outline:2px solid var(--white); outline-offset:-4px; }
+.hero-featured-link > strong {
+  grid-column:1;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  font-size:clamp(15px, 2vw, 21px);
+  line-height:1.35;
+}
+.hero-featured-label { grid-column:1; color:#e1ebcf; font-size:11px; font-weight:700; }
+.hero-featured-meta { grid-column:1; color:#e1ebcf; font-size:11px; line-height:1.4; }
+.hero-featured-arrow {
+  grid-area:1 / 2 / span 3;
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border:1px solid #e1ebcf70;
+  border-radius:50%;
+}
+
+.discovery { --search-dock-padding:26px; --search-dock-offset:76px; }
+.discovery .search-panel { display:contents; }
+.search-dock { position:sticky; top:0; z-index:3; pointer-events:none; }
+.search-dock .search-row {
+  position:relative;
+  min-height:80px;
+  padding:12px var(--search-dock-padding);
+  align-items:center;
+  isolation:isolate;
+}
+.search-dock .search-row::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border:1px solid var(--line);
+  border-bottom:0;
+  border-radius:12px 12px 0 0;
+  background:var(--white);
+  transform-origin:top;
+  transition:transform 200ms var(--ease), border-radius 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.search-dock .search-row > * { pointer-events:auto; transition:transform 200ms var(--ease); }
+.search-dock.is-docked .search-row::before {
+  border-bottom:1px solid var(--line);
+  border-radius:0 0 12px 12px;
+  box-shadow:0 8px 20px #17372d16;
+  transform:scaleY(.76);
+}
+.search-dock.is-docked .search-row > * { transform:translateY(-9px); }
+.search-dock .search-row .btn { min-height:44px; gap:0; white-space:nowrap; }
+.search-dock .search-filters-link { gap:6px; }
+.search-dock .search-filters-link .icon { width:15px; height:15px; }
+.search-options {
+  padding:0 var(--search-dock-padding) 14px;
+  margin-bottom:20px;
+  border:1px solid var(--line);
+  border-top:0;
+  border-radius:0 0 12px 12px;
+  background:var(--white);
+}
+.search-options .discovery-primary-filters { margin-top:0; }
+.discovery :is(.search-options, .all-activities, .search-options :is(input, select, button, summary), .all-activities :is(button, select)) {
+  scroll-margin-block-start:var(--search-dock-offset);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .hero-intro .hero-copy > :is(.eyebrow, h1, .subtitle, .hero-actions),
+  .hero-intro .connection-art, .hero #hero-featured.is-revealed {
+    animation:explore-reveal 420ms var(--ease) backwards;
+  }
+  .hero-intro .hero-copy > h1 { animation-delay:45ms; }
+  .hero-intro .hero-copy > .subtitle { animation-delay:105ms; }
+  .hero-intro .hero-copy > .hero-actions { animation-delay:145ms; }
+  .hero-intro .connection-art { animation-delay:125ms; }
+  .hero-intro #hero-featured.is-revealed { animation-delay:190ms; }
+  .hero #hero-featured:focus-within, .hero-intro .hero-actions:focus-within { animation:none; }
+}
+@keyframes explore-reveal {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@media (max-width:760px) {
+  .hero .connection-art { width:100%; min-height:182px; }
+  .hero-featured-link { padding:12px 13px; }
+  .discovery { --search-dock-padding:12px; --search-dock-offset:66px; }
+  .search-dock .search-row { min-height:72px; gap:7px; }
+  .search-dock.is-docked .search-row::before { transform:scaleY(.8); }
+  .search-dock.is-docked .search-row > * { transform:translateY(-7px); }
+  .search-dock .search-row .btn { padding-inline:9px; }
+  .search-dock .search-input input { font-size:16px; }
+  .search-dock .search-label-long { display:none; }
+}

@@ -269,6 +269,8 @@ async function editSearch(page,title) {
       current='V3 協調、圖片、封鎖、回饋與私人證據';
       await require('./check-coordination.cjs')({browser,base,call,track,report,openQuick,screenshot});
       await require('./check-activity-return.cjs')({browser,hostStorage,touch:engine!==firefox,base,call,track,editSearch,element,password,report,step:name=>{current=name;}});
+      current='mobile explore reveal and sticky search';
+      await require('./check-explore-reveal.cjs')({browser,base,touch:engine!==firefox,track,report});
       current='mobile departure card and grouped settings';
       await require('./check-departure.cjs')({browser,hostStorage,touch:engine!==firefox,base,call,track,screenshot,password,report});
     }
