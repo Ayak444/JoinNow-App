@@ -19,10 +19,10 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     page.setDefaultTimeout(8000);
     const activate=element=>touch?element.tap():element.click();
     const activateInPlace=async element=>{
-      if(!touch)return element.click();
       const box=await element.boundingBox();
       assert(box&&box.y>=0&&box.y+box.height<=page.viewportSize().height);
-      await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      if(touch)await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      else await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
     };
     const scrollAndRecord=async locator=>{
       return locator.evaluate(async el=>{
@@ -43,9 +43,14 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
 
     step('mobile search chips remove one active condition');
     await page.goto(base);
+    await editSearch(page,name);
+    const filterTrigger=page.getByRole('button',{name:'篩選',exact:true});
+    const openFilters=()=>activate(filterTrigger);
+    const applyFilters=()=>activate(page.getByRole('button',{name:'套用篩選'}));
+    await openFilters();
     await page.locator('#search-form [name=category]').selectOption('其他');
     await page.locator('#search-form [name=location]').fill('沒有符合的隔離地點');
-    await editSearch(page,name);
+    await applyFilters();
     await page.locator('#cards .empty').waitFor();
     const locationChip=page.locator('#filter-summary [data-filter-remove=location]');
     assert(await locationChip.evaluate(button=>button.offsetHeight>=44));
@@ -56,8 +61,10 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     assert.equal(await page.locator('[name=category]').inputValue(),'其他');
     assert.equal(await page.locator('#search-form [name=location]').inputValue(),'');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await openFilters();
     await page.locator('#search-form [name=location]').fill('另一個沒有結果的地點');
-    await editSearch(page,name);
+    await applyFilters();
+    await page.locator('#filter-sheet[open]').waitFor({state:'hidden'});
     await activate(page.locator('#cards [data-filter-remove=location]'));
     await page.locator('#cards .card').first().waitFor();
     assert.equal(await locationChip.count(),0);
@@ -71,6 +78,19 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     await activate(page.locator('#activities-more'));
     await page.waitForFunction(()=>document.querySelectorAll('#cards .card').length>12);
     const cards=page.locator('#cards .card');
+    const browsingY=await scrollAndRecord(cards.nth(5));
+    await activateInPlace(filterTrigger);
+    await page.locator('#filter-sheet [name=location]').fill(activity.location);
+    await applyFilters();
+    await page.waitForFunction(()=>document.querySelector('#filter-summary [data-filter-remove=location]')&&!document.querySelector('#cards[aria-busy]'));
+    const observed=await page.evaluate(()=>scrollY);
+    assert(Math.abs(observed-browsingY)<=1,JSON.stringify({browsingY,observed}));
+    await locationChip.evaluate(el=>{el.parentElement.scrollLeft=el.parentElement.scrollWidth;});
+    await activateInPlace(locationChip);
+    await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
+    assert(Math.abs(await page.evaluate(()=>window.scrollY)-browsingY)<=1);
+    await activate(page.locator('#activities-more'));
+    await page.waitForFunction(()=>document.querySelectorAll('#cards .card').length>12);
     const loaded=await cards.count();
     const id=await cards.last().getAttribute('data-card-detail');
     const triggerSelector=`#cards .title-link[data-detail="${id}"]`;

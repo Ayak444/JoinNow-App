@@ -500,8 +500,11 @@ async function categoryFilter(page,width,title,id) {
 async function feedbackFlow(page, context, width){
   current='上方發布入口、縣市地標、常用座標、24 小時制與圖卡';
   await page.goto(base);
-  await page.locator('#reset').click();
-  await page.locator('#cards .card').first().waitFor();
+  await page.locator('#cards .card, #cards .empty').first().waitFor();
+  if(await page.locator('#reset').isVisible()){
+    await page.locator('#reset').click();
+    await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
+  }
   const art=page.locator('#cards .card-art').first();
   await art.scrollIntoViewIfNeeded();
   const iconBox=await art.locator('.category-art').boundingBox();
