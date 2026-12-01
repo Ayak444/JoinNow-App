@@ -100,7 +100,7 @@ def mark_read(db, aid, viewer, message_id):
     state=chat_state(db,aid,viewer)
     if not state['unread']:
         cleared=db.execute("""UPDATE notifications SET read=1
-            WHERE member_id=? AND activity_id=? AND read=0 AND event_key LIKE 'chat:%'""",(viewer,aid))
+            WHERE member_id=? AND activity_id=? AND read=0 AND event_key LIKE ?""",(viewer,aid,'chat:%'))
         state['notifications_changed']=bool(cleared.rowcount)
     return state
 
@@ -231,7 +231,7 @@ def route(db,path,method,data,user,current,activity,notify,q):
             LEFT JOIN activity_chat_state s ON s.activity_id=p.activity_id AND s.member_id=p.member_id
             WHERE p.activity_id=? AND p.status='ACTIVE' AND p.member_id<>? AND COALESCE(s.announcements_only,0)=0
             AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.member_id=p.member_id AND n.activity_id=p.activity_id
-                AND n.read=0 AND n.event_key LIKE 'chat:%')""",(a['id'],member))
+                AND n.read=0 AND n.event_key LIKE ?)""",(a['id'],member,'chat:%'))
         for p in recipients.fetchall():
             if not blocked(db,member,p['member_id']):
                 notify(db,p['member_id'],a['id'],f'「{a["title"]}」有新聊天室訊息。',
