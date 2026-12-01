@@ -58,7 +58,7 @@ export function createInbox({state,api,esc,date,modal,toast,openActivity,refresh
     document.querySelectorAll('[data-notice-open]').forEach(b=>b.onclick=async()=>{
       try{
         if(b.dataset.case==='true')await openCases();
-        else await openActivity(Number(b.dataset.activity),b);
+        else await openActivity(Number(b.dataset.activity),b,{chatFocus:b.dataset.chat==='true'});
         if(b.dataset.unread==='1')await markOpenedRead(b);
       }catch(e){toast(e.message);}
     });
@@ -71,7 +71,10 @@ export function createInbox({state,api,esc,date,modal,toast,openActivity,refresh
     let day='';return items.map(n=>{
       const group=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric'}).format(new Date(n.created));
       const heading=group!==day?`<h2 class="inbox-day">${esc(group)}</h2>`:'';day=group;
-      return `${heading}<article class="notice ${n.read?'':'notice-unread'}"><div class="notice-icon">${icon(symbols[n.kind]||'spark')}</div><div class="notice-body"><div class="notice-meta"><span>${kinds[n.kind]||'其他消息'}</span><time datetime="${esc(n.created)}">${esc(date(n.created))}</time>${n.read?'':'<span class="notice-dot" aria-label="未讀"></span>'}</div><h3>${esc(n.text)}</h3><p class="notice-context">${esc(n.activity_title)} · ${esc(date(n.activity_start))}</p>${n.outdated?'<p class="notice-outdated">這是先前的提醒，活動時間或參與狀態可能已變更，請以詳情為準。</p>':''}<div class="notice-actions"><button class="text-link" data-notice-open="${n.id}" data-activity="${n.activity_id}" data-case="${n.event_key?.startsWith('moderation:')||false}" data-unread="${n.read?0:1}">${n.event_key?.startsWith('moderation:')?'查看檢舉與申訴':n.kind==='application'?'查看報名與活動':'查看活動詳情'} ${icon('arrow')}</button><button class="notice-toggle" data-notice-toggle="${n.id}" data-read="${n.read?0:1}">${n.read?'標為未讀':'標為已讀'}</button></div></div></article>`;
+      const moderation=n.event_key?.startsWith('moderation:')||false;
+      const chat=/^(chat|announcement):/.test(n.event_key||'');
+      const action=moderation?'查看檢舉與申訴':chat?'開啟活動聊天室':n.kind==='application'?'查看報名與活動':'查看活動詳情';
+      return `${heading}<article class="notice ${n.read?'':'notice-unread'}"><div class="notice-icon">${icon(chat?'chat':symbols[n.kind]||'spark')}</div><div class="notice-body"><div class="notice-meta"><span>${kinds[n.kind]||'其他消息'}</span><time datetime="${esc(n.created)}">${esc(date(n.created))}</time>${n.read?'':'<span class="notice-dot" aria-label="未讀"></span>'}</div><h3>${esc(n.text)}</h3><p class="notice-context">${esc(n.activity_title)} · ${esc(date(n.activity_start))}</p>${n.outdated?'<p class="notice-outdated">這是先前的提醒，活動時間或參與狀態可能已變更，請以詳情為準。</p>':''}<div class="notice-actions"><button class="text-link" data-notice-open="${n.id}" data-activity="${n.activity_id}" data-case="${moderation}" data-chat="${chat}" data-unread="${n.read?0:1}">${action} ${icon('arrow')}</button><button class="notice-toggle" data-notice-toggle="${n.id}" data-read="${n.read?0:1}">${n.read?'標為未讀':'標為已讀'}</button></div></div></article>`;
     }).join('');
   }
   async function toggle(id,read){try{await api('/notifications/'+id+'/read','POST',{read});await refreshUnread();await show();}catch(e){toast(e.message);}}

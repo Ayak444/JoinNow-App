@@ -1,6 +1,6 @@
 import {mountFormTime} from './form_time.js';
 import {coordination,imageField,readImage,slotEditor,slotPanel,validatedSlots} from './coordination.js';
-import {quickLayout,quickToolbar,mountQuickComposer,quickSnapshot,quickEditor,templateFields} from './quick_create.js';
+import {activityCardInputs,quickLayout,quickToolbar,mountQuickComposer,quickSnapshot,quickEditor,templateFields} from './quick_create.js';
 import {createCommunity} from './community.js';
 import {createModeration} from './moderation.js';
 import {mountHostFlow,jumpManagement} from './host_flow.js';
@@ -16,13 +16,13 @@ import {createRecovery} from './recovery.js';
 import {createSecurity} from './security.js';
 import {createProfile} from './profile.js';
 import {createWorkspace} from './workspace.js';
-import { createDiscovery, icon } from './discovery.js';
+import { createDiscovery, icon, activityFee } from './discovery.js';
 import { draftPanel, mountDraftAssistant } from './drafting.js';
 import { createInbox } from './inbox.js';
 import {createActivityReturn} from './activity_return.js';
 const $ = (s, root = document) => root.querySelector(s);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const state = {user:null, categories:[], view:'explore', category:'', urgency:'', q:'', location:'', format:'', searchAdvanced:false, date:'', from:'', to:'', min_remaining:'', open:true, sort:'time',origin:null,radius:'',include_online:true};
+const state = {user:null, categories:[], view:'explore', category:'', urgency:'', q:'', location:'', format:'', searchAdvanced:false,weekly_available:false, date:'', from:'', to:'', min_remaining:'', open:true, sort:'time',origin:null,radius:'',include_online:true};
 const icons = {'運動健身':'🏸','學習共創':'✎','戶外探索':'⛰','遊戲娛樂':'♟','生活休閒':'☕','其他':'✦'};
 const urgency = {urgent:'即時揪團',soon:'近期活動',long:'長期夥伴'};
 const statusText = {PENDING:'等待審核',ACCEPTED:'申請通過',REJECTED:'已婉拒',ACTIVE:'參與中',LEFT:'已退出',REMOVED:'已移除',OPEN:'招募中',CLOSED:'停止招募',CANCELLED:'活動已取消',COMPLETED:'活動完成'};
@@ -113,13 +113,26 @@ $('#nav-publish').onclick=()=>activityForm();
 let discovery;
 function card(a,index){return discovery.card(a,index);}
 async function explore(){return discovery.explore();}
-async function loadCards(){return discovery.loadCards();}
-async function detail(id,{section=null,seriesFocus=false,actionFocus=null,justPublished=false}={}){
+function refreshToday(){
+  const today=$('#today-activity');
+  if(today)workspaceUI.mountToday(today);
+}
+async function loadCards(){
+  refreshToday();
+  return discovery.loadCards();
+}
+async function detail(id,{section=null,seriesFocus=false,actionFocus=null,justPublished=false,chatFocus=false}={}){
   const backOptions={returnLabel:activityReturn.label(),activityCard:()=>activityReturn.card(id)};
   const ticket=modal('活動詳情',`<div class="detail-loading" role="status"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h3>正在接上這個好計畫…</h3><p>活動資訊與夥伴的進度，馬上就好。</p></div>`,backOptions);
-  let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`,backOptions);$('#detail-retry').onclick=()=>detail(id);}return;}if(!interfaceUI.isCurrent(ticket))return;metric('view');const host=state.user?.id===a.host_id;const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span></div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
+  let a;try{a=await api('/activities/'+id+discovery.originQuery());}catch(error){if(interfaceUI.isCurrent(ticket)){modal('暫時無法開啟活動',`<div class="detail-loading"><h3>這個計畫，稍後再接續。</h3><p role="alert">${esc(error.message)}</p><button type="button" class="btn primary" id="detail-retry">重新載入 ${icon('arrow')}</button></div>`,backOptions);$('#detail-retry').onclick=()=>detail(id,{chatFocus});}return;}if(!interfaceUI.isCurrent(ticket))return;metric('view');const host=state.user?.id===a.host_id;if(chatFocus&&(host||a.my_participation)){communityUI.chat(a,host);return;}const fee=activityFee(a.fee_per_person);const pending=a.my_applications.some(j=>j.status==='PENDING');modal('活動詳情',`<span class="badge ${a.urgency}">${urgency[a.urgency]}</span> ${a.rescheduled_at?'<span class="badge neutral">時間已改期</span> ':''}<span class="badge neutral">${statusText[a.status]}${a.remaining===0?' · 額滿':''}</span><h2 class="detail-title">${esc(a.title)}</h2><p class="help">${icons[a.category]} ${esc(a.category)} · 由 ${esc(a.host_name)} 發起</p><div class="detail-meta"><span>◷ ${a.start?`${esc(date(a.start))}<br>至 ${esc(date(a.end))}`:'時間待協調'}</span><span>⌖ ${esc(a.location)}<br><small>${esc(discovery.distanceLabel(a))}</small></span><span>♧ ${a.confirmed} / ${a.capacity} 人（含發起人）</span><span>${a.start?'報名截止':'邀約截止'}：${esc(date(a.deadline))}</span>${fee?`<span class="detail-fee"><b>${fee}</b></span>`:''}</div><div class="detail-section"><h3>關於這場活動</h3><p>${esc(a.description)}</p><h3>參與條件</h3><p>${esc(a.conditions||'沒有額外條件，帶著好心情來吧。')}</p><h3>一起出發的夥伴</h3>${a.members.map(m=>`<span class="member-chip">${esc(m.name)}${m.role==='HOST'?' · 發起人':''}</span>`).join('')}</div>${a.status==='CANCELLED'?`<p class="copy-notice">活動已取消。${a.cancellation_reason?' '+esc(a.cancellation_reason):''}</p>`:''}
     <div id="detail-actions"></div><div id="management"></div>`,backOptions);
   const actions=$('#detail-actions');
+  if(a.beginner_friendly||a.equipment||a.fee_details){
+    $('.detail-section').insertAdjacentHTML('afterbegin',`<dl class="detail-preparation">
+      ${a.beginner_friendly?'<div><dt>參與程度</dt><dd>新手友善</dd></div>':''}
+      ${a.equipment?`<div><dt>裝備</dt><dd>${esc(a.equipment)}</dd></div>`:''}
+      ${a.fee_details?`<div><dt>費用說明</dt><dd>${esc(a.fee_details)}</dd></div>`:''}</dl>`);
+  }
   if (host) {
     if(justPublished){
       actions.insertAdjacentHTML('beforebegin','<div class="quick-notice"><strong>活動已發布</strong> · 可分享連結邀請夥伴。</div>');
@@ -146,7 +159,7 @@ async function detail(id,{section=null,seriesFocus=false,actionFocus=null,justPu
     });$('#edit-activity').onclick=()=>activityForm(a);$('#toggle-status').onclick=()=>changeActivity(a.id,{status:a.status==='OPEN'?'CLOSED':'OPEN'},$('#toggle-status'));$('#complete').onclick=async()=>{if(await interfaceUI.confirm({title:'讓這個好計畫，好好完成。',message:'確認完成後會保留參與紀錄，活動將無法再修改。請先確認夥伴的參與與審核都已整理好。',confirmLabel:'確認完成活動',cancelLabel:'回到活動'}))changeActivity(a.id,{status:'COMPLETED'},$('#complete'))};renderManagement(a)}
   else if(a.my_participation){actions.innerHTML=`<p class="badge">你已加入這場活動</p><button class="btn danger" id="leave" ${a.status==='COMPLETED'?'disabled':''}>退出活動</button>`;$('#leave').onclick=async()=>{if(await interfaceUI.confirm({title:'這次先不參加了嗎？',message:'退出後會釋出名額並保留紀錄。'+(a.start&&Date.now()>=Date.parse(a.start)-a.cancel_notice_minutes*60000?'這次會記為臨時取消。':''),confirmLabel:'確認退出活動',cancelLabel:'繼續參加',danger:true}))mutate(`/participations/${a.my_participation.id}/leave`,{},()=>detail(id),$('#leave'))}}
   else if(pending)actions.innerHTML='<div class="sidebox">申請已送出，等待發起人審核。待審申請不占正式名額。</div>';
-  else if(a.joinable){actions.innerHTML=`<form id="apply-form"><p class="help">${a.approval_required?'發起人核准後才算正式加入。':'報名成功即保留名額，可在我的活動管理。'}</p><details class="optional-message"><summary>向發起人打聲招呼（選填）</summary><label class="field"><span class="sr-only">申請留言</span><textarea name="message" maxlength="1000" placeholder="分享一下你的經驗，或想參加的原因…"></textarea></label></details><p class="form-error" role="alert"></p><div class="form-actions"><button class="btn primary" type="submit">${a.approval_required?'申請加入':'確認報名'} ↗</button></div></form>`;submit($('#apply-form'),async data=>{if(!state.user){auth(false,{activityId:id,message:data.message});return}metric('join_click');const result=await api(`/activities/${id}/apply`,'POST',data);await detail(id);toast(result.joined?'已成功報名，可以在我的活動查看':'申請已送出，等待發起人確認')})}
+  else if(a.joinable){actions.innerHTML=`<form id="apply-form"><p class="help">${a.approval_required?'發起人核准後才算正式加入。':'報名成功即保留名額，可在我的活動管理。'}</p><details class="optional-message"><summary>向發起人打聲招呼（選填）</summary><label class="field"><span class="sr-only">申請留言</span><textarea name="message" maxlength="1000" placeholder="分享一下你的經驗，或想參加的原因…"></textarea></label></details><p class="form-error" role="alert"></p><div class="form-actions"><button class="btn primary" type="submit">${a.approval_required?'申請加入':'確認報名'} ↗</button></div></form>`;submit($('#apply-form'),async data=>{if(!state.user){auth(false,{activityId:id,message:data.message});return}metric('join_click');const result=await api(`/activities/${id}/apply`,'POST',data);await detail(id);if(result.joined)refreshToday();toast(result.joined?'已成功報名，可以在我的活動查看':'申請已送出，等待發起人確認')})}
   else actions.innerHTML='<p class="help">此活動已額滿、逾期或停止招募，目前無法申請。</p>';
   if(a.status==='OPEN'&&!a.joinable&&a.remaining>0){$('.dialog-body > .badge.neutral').textContent='已截止招募';}
   if(host&&a.status!=='CANCELLED'&&!a.joinable&&a.applications.some(j=>j.status==='PENDING')){
@@ -174,7 +187,7 @@ async function runAction(key,button,operation){
   try{await operation();}catch(e){toast(e.message);}
   finally{pendingActions.delete(key);if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}}
 }
-async function mutate(path,data,after,button=null){return runAction(path+JSON.stringify(data),button,async()=>{await api(path,'POST',data);await after();await refreshUnread();if(state.view==='dashboard')await dashboard();toast('已更新');});}
+async function mutate(path,data,after,button=null){return runAction(path+JSON.stringify(data),button,async()=>{await api(path,'POST',data);await after();await refreshUnread();if(state.view==='dashboard')await dashboard();else refreshToday();toast('已更新');});}
 async function changeActivity(id,data,button=null){return runAction('activity:'+id+JSON.stringify(data),button,async()=>{await api('/activities/'+id,'PATCH',data);await detail(id);toast('活動已更新');if(state.view==='explore')await loadCards();else if(state.view==='dashboard')await dashboard();});}
 
 async function activityForm(a=null,{copy=false,seed=null}={}) {
@@ -209,6 +222,7 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   const deadlineField = field('報名截止','deadline','datetime-local',deadline);
   const endFields = endField+deadlineField;
   const capacityField = field(quick?'總名額':'總名額（含你自己）','capacity','number',a?.capacity||4);
+  const feeField = `<label class="field">每人費用（NT$）<input name="fee_per_person" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="${esc(a?.fee_per_person??'')}" placeholder="留空不顯示，免費填 0"></label>`;
   const locationField = field(quick?'集合地點':'集合地點／線上平台','location','text',a?.location||'','wide');
   const registrationFields=`<label class="check wide"><input type="checkbox" name="approval_required" ${a?.approval_required?'checked':''}>報名需主辦人審核</label>
     <label class="field">候補確認期限（分鐘）<input type="number" min="15" max="1440" name="offer_minutes" value="${a?.offer_minutes??1440}" required></label>
@@ -227,14 +241,14 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   const assistant = quick && state.user ? `<details class="publish-assistant quick-assistant"><summary>用一句話帶入 ${icon('spark')}</summary>${draftPanel()}</details>` : '';
   const formFields = quick ? quickLayout({
     title:field('想揪什麼？','title','text','','wide'),
-    time:startField+endField, location:locationField, capacity:capacityField, assistant, data:config, esc,
-    advanced:deadlineField+categoryFields+registrationFields+seriesFields+coordinatesFields+descriptionFields+slotPanel+imageField,
+    time:startField+endField, location:locationField, capacity:capacityField, fee:feeField, assistant, data:config, esc,
+    advanced:activityCardInputs(a,esc)+deadlineField+categoryFields+registrationFields+seriesFields+coordinatesFields+descriptionFields+slotPanel+imageField,
   }) : `<div class="form-grid">${copy?'':identityFields}
     <h3 class="form-section-heading wide">${copy?'先選新活動的時間':'活動時間'}</h3>
     ${editing&&!a.start?'<label class="check wide"><input type="checkbox" name="time_pending" checked>時間待協調</label>':''}
-    ${startField}${endFields}${capacityField}${registrationFields}${seriesFields}${copy?identityFields:''}
+    ${startField}${endFields}${capacityField}${feeField}${registrationFields}${seriesFields}${copy?identityFields:''}
     <h3 class="form-section-heading wide">集合方式</h3>${locationField}${coordinatesFields}
-    <h3 class="form-section-heading wide">活動內容</h3>${descriptionFields}</div>`;
+    <h3 class="form-section-heading wide">活動內容</h3>${activityCardInputs(a,esc)}${descriptionFields}</div>`;
   const context = quick ? quickToolbar(config)+(seed && !seed.start ? '<p class="quick-notice">已帶入活動內容，選好這次的時間就能發布。</p>' : '')
     : `<p class="help">名額包含發起人，時間皆為臺北時間。</p>${copy?`<div class="copy-notice"><b>複製自「${esc(a.title)}」</b><p>選好開始時間後，會帶入原本的時長與提前截止設定。新活動各自招募和報到。</p></div>`:''}${occurrence?`<div class="copy-notice edit-scope"><b>${esc(occurrence.title)} · 第 ${occurrence.position} / ${occurrence.count} 場</b><p>${esc(date(a.start))} · ${esc(a.location)}</p><p>本次儲存只更新這一場。</p></div>`:''}`;
   modal(occurrence?`編輯第 ${occurrence.position} 場`:editing?'編輯這場活動':copy?'複製活動':'快速揪團',
@@ -359,6 +373,8 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
     data.offer_minutes=Number(data.offer_minutes);
     data.cancel_notice_minutes=Number(data.cancel_notice_minutes);
     data.capacity=Number(data.capacity);data.is_online=form.elements.is_online.checked;
+    data.fee_per_person=data.fee_per_person===''?null:Number(data.fee_per_person);
+    data.beginner_friendly=form.elements.beginner_friendly.checked;
     if(!data.is_online&&Boolean(data.latitude)!==Boolean(data.longitude))throw new Error('請同時提供緯度與經度，或將兩者留空。');
     for(const key of ['latitude','longitude'])data[key]=data.is_online||data[key]===''?null:Number(data[key]);
     data.time_pending=Boolean(form.elements.time_pending?.checked);
@@ -410,11 +426,17 @@ $('#main').addEventListener('click',event=>{
   if(event.target.closest('[data-profile-back]'))returnToProfile();
 });
 
-discovery=createDiscovery({metric,state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile});
+discovery=createDiscovery({metric,state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile,
+  mountToday:container=>workspaceUI.mountToday(container)});
 const authProtection=createAuthProtection();
 const coordinateUI=coordination({state,api,modal,detail,date,esc,submit,toast,confirm:interfaceUI.confirm,isCurrent:interfaceUI.isCurrent});
 const communityUI=createCommunity({api,modal,esc,date,icon,isCurrent:interfaceUI.isCurrent,
-  onDispose:interfaceUI.onDispose,detail,submit,toast,report:(...args)=>moderationUI.report(...args)});
+  onDispose:interfaceUI.onDispose,detail,submit,toast,returnLabel:activityReturn.label,report:(...args)=>moderationUI.report(...args),
+  getUserId:()=>state.user?.id,readChanged:(id,chat,viewer)=>{
+    if(state.user?.id!==viewer)return;
+    workspaceUI.updateChatUnread(id,chat.unread);
+    if(chat.notifications_changed)refreshUnread().catch(()=>{});
+  }});
 const moderationUI=createModeration({modal,api,esc,date,submit,toast,detail,
   isCurrent:interfaceUI.isCurrent,getUser:()=>state.user});
 const creationUI=quickEditor({modal,api,esc,icon,state:{get categories(){return state.categories;},current:interfaceUI.isCurrent},
@@ -435,9 +457,13 @@ const workspaceUI=createWorkspace({state,api,esc,date,openActivity,activityForm,
 const engagementUI=createEngagement({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,protect:interfaceUI.protect,onDispose:interfaceUI.onDispose,toast,detail,auth,runAction,confirm:interfaceUI.confirm,refreshUnread,showFavorites:async()=>{document.querySelector('#dialog').close();await navigate('dashboard',{workspaceTab:'favorites'});},refreshWorkspace:favoriteId=>state.view==='dashboard'?workspaceUI.show(undefined,favoriteId):Promise.resolve()});
 const eventsUI=createEventTools({state,api,esc,date,modal,isCurrent:interfaceUI.isCurrent,onDispose:interfaceUI.onDispose,toast,detail,activityForm,refreshUnread});
 const inboxUI=createInbox({state,api,esc,date,modal,toast,openActivity,refreshUnread,protect:interfaceUI.protect,openCases:()=>moderationUI.mine()});
-const pollUnread=()=>{if(state.user&&!document.hidden)refreshUnread().catch(()=>inboxUI.disconnected());};
+const pollUnread=()=>{
+  if(!state.user||document.hidden)return;
+  refreshUnread().catch(()=>inboxUI.disconnected());
+  workspaceUI.refreshChatUnread().catch(()=>{});
+};
 setInterval(pollUnread,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollUnread();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollUnread();refreshToday();}});
 // Mail clients may reuse an already-open tab. Re-enter the existing, token-clearing
 // startup flow when a new account-mail fragment arrives in the same document.
 window.addEventListener('hashchange',()=>{

@@ -105,6 +105,7 @@ async function editSearch(page,title) {
         await page.locator('#activity-form [type=submit]').click();
         assert.equal(await element(page,'capacity').evaluate(e=>e.validity.rangeUnderflow),true);
         await element(page,'capacity').fill('6');
+        await element(page,'fee_per_person').fill('120');
         await element(page,'description').fill('隔離瀏覽器進階欄位驗收');
       }
       const publication=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/activities'&&r.request().method()==='POST');
@@ -129,6 +130,7 @@ async function editSearch(page,title) {
       const saved=await call(context,'/activities/'+id);
       assert.equal(saved.title,title);
       assert.equal(saved.capacity,width===768?6:4);
+      assert.equal(saved.fee_per_person,width===768?120:null);
       assert.equal(Boolean(saved.is_online),width===390);
       assert.equal(saved.location,location);
       if(width===360)assert.equal(saved.start,'');
@@ -138,6 +140,7 @@ async function editSearch(page,title) {
       await close(page);
       await editSearch(page,title);
       assert.equal(await page.locator('#cards [data-detail="'+id+'"]').count(),2);
+      if(width===768)await page.locator('#cards .card-fee').filter({hasText:'每人 NT$ 120'}).waitFor();
       report.scenarios.push({width,flow:'快速發布、分享、搜尋',actions:width===768?null:width>=768?3:4,robotMs,verified:true});
       if(width===1440)await drill(page,context,id,title,browser);
       if(width===768)await categoryFilter(page,width,title,id);
@@ -394,14 +397,14 @@ async function drill(host,hostContext,id,title,browser) {
 async function chatAndCalendar(host,member,id) {
   current='chat, announcement and calendar';
   await host.goto(base+'/?activity='+id);
-  await host.getByRole('button',{name:'交流與公告'}).click();
+  await host.getByRole('button',{name:'活動聊天室'}).click();
   await host.locator('#activity-chat-form [name=message]').fill('集合點靠園區門口');
   await host.locator('#activity-chat-form [name=announcement]').check();
   await host.locator('#activity-chat-form [type=submit]').click();
   await host.locator('#chat-messages').getByText('集合點靠園區門口').waitFor();
   await host.locator('[data-pin-message]').click();
   await host.locator('#chat-pin').getByText('集合點靠園區門口').waitFor();
-  await member.getByRole('button',{name:'交流與公告'}).click();
+  await member.getByRole('button',{name:'活動聊天室'}).click();
   await member.locator('#chat-pin').getByText('集合點靠園區門口').waitFor();
   await member.locator('#activity-chat-form [name=message]').fill('收到，謝謝');
   await member.locator('#activity-chat-form [type=submit]').click();
@@ -424,6 +427,7 @@ async function chatAndCalendar(host,member,id) {
 
 async function reviewCase(host,hostContext,page,member,id,browser){
   current='report, staff review and appeal';
+  await page.waitForLoadState('networkidle');
   await page.goto(base+'/?activity='+id);
   await page.locator('#report-activity').click();
   await page.locator('#case-form [name=kind]').selectOption('misinformation');
@@ -512,9 +516,37 @@ async function feedbackFlow(page, context, width){
   await page.locator('.detail-title').waitFor();
   await close(page);
   await page.locator('#hero-location').click();
-  await page.locator('#origin-county').selectOption('臺北市');
-  await page.locator('#place-choice').selectOption('taipei101');
-  assert.equal(await page.locator('[name=latitude]').inputValue(),'25.0339');
+  const county=page.locator('#origin-county'), district=page.locator('#origin-district');
+  const landmark=page.locator('#place-choice'), latitude=page.locator('#origin-form [name=latitude]');
+  const submitOrigin=page.locator('#origin-form [type=submit]');
+  const {districts}=await call(context,'/places');
+  const taichung=districts.filter(point=>point.county==='臺中市');
+  await county.selectOption('臺中市');
+  assert.equal(await district.locator('option').count(),30);
+  for(const name of ['中區','北區','西區','西屯區']){
+    await district.selectOption(name);
+    const point=taichung.find(point=>point.district===name);
+    assert.equal(Number(await latitude.inputValue()),Number(point.latitude.toFixed(6)));
+  }
+  assert.deepEqual(await landmark.locator('option').evaluateAll(options=>options.map(option=>option.value)),
+    ['','fengchia','centralpark']);
+  await landmark.selectOption('fengchia');
+  assert.equal(Number(await latitude.inputValue()),24.1795);
+  await landmark.selectOption('');
+  await page.locator('#origin-status').filter({hasText:'臺中市西屯區'}).waitFor();
+  await district.selectOption('和平區');
+  assert.equal(await landmark.isDisabled(),true);
+  await submitOrigin.click();
+  await page.locator('#hero-location').filter({hasText:'臺中市和平區'}).waitFor();
+  await page.locator('#hero-location').click();
+  assert.equal(await county.inputValue(),'臺中市');
+  assert.equal(await district.inputValue(),'和平區');
+  await county.selectOption('臺北市');
+  assert.equal(await district.inputValue(),'');
+  assert.equal(await latitude.inputValue(),'');
+  await landmark.selectOption('taipei101');
+  assert.equal(await district.inputValue(),'信義區');
+  assert.equal(await latitude.inputValue(),'25.0339');
   await context.route('https://tile.openstreetmap.org/**',route=>route.fulfill({
     contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZFlsAAAAASUVORK5CYII=','base64'),
   }));
@@ -564,5 +596,5 @@ async function feedbackFlow(page, context, width){
   await page.locator('#profile-button').click();
   await page.locator('#profile-settings').waitFor();
   assert.equal(await page.locator('#profile-settings [name=from],#profile-settings [name=to]').count(),0);
-  report.scenarios.push({width,flow:'上方發布入口、圖卡點擊、縣市／圖釘／常用地點、24 小時制、偏好去除時段',verified:true});
+  report.scenarios.push({width,flow:'上方發布入口、圖卡點擊、行政區／地標／圖釘／常用地點、24 小時制、偏好去除時段',verified:true});
 }

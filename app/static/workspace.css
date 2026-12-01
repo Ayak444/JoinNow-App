@@ -65,6 +65,16 @@
 .departure-announcement-details[open] .departure-expand span:first-child { display:none; }
 .departure-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .departure-actions .btn { min-height:44px; padding:9px 12px; font-size:12px; background:var(--white); }
+.departure-arrival { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+.departure-arrival h5 { margin:0 0 8px; color:var(--green); font-size:13px; }
+.arrival-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+.arrival-buttons .btn { min-height:44px; padding:7px 10px; font-size:12px; background:var(--white); }
+.arrival-buttons [aria-pressed="true"] { background:var(--green); color:var(--white); }
+.arrival-feedback { color:var(--muted); font-size:12px; margin:6px 0; }
+.arrival-roster summary { display:list-item; min-height:44px; padding:10px 0; cursor:pointer; color:var(--green); font-size:12px; }
+.arrival-roster ul { list-style:none; margin:0 0 8px; padding:0; }
+.arrival-roster li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:12px; overflow-wrap:anywhere; }
+.arrival-roster strong { flex:none; color:var(--green); }
 @media(max-width:700px) {
   .workspace-row.has-departure { grid-template-columns:auto minmax(0,1fr); }
   .workspace-departure,.has-departure > .workspace-row-action { grid-column:1/-1; grid-row:auto; }
@@ -73,3 +83,15 @@
 @media(max-width:480px) {
   .departure-actions .btn { flex:1 1 96px; min-width:0; gap:6px; padding-inline:8px; white-space:nowrap; }
 }
+.workspace-chat-unread { background:#e1efe4; color:var(--green); border-radius:1em; padding:2px 7px; white-space:nowrap; font-size:.75rem; }
+.workspace-chat-unread[hidden] { display:none; }
+.today-activity-card { margin-bottom:18px; padding:15px; border:1px solid var(--line); border-radius:12px; background:#f5f8ef; }
+.today-activity-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+.today-activity-summary > div { min-width:0; }
+.today-activity-summary h2 { margin:0 0 3px; color:var(--green); font-size:.85rem; }
+.today-activity-summary h3 { margin:0; font-size:1.15rem; overflow-wrap:anywhere; }
+.today-activity-summary p { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:3px 0 0; color:var(--muted); font-size:.85rem; overflow-wrap:anywhere; }
+.today-activity-summary p .icon { width:15px; height:15px; }
+.today-activity-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.today-activity-actions .btn { min-height:44px; padding-inline:10px; }
+#today-departure { margin-top:12px; }

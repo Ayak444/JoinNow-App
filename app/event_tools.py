@@ -2,6 +2,7 @@
 from datetime import datetime,timedelta
 import hashlib,json,re,secrets,time
 import auth_guard
+from composition import ACTIVITY_CARD_DEFAULTS, activity_card_defaults
 from engagement import EngagementError
 
 UNHANDLED=object()
@@ -80,12 +81,15 @@ def create_series(db,user,data,current,activity,validate,publish,notify):
         if type(data['copy_source']) is not int or data.get('copy_confirmed') is not True:raise EngagementError('請重新確認複製活動的日期、地點與名額')
         source=activity(db,data['copy_source'])
         if source['host_id']!=user['id']:raise EngagementError('只能複製自己發起的活動',403)
+        data=activity_card_defaults(source)|data
     fields=validate(data)
     if not fields['start']:raise EngagementError('系列活動須先設定固定時間')
     start,end,deadline=(datetime.fromisoformat(fields[k]) for k in ('start','end','deadline'))
     delta=timedelta(weeks=spec['interval_weeks'])
     if end-start>delta:raise EngagementError('單場時間超過場次間隔，請縮短活動或增加間隔')
-    fingerprint=hashlib.sha256(json.dumps({'fields':fields,'series':spec,'copy_source':data.get('copy_source')},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    fingerprint_fields={key:value for key,value in fields.items()
+                        if key not in ACTIVITY_CARD_DEFAULTS or value!=ACTIVITY_CARD_DEFAULTS[key]}
+    fingerprint=hashlib.sha256(json.dumps({'fields':fingerprint_fields,'series':spec,'copy_source':data.get('copy_source')},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     existing=db.execute('SELECT * FROM activity_series WHERE host_id=? AND request_key=?',(user['id'],key)).fetchone()
     if existing:
         if existing['fingerprint']!=fingerprint:raise EngagementError('這次發布內容已變更，請重新確認後再送出',409)
@@ -112,7 +116,7 @@ def route(db,path,method,data,user,current,activity,notify,validate,publish):
     if action=='copy':
         if a['host_id']!=user['id']:raise EngagementError('只能複製自己發起的活動',403)
         if data.get('copy_confirmed') is not True:raise EngagementError('請重新確認新活動的日期、地點與名額')
-        return publish(db,user,validate(data))
+        return publish(db,user,validate(activity_card_defaults(a)|data))
     if action=='ticket':
         person=db.execute("SELECT * FROM participations WHERE activity_id=? AND member_id=? AND status='ACTIVE'",(aid,user['id'])).fetchone()
         if not person:raise EngagementError('只有仍在活動中的已核准成員可取得報到碼',403)

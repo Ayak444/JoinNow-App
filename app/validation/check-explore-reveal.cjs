@@ -79,10 +79,26 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       else await page.mouse.click(triggerBox.x+triggerBox.width/2,triggerBox.y+triggerBox.height/2);
       await sheet.waitFor();
       assert.equal(await sheet.evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'filter-sheet-in');
+      await activate(sheet.locator('#advanced-filters summary'));
+      await activate(sheet.locator('#origin-button'));
+      const picker=page.locator('#origin-form');
+      await picker.locator('#origin-county').selectOption('臺中市');
+      await picker.locator('#origin-district').selectOption('西區');
+      assert.deepEqual(await picker.locator('#place-choice option').evaluateAll(options=>options.map(option=>option.value)),['','calligraphy']);
+      assert.ok(await picker.evaluate(form=>{
+        const body=form.querySelector('.origin-body');
+        const dialog=form.closest('dialog');
+        const actions=form.querySelector('.origin-actions').getBoundingClientRect();
+        return body.scrollWidth<=body.clientWidth+1&&actions.bottom<=dialog.getBoundingClientRect().bottom+1;
+      }));
+      await activate(picker.getByRole('button',{name:'以這裡為起點'}));
+      await picker.waitFor({state:'hidden'});
+      await sheet.locator('#origin-name').filter({hasText:'臺中市西區'}).waitFor();
       await sheet.locator('[name=location]').fill('未套用的地點');
       assert.equal(await page.locator('#filter-summary [data-filter-remove=location]').count(),0);
       await activate(sheet.getByRole('button',{name:'取消'}));
       await sheet.waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>localStorage.getItem('joinnow:recent-origins:guest')),null);
       try{
         await page.waitForFunction(y=>document.activeElement?.classList.contains('search-filters-link')&&Math.abs(scrollY-y)<=1,browsingY,{timeout:4000});
       }catch(error){
@@ -92,7 +108,12 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await activate(trigger);
       await sheet.waitFor();
       assert.equal(await sheet.locator('[name=location]').inputValue(),'');
+      assert.ok(!(await sheet.locator('#origin-name').textContent()).includes('臺中市西區'));
       await sheet.locator('[name=location]').fill('面板篩選驗收地點');
+      await activate(sheet.locator('.saved-searches summary'));
+      await sheet.getByLabel('搜尋名稱').fill('週末羽球');
+      await activate(sheet.getByRole('button',{name:'儲存這組條件'}));
+      await sheet.getByRole('button',{name:'週末羽球',exact:true}).waitFor();
       const apply=page.waitForResponse(response=>new URL(response.url()).searchParams.get('location')==='面板篩選驗收地點');
       await activate(sheet.getByRole('button',{name:'套用篩選'}));
       assert.equal((await apply).status(),200);
@@ -103,8 +124,43 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await activate(chip);
       await chip.waitFor({state:'detached'});
       assert.equal(await page.locator('[data-filter-remove=q]').count(),1);
+      await page.reload();
+      await page.locator('#cards .empty').waitFor();
+      await activate(trigger);
+      await activate(sheet.locator('.saved-searches summary'));
+      await activate(sheet.getByRole('button',{name:'週末羽球',exact:true}));
+      await sheet.waitFor({state:'hidden'});
+      await chip.waitFor();
+      assert.equal(await query.inputValue(),term);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.locator('.search-dock.is-docked').waitFor({state:'detached'});
+      const heroLocation=page.locator('#hero-location');
+      const recent=page.locator('#origin-recent-list button');
+      for(const district of ['西區','北區','西屯區','中區']){
+        await activate(heroLocation);
+        await picker.locator('#origin-county').selectOption('臺中市');
+        await picker.locator('#origin-district').selectOption(district);
+        await activate(picker.getByRole('button',{name:'以這裡為起點'}));
+        await heroLocation.filter({hasText:'臺中市'+district}).waitFor();
+      }
+      await page.reload();
+      await activate(heroLocation);
+      assert.deepEqual(await recent.allTextContents(),['臺中市中區','臺中市西屯區','臺中市北區']);
+      await activate(recent.filter({hasText:'西屯區'}));
+      await heroLocation.filter({hasText:'臺中市西屯區'}).waitFor();
+      await activate(heroLocation);
+      assert.deepEqual(await recent.allTextContents(),['臺中市西屯區','臺中市中區','臺中市北區']);
+      await picker.locator('#origin-manual summary').click();
+      await picker.locator('[name=latitude]').fill('24.123456');
+      await picker.locator('[name=longitude]').fill('120.654321');
+      await activate(picker.getByRole('button',{name:'以這裡為起點'}));
+      await heroLocation.filter({hasText:'自訂探索起點'}).waitFor();
+      await activate(heroLocation);
+      assert.deepEqual(await recent.allTextContents(),['臺中市西屯區','臺中市中區','臺中市北區']);
+      await activate(picker.getByRole('button',{name:'清除紀錄'}));
+      await picker.locator('#origin-recent').waitFor({state:'hidden'});
+      assert.equal(await page.evaluate(()=>localStorage.getItem('joinnow:recent-origins:guest')),null);
+      await activate(page.getByRole('button',{name:'關閉視窗'}));
       const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
       if(widths.document>widths.viewport+1){
         const overflow=await page.evaluate(()=>[...document.querySelectorAll('body *')].flatMap(el=>{
@@ -113,7 +169,7 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
         }).slice(0,18));
         assert.fail(JSON.stringify({widths,overflow}));
       }
-      report.scenarios.push({width,flow:'探索揭幕、手機篩選面板取消與套用、逐項移除',reducedMotion,touch,verified:true});
+      report.scenarios.push({width,flow:'探索揭幕、手機篩選與最近使用起點',reducedMotion,touch,verified:true});
     }finally{await context.close();}
   }
 };

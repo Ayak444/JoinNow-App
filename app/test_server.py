@@ -9,6 +9,8 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from uuid import uuid4
+from unittest.mock import patch
 import urllib.error
 import urllib.request
 from urllib.parse import quote
@@ -72,6 +74,21 @@ class JoinNowTests(unittest.TestCase):
 
     def review(self, application_id, decision='ACCEPTED'):
         return self.host.call(f'/applications/{application_id}/review', 'POST', {'decision': decision})
+
+    def test_place_catalog_distinguishes_district_centers_from_landmarks(self):
+        status, catalog = Client(self.base).call('/places')
+        self.assertEqual(status, 200)
+        districts = {(point['county'], point['district']): point for point in catalog['districts']}
+        self.assertEqual(len(districts), 368)
+        self.assertEqual(len({county for county, _ in districts}), 22)
+        taichung = {district for county, district in districts if county == '臺中市'}
+        self.assertEqual(len(taichung), 29)
+        self.assertTrue({'中區', '北區', '西區', '西屯區'} <= taichung)
+        self.assertTrue(all((place['county'], place['district']) in districts for place in catalog['places']))
+        points = {place['id']: place for place in catalog['places']}
+        self.assertEqual(points['fengchia']['district'], '西屯區')
+        self.assertEqual(points['science-museum']['district'], '北區')
+        self.assertEqual(points['nantou']['kind'], 'area')
 
     def test_saved_places_are_private_bounded_and_preserved_on_profile_update(self):
         visitor = Client(self.base)
@@ -225,6 +242,61 @@ class JoinNowTests(unittest.TestCase):
                 if __import__('database').postgres():
                     db.execute('DROP TRIGGER fail_notice ON notifications');db.execute('DROP FUNCTION fail_notice_fn()')
                 else:db.execute('DROP TRIGGER fail_notice')
+
+    def test_weekly_availability_matches_full_activity_before_pagination(self):
+        now = server.now()
+        monday = (now + timedelta(days=7-now.weekday())).replace(hour=23, minute=30, second=0, microsecond=0)
+        slots = [{'day': 0, 'start': '22:00', 'end': '02:00'}]
+        self.assertEqual(Client(self.base).call('/activities?weekly_available=1')[0],401)
+        self.assertEqual(self.member.call('/profile','PATCH',{'name':'Member1','preferences':{'weekly_availability':[{'day': 0, 'start': '18:00', 'end': '18:00'}]}})[0],400)
+        self.assertEqual(self.member.call('/profile','PATCH',{'name':'Member1','preferences':{'weekly_availability':slots}})[1]['user']['preferences']['weekly_availability'],slots)
+        self.assertEqual(self.member.call('/profile','PATCH',{'name':'Updated'})[1]['user']['preferences']['weekly_availability'],slots)
+        def publish(start, duration):
+            code,item=self.host.call('/activities','POST', self.payload | {'title':'每週夜間驗收','start':start.isoformat(),
+                'end':(start+timedelta(minutes=duration)).isoformat(),'deadline':(start-timedelta(hours=1)).isoformat()})
+            self.assertEqual(code,200,item)
+            return item['id']
+        first=publish(monday,120)
+        second=publish(monday+timedelta(days=7,hours=1),60)
+        publish(monday+timedelta(hours=1),120)
+        for page, expected in ((1,first),(2,second)):
+            result=self.member.call(f'/activities?weekly_available=1&q=每週夜間驗收&page_size=1&page={page}')[1]
+            self.assertEqual(result['pagination']['total'],2)
+            self.assertEqual([item['id'] for item in result['activities']],[expected])
+        self.assertEqual(self.member.call('/profile','PATCH',{'name':'Updated','preferences':{'weekly_availability':[]}})[0],200)
+        self.assertEqual(self.member.call('/activities?weekly_available=1')[1]['activities'],[])
+
+    def test_arrival_status_is_an_activity_chat_message_and_updates_host_summary(self):
+        path=f'/activities/{self.id}/chat'
+        self.review(self.apply(self.member))
+        report={'arrival_status':'ON_WAY','request_id':str(uuid4())}
+        self.assertEqual(self.other.call(path,'POST',report)[0],403)
+        code, sent=self.member.call(path,'POST',report)
+        self.assertEqual(code,200,sent)
+        self.assertEqual(self.member.call(path,'POST',report)[1]['id'],sent['id'])
+        self.assertEqual(self.member.call(path,'POST',report | {'arrival_status':'LATE','request_id':str(uuid4())})[0],200)
+        self.assertEqual([item['body'] for item in self.host.call(path)[1]['messages']],['集合回報：已出發','集合回報：晚到 10 分鐘'])
+        hosted=self.host.call('/dashboard?tab=hosted')[1]['items'][0]
+        self.assertEqual([(item['name'],item['status']) for item in hosted['arrival_reports']],[('Member1','LATE')])
+        self.host.call(f'/activities/{self.id}','PATCH',self.payload | {'location':'改到第二集合點'})
+        self.assertEqual(self.host.call('/dashboard?tab=hosted')[1]['items'][0]['arrival_reports'],[])
+        self.assertEqual(len(self.host.call(path)[1]['messages']),2)
+        self.assertEqual(self.member.call(path,'POST',report)[0],409)
+
+    def test_activity_fee_is_public_optional_and_kept_by_older_edits(self):
+        path = f'/activities/{self.id}'
+        self.assertIsNone(self.member.call(path)[1]['fee_per_person'])
+        for invalid in (-1, 12.5, True, '120', 1000001):
+            self.assertEqual(self.host.call('/activities', 'POST', self.payload | {'fee_per_person': invalid})[0], 400)
+        paid = self.payload | {'fee_per_person': 120}
+        self.assertEqual(self.member.call(path, 'PATCH', paid)[0], 403)
+        self.assertEqual(self.host.call(path, 'PATCH', paid)[1]['fee_per_person'], 120)
+        self.assertEqual(self.member.call(path)[1]['fee_per_person'], 120)
+        self.assertEqual(self.member.call('/activities')[1]['activities'][0]['fee_per_person'], 120)
+        self.assertEqual(self.host.call(path, 'PATCH', self.payload)[1]['fee_per_person'], 120)
+        self.assertEqual(self.host.call(path+'/copy', 'POST', self.payload | {'copy_confirmed': True})[1]['fee_per_person'], 120)
+        self.assertEqual(self.host.call(path, 'PATCH', self.payload | {'fee_per_person': 0})[1]['fee_per_person'], 0)
+        self.assertIsNone(self.host.call(path, 'PATCH', self.payload | {'fee_per_person': None})[1]['fee_per_person'])
 
     def test_validation_capacity_search_profile(self):
         for patch in ({'capacity': 0}, {'capacity': 2.5}, {'end': self.payload['start']}, {'deadline': self.payload['end']}, {'urgency': 'invalid'}):
@@ -484,7 +556,7 @@ class JoinNowTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT name FROM members').fetchone()[0],'legacy')
                 self.assertEqual(db.execute('SELECT bio,password FROM members').fetchone()[:],('','preserved'))
                 self.assertIsNone(db.execute('SELECT password_changed_at FROM members').fetchone()[0])
-                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],19)
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0],21)
                 self.assertIsNone(db.execute('SELECT email_verified_at FROM members').fetchone()[0])
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM password_attempts').fetchone()[0],0)
                 self.assertTrue({'latitude','longitude','is_online'} <= {r['name'] for r in db.execute('PRAGMA table_info(activities)')})
@@ -857,6 +929,105 @@ class JoinNowTests(unittest.TestCase):
         self.assertEqual(self.other.call(f'/activities/{same_time["id"]}')[1]['schedule_conflicts'],[])
         self.assertEqual(self.host.call(f'/activities/{self.id}','PATCH',{'status':'CANCELLED'})[0],200)
         self.assertEqual(self.member.call('/calendar?month='+month)[1]['items'],[])
+
+    def test_chat_unread_position_and_announcement_only_are_member_scoped(self):
+        self.review(self.apply(self.member))
+        route=f'/activities/{self.id}/chat'
+        def send(client, message, kind='chat'):
+            status,result=client.call(route,'POST',{'kind':kind,'message':message,'request_id':str(uuid4())})
+            self.assertEqual(status,200,result)
+            return result['id']
+        def notices(prefix):
+            items=self.member.call('/notifications')[1]['notifications']
+            return [item for item in items if (item['event_key'] or '').startswith(prefix)]
+        first=send(self.host,'第一則')
+        second=send(self.host,'第二則')
+        send(self.member,'自己的訊息不計入未讀')
+        self.assertEqual(len(notices('chat:')),1)
+        self.assertEqual(self.member.call('/dashboard?tab=joined')[1]['items'][0]['chat_unread'],2)
+        summary=f'/chat/unread?activities={self.id}'
+        self.assertEqual(self.member.call(summary)[1]['unread'],{str(self.id):2})
+        self.assertEqual(self.other.call(summary)[1]['unread'],{})
+        self.assertEqual(self.other.call(route+'/read','PATCH',{'message_id':first})[0],403)
+        self.assertEqual(self.member.call(route+'/read','PATCH',{'message_id':2147483647})[0],404)
+        self.assertEqual(self.member.call(route+'/read','PATCH',{'message_id':first})[1]['first_unread_id'],second)
+        resumed=self.member.call(route+'?from_unread=1')[1]
+        self.assertEqual(resumed['messages'][0]['id'],second)
+        self.assertEqual(resumed['next_before'],second)
+        self.assertEqual(self.member.call(route+'/read','PATCH',{'message_id':second})[1]['unread'],0)
+        self.assertTrue(notices('chat:')[0]['read'])
+        self.assertEqual(self.member.call(route+'/read','PATCH',{'message_id':first})[1]['last_read_id'],second)
+
+        self.assertEqual(self.member.call(route+'/state','PATCH',{'announcements_only':True})[0],200)
+        regular=send(self.host,'照常出現在聊天室')
+        notice=send(self.host,'集合點更新','announcement')
+        self.assertEqual(len(notices('chat:')),1)
+        self.assertEqual(len(notices('announcement:')),1)
+        view=self.member.call(route+'?from_unread=1')[1]
+        self.assertTrue(view['announcements_only'])
+        self.assertEqual(view['first_unread_id'],regular)
+        self.assertEqual(view['last_read_id'],second)
+        self.assertEqual([message['id'] for message in view['messages']],[regular,notice])
+        self.assertFalse(self.host.call(route)[1]['announcements_only'])
+
+    def test_chat_open_starts_at_oldest_unread_before_latest_page(self):
+        self.review(self.apply(self.member))
+        route=f'/activities/{self.id}/chat'
+        host=self.host.call('/me')[1]['user']['id']
+        with server.connect() as db:
+            for n in range(45):
+                db.execute("""INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id)
+                    VALUES(?,?,'chat',?,?,?)""",(self.id,host,str(n),server.stamp(),str(uuid4())))
+        latest=self.member.call(route)[1]
+        self.assertEqual(latest['messages'][0]['body'],'5')
+        first=self.member.call(route+'?from_unread=1')[1]
+        self.assertEqual(first['messages'][0]['body'],'0')
+        self.assertTrue(first['has_newer'])
+        rest=self.member.call(route+'?after='+str(first['messages'][-1]['id']))[1]
+        self.assertEqual([message['body'] for message in rest['messages']],list(map(str,range(40,45))))
+        self.assertFalse(rest['has_newer'])
+
+    def test_activity_card_preparation_round_trip_and_defaults(self):
+        fields={'beginner_friendly':True,'equipment':'  自備球拍  ','fee_per_person':150,'fee_details':'含場地費，現場付現'}
+        route=f'/activities/{self.id}'
+        code,activity=self.host.call(route,'PATCH',self.payload|fields)
+        self.assertEqual(code,200,activity)
+        self.assertTrue(activity['beginner_friendly'])
+        self.assertEqual(activity['equipment'],'自備球拍')
+        self.assertEqual(activity['fee_details'],fields['fee_details'])
+        self.assertEqual(activity['fee_per_person'],150)
+        self.assertEqual(self.host.call(route,'PATCH',self.payload|{'title':'更名'})[1]['equipment'],'自備球拍')
+        self.assertEqual(self.host.call('/activities','POST',self.payload|{'beginner_friendly':'yes'})[0],400)
+        self.assertEqual(self.host.call('/activities','POST',self.payload|{'equipment':'鞋'*101})[0],400)
+        card=next(item for item in self.other.call('/activities')[1]['activities'] if item['id']==self.id)
+        self.assertEqual(card['equipment'],'自備球拍')
+        code,copied=self.host.call(route+'/copy','POST',self.payload|{'copy_confirmed':True})
+        self.assertEqual(code,200,copied)
+        self.assertTrue(copied['beginner_friendly'])
+        self.assertEqual(copied['fee_details'],fields['fee_details'])
+
+    def test_today_is_private_and_uses_taipei_day_and_active_participation(self):
+        clock=server.date_value('2026-12-01T23:10:00+08:00')
+        def create(title,start,end):
+            code,result=self.host.call('/activities','POST',self.payload|{'title':title,'start':start,'end':end,
+                'deadline':'2026-12-01T23:12:00+08:00','approval_required':False})
+            self.assertEqual(code,200,result)
+            return result['id']
+        with patch('server.now',return_value=clock):
+            later=create('明日場','2026-12-02T00:01+08:00','2026-12-02T02:00+08:00')
+            first=create('今日場','2026-12-01T23:20+08:00','2026-12-02T01:00+08:00')
+            path='/dashboard/today'
+            self.assertEqual(Client(self.base).call(path)[0],401)
+            self.assertIsNone(self.member.call(path)[1]['activity'])
+            for aid in (later,first):self.assertTrue(self.member.call(f'/activities/{aid}/apply','POST',{})[1]['joined'])
+            today=self.member.call(path)[1]['activity']
+            self.assertEqual(today['id'],first)
+            self.assertTrue(today['checkin_available'])
+            self.assertEqual(today['role'],'MEMBER')
+            self.assertEqual(self.host.call(path)[1]['activity']['role'],'HOST')
+            self.assertIsNone(self.other.call(path)[1]['activity'])
+            self.assertEqual(self.host.call(f'/activities/{first}','PATCH',{'status':'CANCELLED'})[0],200)
+            self.assertIsNone(self.member.call(path)[1]['activity'])
 
 
     def test_late_cancellation_releases_seat_without_trust_penalty(self):

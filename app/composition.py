@@ -5,15 +5,26 @@ import secrets
 
 
 UNHANDLED = object()
-TEXT_FIELDS = {'title': 200, 'location': 200, 'description': 4000, 'conditions': 2000}
+TEXT_FIELDS = {'title': 200, 'location': 200, 'description': 4000, 'conditions': 2000, 'equipment': 100, 'fee_details': 300}
+ACTIVITY_CARD_DEFAULTS = {'fee_per_person': None, 'beginner_friendly': 0, 'equipment': '', 'fee_details': ''}
 DEFAULT_FIELDS = {'place_mode', 'location', 'category', 'capacity', 'description',
                   'default_time', 'duration', 'deadline_minutes', 'locations', 'region', 'cancel_notice_minutes'}
 DRAFT_FIELDS = set(TEXT_FIELDS) | {'category', 'urgency', 'start', 'end', 'deadline',
     'poll_slots', 'capacity', 'place_mode', 'time_pending', 'latitude', 'longitude', 'publish_mode', 'series_interval',
-    'series_count', 'approval_required', 'offer_minutes', 'cancel_notice_minutes'}
+    'series_count', 'approval_required', 'offer_minutes', 'cancel_notice_minutes', 'fee_per_person','beginner_friendly'}
 TEMPLATE_FIELDS = set(TEXT_FIELDS) | {'category', 'urgency', 'capacity', 'place_mode',
-    'duration', 'deadline_minutes', 'latitude', 'longitude', 'approval_required', 'offer_minutes', 'cancel_notice_minutes'}
+    'duration', 'deadline_minutes', 'latitude', 'longitude', 'approval_required', 'offer_minutes', 'cancel_notice_minutes', 'fee_per_person','beginner_friendly'}
 DATE_INPUT = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}')
+
+
+def valid_fee(value):
+    return value is None or type(value) is int and 0 <= value <= 1000000
+
+
+def activity_card_defaults(activity):
+    fields={key:activity.get(key,default) for key,default in ACTIVITY_CARD_DEFAULTS.items()}
+    fields['beginner_friendly']=bool(fields['beginner_friendly'])
+    return fields
 
 
 class CompositionError(Exception):
@@ -52,9 +63,12 @@ def clean(data, fields, categories):
                 pass
             elif type(value) is not int or not minimum<=value<=maximum:
                 raise CompositionError(f'期限須介於 {minimum:,} 至 {maximum:,} 分鐘。')
-        elif key in ('time_pending','approval_required'):
+        elif key == 'fee_per_person':
+            if not (fields is DRAFT_FIELDS and isinstance(value,str) and len(value)<=12) and not valid_fee(value):
+                raise CompositionError('每人費用須為有效的新臺幣整數。')
+        elif key in ('time_pending','approval_required','beginner_friendly'):
             if type(value) is not bool:
-                raise CompositionError('草稿時間方式格式錯誤。')
+                raise CompositionError('活動選項格式錯誤。')
         elif key in ('start','end','deadline'):
             if not isinstance(value, str) or (value and not DATE_INPUT.fullmatch(value)):
                 raise CompositionError('草稿時間格式錯誤。')
@@ -79,7 +93,7 @@ def reusable(fields):
     values = dict(fields)
     if values.get('place_mode') == 'online':
         values['location'] = ''
-    for key in ('title','location','description','conditions'):
+    for key in TEXT_FIELDS:
         if key in values:
             values[key] = re.sub(r'https?://[^\s，。；、<>"\']+', '', values[key], flags=re.IGNORECASE).strip()
     if values.get('place_mode') != 'venue' or not values.get('location'):

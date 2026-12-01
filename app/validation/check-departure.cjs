@@ -14,7 +14,8 @@ module.exports=async function checkDeparture({browser,base,call,track,report,hos
   const close=page=>activate(page.getByRole('button',{name:'關閉視窗'}));
   try{
     await call(member,'/login','POST',{email:'member@joinnow.local',password});
-    const physical=await call(host,'/activities','POST',{...activity,title:'出發資訊實體驗收',latitude:24.1368,longitude:120.685});
+    const physical=await call(host,'/activities','POST',{...activity,title:'出發資訊實體驗收',latitude:24.1368,longitude:120.685,
+      fee_per_person:120,beginner_friendly:true,equipment:'自備球拍',fee_details:'含場地費，現場付現'});
     const online=await call(host,'/activities','POST',{...activity,title:'出發資訊線上驗收',location:'線上會議',is_online:true});
     for(const event of [physical,online]){
       await call(member,`/activities/${event.id}/apply`,'POST',{message:'出發資訊驗收'});
@@ -23,19 +24,70 @@ module.exports=async function checkDeparture({browser,base,call,track,report,hos
       await call(host,`/applications/${application.id}/review`,'POST',{decision:'ACCEPTED'});
     }
     await chat(host,physical.id,'announcement','舊集合點');
-    await chat(host,physical.id,'announcement',announcement);
+    const newestAnnouncement=await chat(host,physical.id,'announcement',announcement);
     await chat(member,physical.id,'chat','較新的普通聊天');
 
     const page=await member.newPage();
     await track(page,member);
     await page.goto(base,{waitUntil:'domcontentloaded'});
     await page.locator('#profile-button').waitFor();
+    const localDay=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',dateStyle:'short'}).format(new Date(value));
+    if(localDay(Date.now())===localDay(activity.start)){
+      const today=page.locator('#today-activity');
+      await today.getByRole('heading',{name:'今天要去的活動'}).waitFor();
+      await today.getByRole('heading',{name:physical.title}).waitFor();
+      assert.equal(new URL(await today.getByRole('link',{name:'開啟地圖'}).getAttribute('href')).searchParams.get('query'),'24.1368,120.685');
+      await activate(today.getByRole('button',{name:'出發資訊',exact:true}));
+      await today.locator('.departure-preview').filter({hasText:'集合改到東入口。'}).waitFor();
+      await activate(today.getByRole('button',{name:'我的報到碼'}));
+      await page.locator('#ticket-code').waitFor();
+      await close(page);
+      await activate(today.getByRole('button',{name:'收合出發資訊'}));
+      assert.equal(await today.locator('#today-departure').isHidden(),true);
+    }
+    const activityCard=page.locator(`#cards [data-card-detail="${physical.id}"]`);
+    await activityCard.waitFor();
+    assert.deepEqual(await activityCard.locator('.card-preparation li').allTextContents(),['新手友善','裝備 · 自備球拍','每人 NT$ 120']);
+    await activate(activityCard.getByRole('button',{name:physical.title,exact:true}));
+    await page.locator('.detail-preparation').getByText('含場地費，現場付現').waitFor();
+    await close(page);
     await activate(page.locator('[data-view=dashboard]'));
     await activate(page.locator('[data-workspace-tab=joined]'));
     const card=page.locator(`[data-workspace-departure="${physical.id}"]`);
     await card.waitFor();
     assert.match(await card.innerText(),/出發資訊[\s\S]*台中車站一樓大廳[\s\S]*集合改到東入口/);
     assert.doesNotMatch(await card.innerText(),/舊集合點|較新的普通聊天/);
+    const onWay=card.getByRole('button',{name:'已出發',exact:true});
+    await activate(onWay);
+    await card.locator('[data-arrival-status=ON_WAY][aria-pressed=true]').waitFor();
+    const chatEntry=card.getByRole('button',{name:'活動聊天室'});
+    assert.equal(await chatEntry.locator('.workspace-chat-unread').textContent(),'2 則未讀');
+    await activate(chatEntry);
+    const unread=page.locator('#chat-unread-start');
+    await unread.waitFor();
+    assert.equal(await unread.evaluate(node=>node.nextElementSibling.textContent.includes('舊集合點')),true);
+    await page.waitForFunction(()=>document.activeElement?.id==='chat-unread-start');
+    await page.locator('#chat-messages').getByText('較新的普通聊天').waitFor();
+    await page.locator('#chat-messages').getByText('集合回報：已出發').waitFor();
+    const latestHeader=page.locator(`[data-chat-seen="${newestAnnouncement.id}"]`);
+    await latestHeader.evaluate(header=>header.scrollIntoView({block:'center',behavior:'instant'}));
+    await page.waitForFunction(id=>document.querySelector(`[data-workspace-chat="${id}"] .workspace-chat-unread`)?.hidden,physical.id);
+    assert.equal((await call(member,`/activities/${physical.id}/chat`)).unread,0);
+    const announcementOnly=page.getByLabel('只收主辦公告');
+    await announcementOnly.check();
+    await page.locator('#chat-preference-status').filter({hasText:'已設定只收公告'}).waitFor();
+    await activate(page.getByRole('button',{name:'回活動'}));
+    await page.locator('.detail-fee').getByText('每人 NT$ 120').waitFor();
+    await activate(page.getByRole('button',{name:'返回我的活動'}));
+    await page.waitForFunction(id=>document.activeElement?.dataset.workspaceChat===String(id),physical.id);
+    await activate(chatEntry);
+    await page.locator('#chat-announcements-only:checked:not(:disabled)').waitFor();
+    await close(page);
+    const onlineChat=page.locator(`[data-workspace-departure="${online.id}"]`).getByRole('button',{name:'活動聊天室'});
+    await activate(onlineChat);
+    await page.locator('#chat-status').filter({hasText:'目前沒有訊息。'}).waitFor();
+    assert.equal(await page.getByLabel('只收主辦公告').isChecked(),false);
+    await close(page);
     assert.equal(await card.locator('.departure-facts time').count(),2);
     await activate(card.locator('summary'));
     await card.getByText('認白色告示牌。',{exact:false}).waitFor();
@@ -78,8 +130,25 @@ module.exports=async function checkDeparture({browser,base,call,track,report,hos
     await page.locator('#metrics-form').waitFor();
     await activate(page.locator('#dialog [data-profile-back]'));
     await groups.first().waitFor();
+    await activate(page.locator('#profile-add-weekly'));
+    const taipeiStart=new Date(Date.parse(physical.start)+8*3600000-60000);
+    const taipeiEnd=new Date(Date.parse(physical.end)+8*3600000+60000);
+    const slot=page.locator('[data-weekly-slot]').last();
+    await slot.locator('[data-weekly-day]').selectOption(String((taipeiStart.getUTCDay()+6)%7));
+    await slot.locator('[data-weekly-start]').fill(taipeiStart.toISOString().slice(11,16));
+    await slot.locator('[data-weekly-end]').fill(taipeiEnd.toISOString().slice(11,16));
+    await activate(page.locator('#profile-save'));
+    await page.locator('#profile-save-status').filter({hasText:'已儲存'}).waitFor();
     await screenshot(page,width,'grouped-profile-shortcuts');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await activate(page.locator('[data-view=explore]'));
+    const week=page.locator('#weekly-filter');
+    const filtered=page.waitForResponse(response=>new URL(response.url()).searchParams.get('weekly_available')==='1');
+    await activate(week);
+    assert((await (await filtered).json()).activities.some(activity=>activity.id===physical.id));
+    assert.equal(await week.getAttribute('aria-pressed'),'true');
+    await activate(page.locator('#filter-summary [data-filter-remove=weekly_available]'));
+    assert.equal(await week.getAttribute('aria-pressed'),'false');
 
     const hostPage=await host.newPage();
     await track(hostPage,host);
@@ -87,7 +156,9 @@ module.exports=async function checkDeparture({browser,base,call,track,report,hos
     await hostPage.locator('#profile-button').waitFor();
     await activate(hostPage.locator('[data-view=dashboard]'));
     await activate(hostPage.locator('[data-workspace-tab=hosted]'));
-    const scanner=hostPage.locator(`[data-workspace-departure="${physical.id}"]`).getByRole('button',{name:'報到工作台'});
+    const hosted=hostPage.locator(`[data-workspace-departure="${physical.id}"]`);
+    await hosted.locator('.arrival-roster li').filter({hasText:'已出發'}).waitFor();
+    const scanner=hosted.getByRole('button',{name:'報到工作台'});
     await activate(scanner);
     await hostPage.locator('#scanner-form').waitFor({state:'attached'});
     report.scenarios.push({width,flow:'手機出發資訊、地圖、公告、私人報到碼、主辦工作台與同頁設定分組',touch,verified:true});

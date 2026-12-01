@@ -55,6 +55,13 @@
 .origin-body { overflow:auto; overscroll-behavior:contain; display:grid; gap:12px; padding:22px var(--origin-gutter) 18px; }
 #origin-form > .origin-actions { flex-shrink:0; margin:0; padding:14px var(--origin-gutter) calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
 #origin-form .form-grid { gap:10px; }
+.origin-place-fields .field { min-width:0; }
+.origin-place-fields select { width:100%; }
+#place-choice { text-overflow:ellipsis; }
+.origin-recent-head, #origin-recent-list { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.origin-recent-head { justify-content:space-between; }
+.origin-recent-head h3 { margin:0; font-size:.95rem; }
+#origin-recent-list .btn { max-width:100%; text-align:left; white-space:normal; }
 #origin-form .btn, #origin-form select { min-height:44px; }
 #origin-form .form-error:empty { display:none; }
 .origin-tools, .origin-save { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
@@ -68,6 +75,10 @@
 .origin-map canvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
 .origin-map canvas:focus-visible { outline:3px solid var(--green); outline-offset:-4px; }
 .map-attribution { position:absolute; right:0; bottom:0; padding:4px 7px; background:#fff; text-decoration:underline; color:#17372d; font-size:.72rem; }
+@media (min-width:761px) {
+  .origin-place-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .origin-place-fields .field:last-child { grid-column:1/-1; }
+}
 @media (max-width:760px) {
   #dialog[data-activity-card][open] { min-height:90dvh; }
   .nav { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; padding-block:12px 6px; }
