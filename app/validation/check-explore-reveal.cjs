@@ -1,0 +1,86 @@
+const assert=require('node:assert/strict');
+
+module.exports=async function checkExploreReveal({browser,base,touch,track,report}){
+  const width=320;
+  for(const reducedMotion of ['no-preference','reduce']){
+    const context=await browser.newContext({viewport:{width,height:620},reducedMotion,...(touch?{isMobile:true,hasTouch:true}:{})});
+    try{
+      const page=await context.newPage();
+      await track(page,context);
+      const activate=target=>touch?target.tap():target.click();
+      await page.goto(base);
+      const title=page.locator('.hero h1');
+      await title.waitFor();
+      assert.equal(await title.evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'explore-reveal');
+      const featured=page.locator('[data-featured-open]');
+      await featured.waitFor();
+      const activityTitle=await featured.locator('strong').textContent();
+      await featured.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      const spotlight=page.locator('#hero-featured.is-revealed');
+      await spotlight.waitFor();
+      assert.equal(await spotlight.evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'explore-reveal');
+      await spotlight.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
+      const initialY=await featured.evaluate(async button=>{
+        button.scrollIntoView({block:'center',behavior:'instant'});
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        return window.scrollY;
+      });
+      const box=await featured.boundingBox();
+      assert(box&&box.y>=0&&box.y+box.height<=620);
+      if(touch)await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      else await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+      await page.locator('.detail-title').waitFor();
+      assert.equal(await page.locator('.detail-title').textContent(),activityTitle);
+      await activate(page.getByRole('button',{name:'返回活動列表'}));
+      await page.waitForFunction(y=>!history.state?.joinnowActivityDetail&&document.activeElement?.hasAttribute('data-featured-open')&&Math.abs(window.scrollY-y)<=1,initialY,{timeout:6000});
+
+      const dock=page.locator('.search-dock');
+      await activate(page.locator('#hero-explore'));
+      try{
+        await page.waitForFunction(()=>{
+          const bar=document.querySelector('.search-dock.is-docked');
+          const heading=document.querySelector('#activities-title');
+          return bar&&Math.abs(bar.getBoundingClientRect().top)<=1&&heading.getBoundingClientRect().top>=bar.getBoundingClientRect().top+54;
+        },undefined,{timeout:6000});
+      }catch(error){
+        const observed=await page.evaluate(()=>({scrollY,dock:document.querySelector('.search-dock').className,
+          dockTop:document.querySelector('.search-dock').getBoundingClientRect().top,
+          heroBottom:document.querySelector('.hero').getBoundingClientRect().bottom,
+          headingTop:document.querySelector('#activities-title').getBoundingClientRect().top}));
+        throw new Error(`Expected visible results below the dock (${reducedMotion}), observed ${JSON.stringify(observed)}`,{cause:error});
+      }
+      assert.equal(await dock.evaluate(el=>getComputedStyle(el).position),'sticky');
+      assert.equal(await dock.evaluate(el=>getComputedStyle(el.querySelector('.search-row'),'::before').transitionDuration.split(',')[0]),reducedMotion==='reduce'?'0s':'0.2s');
+      assert.equal(await page.getByRole('search',{name:'搜尋與篩選活動'}).count(),1);
+      const query=page.locator('#search-q');
+      const term='找不到的揭幕測試活動';
+      await query.fill(term);
+      const search=page.waitForResponse(response=>{
+        const url=new URL(response.url());
+        return url.pathname==='/api/activities'&&url.searchParams.get('q')===term;
+      });
+      await activate(page.getByRole('button',{name:'搜尋活動',exact:true}));
+      assert.equal((await search).status(),200);
+      await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
+      await page.locator('#cards .empty').waitFor();
+      assert.equal(await query.inputValue(),term);
+      await activate(page.getByRole('button',{name:'篩選',exact:true}));
+      await page.waitForFunction(()=>{
+        const field=document.querySelector('[name=category]');
+        const {top,bottom}=field.getBoundingClientRect();
+        return document.activeElement===field&&top>=54&&bottom<innerHeight;
+      });
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await page.locator('.search-dock.is-docked').waitFor({state:'detached'});
+      const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+      if(widths.document>widths.viewport+1){
+        const overflow=await page.evaluate(()=>[...document.querySelectorAll('body *')].flatMap(el=>{
+          const {right}=el.getBoundingClientRect();
+          return right>document.documentElement.clientWidth+1?[[el.tagName,el.id,typeof el.className==='string'?el.className:'',Math.round(right)]]:[];
+        }).slice(0,18));
+        assert.fail(JSON.stringify({widths,overflow}));
+      }
+      report.scenarios.push({width,flow:'探索首頁依序揭幕、主打活動返回原位、搜尋與篩選貼頂',reducedMotion,touch,verified:true});
+    }finally{await context.close();}
+  }
+};

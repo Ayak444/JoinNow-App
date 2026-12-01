@@ -1,5 +1,5 @@
 const entryKey='joinnowActivityDetail';
-const openerAttributes=['data-detail','data-notice-open','data-upcoming','data-workspace-open','data-action-event'];
+const openerAttributes=['data-featured-open','data-detail','data-notice-open','data-upcoming','data-workspace-open','data-action-event'];
 const returnLabels={explore:'返回活動列表',notifications:'返回通知中心',dashboard:'返回我的活動'};
 
 export function createActivityReturn({dialog,requestClose,getView,openDetail,onError}){
