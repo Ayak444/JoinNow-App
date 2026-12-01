@@ -64,12 +64,45 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
       await page.locator('#cards .empty').waitFor();
       assert.equal(await query.inputValue(),term);
-      await activate(page.getByRole('button',{name:'篩選',exact:true}));
-      await page.waitForFunction(()=>{
-        const field=document.querySelector('[name=category]');
-        const {top,bottom}=field.getBoundingClientRect();
-        return document.activeElement===field&&top>=54&&bottom<innerHeight;
+      await page.waitForFunction(()=>document.activeElement?.id==='activities-title');
+      const trigger=page.getByRole('button',{name:'篩選',exact:true});
+      const sheet=page.getByRole('dialog',{name:'篩選活動'});
+      await page.evaluate(()=>{
+        const hero=document.querySelector('.hero');
+        window.scrollTo({top:hero.getBoundingClientRect().bottom+scrollY+12,behavior:'instant'});
       });
+      await page.locator('.search-dock.is-docked').waitFor();
+      const browsingY=await page.evaluate(()=>window.scrollY);
+      const triggerBox=await trigger.boundingBox();
+      assert(triggerBox&&triggerBox.y>=0&&triggerBox.y+triggerBox.height<620);
+      if(touch)await page.touchscreen.tap(triggerBox.x+triggerBox.width/2,triggerBox.y+triggerBox.height/2);
+      else await page.mouse.click(triggerBox.x+triggerBox.width/2,triggerBox.y+triggerBox.height/2);
+      await sheet.waitFor();
+      assert.equal(await sheet.evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'filter-sheet-in');
+      await sheet.locator('[name=location]').fill('未套用的地點');
+      assert.equal(await page.locator('#filter-summary [data-filter-remove=location]').count(),0);
+      await activate(sheet.getByRole('button',{name:'取消'}));
+      await sheet.waitFor({state:'hidden'});
+      try{
+        await page.waitForFunction(y=>document.activeElement?.classList.contains('search-filters-link')&&Math.abs(scrollY-y)<=1,browsingY,{timeout:4000});
+      }catch(error){
+        const observed=await page.evaluate(()=>({scrollY,focus:document.activeElement?.outerHTML.slice(0,130)}));
+        throw new Error(`Filter cancel must return to ${browsingY}, observed ${JSON.stringify(observed)}`,{cause:error});
+      }
+      await activate(trigger);
+      await sheet.waitFor();
+      assert.equal(await sheet.locator('[name=location]').inputValue(),'');
+      await sheet.locator('[name=location]').fill('面板篩選驗收地點');
+      const apply=page.waitForResponse(response=>new URL(response.url()).searchParams.get('location')==='面板篩選驗收地點');
+      await activate(sheet.getByRole('button',{name:'套用篩選'}));
+      assert.equal((await apply).status(),200);
+      await sheet.waitFor({state:'hidden'});
+      await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
+      const chip=page.locator('.search-dock [data-filter-remove=location]');
+      await chip.waitFor();
+      await activate(chip);
+      await chip.waitFor({state:'detached'});
+      assert.equal(await page.locator('[data-filter-remove=q]').count(),1);
       await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
       await page.locator('.search-dock.is-docked').waitFor({state:'detached'});
       const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
@@ -80,7 +113,7 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
         }).slice(0,18));
         assert.fail(JSON.stringify({widths,overflow}));
       }
-      report.scenarios.push({width,flow:'探索首頁依序揭幕、主打活動返回原位、搜尋與篩選貼頂',reducedMotion,touch,verified:true});
+      report.scenarios.push({width,flow:'探索揭幕、手機篩選面板取消與套用、逐項移除',reducedMotion,touch,verified:true});
     }finally{await context.close();}
   }
 };

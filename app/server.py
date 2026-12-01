@@ -367,6 +367,7 @@ class Handler(BaseHTTPRequestHandler):
                 files['/form_time.js']=('form_time.js','text/javascript')
                 files['/feedback_ux.css']=('feedback_ux.css','text/css')
                 files['/explore.css']=('explore.css','text/css')
+                files['/filter_sheet.js']=('filter_sheet.js','text/javascript')
                 files['/coordination.js']=('coordination.js','text/javascript')
                 files.update({'/moderation.js':('moderation.js','text/javascript'),'/community.js':('community.js','text/javascript')})
                 files.update({'/quick_create.js':('quick_create.js','text/javascript'),'/quick_create.css':('quick_create.css','text/css')})

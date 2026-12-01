@@ -28,9 +28,13 @@ export function bindSearchTime({form,state,esc,icon,apply}){
   }
   function read(focus=false){if(!validate(focus))return false;state.from=start.value;state.to=end.value;renderApplied();validate();return true;}
   function clearApplied(){start.value='';end.value='';read();}
-  function reset(){clearApplied();apply();start.focus({preventScroll:true});}
+  function reset(event){
+    start.value='';end.value='';validate();apply();
+    const target=event.currentTarget===clear?start:form.querySelector('.search-filters-link');
+    target?.focus({preventScroll:true});
+  }
   clear.onclick=reset;
   start.addEventListener('input',()=>validate());end.addEventListener('input',()=>validate());
   validate();renderApplied();
-  return {read,clearApplied};
+  return {read,clearApplied,validate};
 }

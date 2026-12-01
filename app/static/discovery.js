@@ -1,6 +1,7 @@
 import {openPlacePicker} from './place_picker.js';
 // Discovery UI: location stays in memory; recommendation reasons come from the API.
 import {timeFilterFields,bindSearchTime,taipeiBound} from './search_time.js';
+import {bindFilterSheet} from './filter_sheet.js';
 const shapes = {
   pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   arrow:'<path d="M5 19 19 5M5 5h14v14"/>',
@@ -34,7 +35,8 @@ const relaxLabels={radius:'清除距離範圍',date:'取消日期限制',time:'�
 export function createDiscovery(ctx) {
   const {state,api,esc,date,modal,toast,empty,bindDetails,activityForm} = ctx;
   let loaded=[],nextPage=null,total=0,moreBusy=false;
-  let introShown=false,observer;
+  let introShown=false,observer,filterSheet;
+  function leave(){observer?.disconnect();filterSheet?.destroy();}
   const searchKeys=['q','category','urgency','location','format','date','from','to','min_remaining','open','include_online','sort','searchAdvanced'];
   const remember=()=>{
     try{sessionStorage.setItem('joinnow-explore',JSON.stringify(Object.fromEntries(searchKeys.map(key=>[key,state[key]]))));}catch{}
@@ -104,17 +106,20 @@ export function createDiscovery(ctx) {
   async function explore() {
     if(!places.length){try{places=(await api('/places')).places;}catch{/* Search remains available without the landmark list. */}}
     if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
+    leave();
     document.querySelector('#main').innerHTML=`<section class="hero wrap${introShown?'':' hero-intro'}"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LESS SCROLLING. MORE DOING.</div><h1>離你更近，<br>也更<span class="hero-accent">對頻。${icon('spark')}</span></h1><p class="subtitle">一場球、一段山路，或一個還沒成形的點子。<br>找到時間、距離與興趣都剛好的夥伴。</p><div class="hero-actions"><button class="btn primary" id="hero-explore">查看活動 ${icon('arrow')}</button><button class="btn outline" type="button" id="hero-create">快速揪團 ${icon('arrow')}</button><button class="hero-location" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'我的目前位置')}</span></button></div></div>${mapArt()}</section>
       <section class="wrap discovery" id="discovery"><form class="search-panel" id="search-form" role="search" aria-label="搜尋與篩選活動"><div class="search-dock"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" maxlength="200" placeholder="想找什麼活動？" value="${esc(state.q)}"></label><button class="btn primary" type="submit" aria-label="搜尋活動">搜尋<span class="search-label-long">活動</span></button><button class="btn outline search-filters-link" type="button" aria-controls="search-options">${icon('filter')}篩選</button></div></div>
-      <div id="search-options" class="search-options">
+      <div id="search-options" class="search-options"><div class="search-fields">
       <div class="filter-row discovery-primary-filters">
       <label>分類<select name="category"><option value="">全部分類</option>${state.categories.map(value=>`<option value="${esc(value)}" ${state.category===value?'selected':''}>${esc(value)}</option>`).join('')}</select></label>
       <label>活動日期<input type="date" name="date" value="${esc(state.date)}"></label>
       <label>地點<input type="search" name="location" maxlength="200" value="${esc(state.location)}" placeholder="例如：逢甲"></label></div>
-      <div class="discovery-filter-summary"><div id="filter-summary" class="applied-search-filters" role="group" aria-label="已套用的搜尋條件"></div><span id="filter-status" class="sr-only" role="status"></span><button class="filter-reset" type="button" id="reset">清除條件</button></div>
       <details id="advanced-filters" class="advanced-filters" ${state.searchAdvanced?'open':''}><summary>更多篩選 <span class="filter-detail-label">時段、距離、名額</span></summary>
       <div class="filter-row"><label>活動形式<select name="format">${[['','全部形式'],['venue','實體活動'],['online','線上活動']].map(([key,label])=>`<option value="${key}" ${state.format===key?'selected':''}>${label}</option>`).join('')}</select></label><label>需求時程<select name="urgency"><option value="">所有時程</option>${Object.entries(urgencyLabels).map(([k,v])=>`<option value="${k}" ${state.urgency===k?'selected':''}>${v}</option>`).join('')}</select></label><label>剩餘名額<select name="min_remaining">${['','1','2','3','5'].map(n=>`<option value="${n}" ${state.min_remaining===n?'selected':''}>${n?'至少 '+n+' 人':'不限人數'}</option>`).join('')}</select></label><label class="check"><input type="checkbox" name="open" ${state.open?'checked':''}>只看招募中</label></div>
-      ${timeFilterFields(state,esc,icon)}<div class="distance-row"><button class="origin-control" type="button" id="origin-button">${icon('target')}<span id="origin-name">${esc(state.origin?.name||'設定距離起點')}</span><span class="origin-edit">變更 ↗</span></button><label class="radius-control">距離範圍<select name="radius_km" id="radius" ${state.origin?'':'disabled'}><option value="">不限距離</option>${[1,3,5,10,25,50,100,500].map(n=>`<option value="${n}" ${String(state.radius)===String(n)?'selected':''}>${n} 公里內</option>`).join('')}</select></label><label class="check"><input type="checkbox" name="include_online" ${state.include_online?'checked':''}>包含線上活動</label><span class="distance-note">${state.origin?'直線距離估算':'先設定起點，即可篩選距離。'}</span></div></details></div></form>
+      ${timeFilterFields(state,esc,icon)}<div class="distance-row"><button class="origin-control" type="button" id="origin-button">${icon('target')}<span id="origin-name">${esc(state.origin?.name||'設定距離起點')}</span><span class="origin-edit">變更 ↗</span></button><label class="radius-control">距離範圍<select name="radius_km" id="radius" ${state.origin?'':'disabled'}><option value="">不限距離</option>${[1,3,5,10,25,50,100,500].map(n=>`<option value="${n}" ${String(state.radius)===String(n)?'selected':''}>${n} 公里內</option>`).join('')}</select></label><label class="check"><input type="checkbox" name="include_online" ${state.include_online?'checked':''}>包含線上活動</label><span class="distance-note">${state.origin?'直線距離估算':'先設定起點，即可篩選距離。'}</span></div></details></div>
+      <div class="discovery-filter-summary"><div id="filter-summary" class="applied-search-filters" role="group" aria-label="已套用的搜尋條件"></div><button class="filter-reset" type="button" id="reset">清除條件</button></div></div>
+      <span id="filter-status" class="sr-only" role="status"></span>
+      <dialog id="filter-sheet" aria-labelledby="filter-sheet-title"><div class="filter-sheet-head"><h2 id="filter-sheet-title" tabindex="-1" autofocus>篩選活動</h2><button class="btn text" type="button" data-filter-cancel>取消</button></div><div class="filter-sheet-body"></div><div class="filter-sheet-actions"><button class="btn outline" type="button" data-filter-reset>重設篩選</button><button class="btn primary" type="button" data-filter-apply>套用篩選</button></div></dialog></form>
       <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動列表</h2><p id="result-count" role="status">正在載入活動…</p></div><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
       <section class="create-banner"><div><span class="eyebrow">IT STARTS WITH YOU</span><h2>有個想法，<span>就差你開口。</span></h2><p>把需求說出來，讓剛好有空的人找到你。</p></div><button class="btn primary" id="create">快速揪團 ${icon('arrow')}</button><span class="banner-art" aria-hidden="true">${icon('people')}</span></section></section>`;
     document.querySelector('#sort').value=state.sort;
@@ -124,44 +129,111 @@ export function createDiscovery(ctx) {
     introShown=true;
     observeExplore(document.querySelector('.hero'),form.querySelector('.search-dock'));
     const scrollBehavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
-    form.querySelector('.search-filters-link').onclick=()=>{
+    const showInline=()=>{
       form.elements.category.focus({preventScroll:true});
       form.querySelector('#search-options').scrollIntoView({behavior:scrollBehavior(),block:'start'});
     };
-    filters.ontoggle=()=>{state.searchAdvanced=filters.open;remember();};
+    let draftOrigin=state.origin;
+    const fieldFor=key=>form.elements[key==='radius'?'radius_km':key];
+    const setField=(key,value)=>{
+      const field=fieldFor(key);
+      if(typeof value==='boolean')field.checked=value;else field.value=value;
+    };
+    const showOrigin=origin=>{
+      form.querySelector('#origin-name').textContent=origin?.name||'設定距離起點';
+      form.elements.radius_km.disabled=!origin;
+      if(!origin)form.elements.radius_km.value='';
+      form.querySelector('.distance-note').textContent=origin?'直線距離估算':'先設定起點，即可篩選距離。';
+    };
+    const resetFields=values=>{
+      for(const key of Object.keys(filterDefaults))if(key!=='q')setField(key,values[key]);
+      timeFilter.validate();
+    };
+    const restoreDraft=()=>{
+      draftOrigin=state.origin;
+      resetFields(state);
+      showOrigin(draftOrigin);
+      filters.open=state.searchAdvanced;
+    };
+    const sheetUI=bindFilterSheet(form,{prepare:restoreDraft,discard:restoreDraft,
+      reset:()=>resetFields(filterDefaults),apply:applySheet,showInline});
+    filterSheet=sheetUI;
+    const {sheet}=sheetUI;
+    filters.ontoggle=()=>{
+      if(sheet.open)return;
+      state.searchAdvanced=filters.open;remember();
+    };
     const updateCategories=()=>document.querySelectorAll('[data-category]').forEach(button=>{const active=button.dataset.category===state.category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
-    const refreshResults=()=>{remember();updateCategories();return loadCards();};
-    const search=(focus=false)=>{if(!timeFilter.read(focus))return;const f=new FormData(form);Object.assign(state,{q:f.get('q').trim(),date:f.get('date'),category:f.get('category'),location:f.get('location').trim(),format:f.get('format'),urgency:f.get('urgency'),min_remaining:f.get('min_remaining'),open:f.has('open'),radius:f.get('radius_km')||'',include_online:f.has('include_online')});
-      refreshResults().then(()=>{if(focus&&state.view==='explore')showResults();}).catch(e=>toast(e.message));};
-    const timeFilter=bindSearchTime({form,state,esc,icon,apply:()=>search()});
-    form.onsubmit=e=>{e.preventDefault();ctx.metric?.('search');search(true);}; form.onchange=()=>search();
+    const refreshResults=keepScroll=>{remember();updateCategories();return loadCards({keepScroll});};
+    const search=({focus=false,keepScroll=!focus}={})=>{
+      const top=window.scrollY;
+      if(!timeFilter.read(focus))return;
+      const f=new FormData(form);Object.assign(state,{q:f.get('q').trim(),date:f.get('date'),category:f.get('category'),location:f.get('location').trim(),format:f.get('format'),urgency:f.get('urgency'),min_remaining:f.get('min_remaining'),open:f.has('open'),radius:f.get('radius_km')||'',include_online:f.has('include_online')});
+      if(keepScroll)window.scrollTo({top,behavior:'instant'});
+      const pending=refreshResults(keepScroll),searchVersion=version;
+      pending.then(()=>{
+        if(focus&&!sheet.open&&searchVersion===version&&form.isConnected&&state.view==='explore')showResults();
+      }).catch(e=>toast(e.message));
+    };
+    const timeFilter=bindSearchTime({form,state,esc,icon,apply:()=>{if(!sheet.open)search();}});
+    async function applySheet(){
+      if(!timeFilter.validate()){
+        filters.open=true;timeFilter.validate(true);return;
+      }
+      if(!await sheetUI.close(true)||!form.isConnected)return;
+      state.origin=draftOrigin;
+      state.searchAdvanced=filters.open;
+      if(!state.origin&&state.sort==='distance'){
+        state.sort='time';document.querySelector('#sort').value='time';
+      }
+      document.querySelector('#sort option[value="distance"]').disabled=!state.origin;
+      document.querySelector('#hero-location span').textContent=state.origin?.name||'我的目前位置';
+      document.querySelector('#map-origin').textContent=state.origin?.name||'從你的位置，開始連結';
+      ctx.metric?.('search');
+      search();
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(sheet.open){applySheet();return;}
+      ctx.metric?.('search');search({focus:true});
+    };
+    form.onchange=()=>{if(!sheet.open)search();};
     const summary=document.querySelector('#filter-summary');
     document.querySelector('#discovery').onclick=event=>{
       const button=event.target.closest('[data-filter-remove]');if(!button)return;
       const key=button.dataset.filterRemove,index=[...summary.children].indexOf(button);
+      const top=window.scrollY;
       if(key==='time')timeFilter.clearApplied();
       else{
-        const value=filterDefaults[key],field=form.elements[key==='radius'?'radius_km':key];
+        const value=filterDefaults[key];
         state[key]=value;
-        if(typeof value==='boolean')field.checked=value;else field.value=value;
+        setField(key,value);
       }
-      refreshResults().catch(e=>toast(e.message));
+      window.scrollTo({top,behavior:'instant'});
+      refreshResults(true).catch(e=>toast(e.message));
       if(index>=0){
         const next=summary.querySelectorAll('[data-filter-remove]');
-        (next[Math.min(index,next.length-1)]||form.elements.q).focus({preventScroll:true});
+        (next[Math.min(index,next.length-1)]||form.querySelector('.search-filters-link')).focus({preventScroll:true});
       }else{
         const heading=document.querySelector('#activities-title');
         heading.tabIndex=-1;
         heading.focus({preventScroll:true});
       }
     };
-    document.querySelector('#reset').onclick=()=>{Object.assign(state,filterDefaults,{sort:'time',searchAdvanced:false});remember();explore().then(()=>document.querySelector('#search-q')?.focus({preventScroll:true})).catch(e=>toast(e.message));};
+    document.querySelector('#reset').onclick=()=>{
+      resetFields(filterDefaults);setField('q','');
+      state.sort='time';document.querySelector('#sort').value='time';filters.open=false;
+      search();form.querySelector('.search-filters-link').focus({preventScroll:true});
+    };
     document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{form.elements.category.value=b.dataset.category;search();});
     document.querySelector('#sort').onchange=e=>{state.sort=e.target.value;search();};
     document.querySelector('#hero-create').onclick=()=>activityForm();
     document.querySelector('#create').onclick=()=>activityForm();
-    document.querySelector('#origin-button').onclick=locationDialog;
-    document.querySelector('#hero-location').onclick=locationDialog;
+    document.querySelector('#origin-button').onclick=()=>{
+      if(!sheet.open){locationDialog();return;}
+      locationDialog({origin:draftOrigin,onDraft:origin=>{draftOrigin=origin;showOrigin(origin);}});
+    };
+    document.querySelector('#hero-location').onclick=()=>locationDialog();
     const showResults=()=>{const heading=document.querySelector('#activities-title');if(!heading)return;heading.tabIndex=-1;heading.focus({preventScroll:true});document.querySelector('.all-activities').scrollIntoView({behavior:scrollBehavior(),block:'start'});};
     document.querySelector('#hero-explore').onclick=showResults;
     const defaultFilters=!state.origin&&Object.entries(filterDefaults).every(([key,value])=>state[key]===value);
@@ -177,6 +249,14 @@ export function createDiscovery(ctx) {
     q.set('open',state.open?'1':'0');q.set('include_online',state.include_online?'1':'0');
     if(state.origin){q.set('latitude',state.origin.latitude);q.set('longitude',state.origin.longitude);if(state.radius)q.set('radius_km',state.radius);}
     return q;
+  }
+
+  function fadeUpdates(elements){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    for(const element of elements){
+      const {top,bottom}=element.getBoundingClientRect();
+      if(bottom>0&&top<innerHeight)element.animate([{opacity:.68},{opacity:1}],{duration:160,easing:'ease-out'});
+    }
   }
 
   function renderFilters(active){
@@ -203,9 +283,10 @@ export function createDiscovery(ctx) {
     document.querySelector('#filter-status').textContent=active.length?`已套用 ${active.length} 項篩選`:'顯示開放招募的活動';
   }
 
-  async function loadCards() {
+  async function loadCards({keepScroll=false}={}) {
     const current=++version, q=query();q.set('sort',state.sort);
-    loaded=[];nextPage=null;moreBusy=false;const more=document.querySelector('#activities-more');more.hidden=true;more.disabled=false;more.textContent='載入更多活動 ↗';
+    const top=window.scrollY;
+    loaded=[];nextPage=null;moreBusy=false;const more=document.querySelector('#activities-more');more.disabled=true;more.textContent='載入更多活動 ↗';
     const cards=document.querySelector('#cards');
     cards?.setAttribute('aria-busy','true');
     const resultCount=document.querySelector('#result-count');if(resultCount)resultCount.textContent='正在依條件搜尋活動…';
@@ -215,9 +296,19 @@ export function createDiscovery(ctx) {
       include_online:!state.include_online&&'排除線上活動',open:!state.open&&'包含停止招募'};
     const activeFilters=Object.entries(filterLabels).filter(([,label])=>label);
     renderFilters(activeFilters);
+    if(keepScroll){
+      window.scrollTo({top,behavior:'instant'});
+      fadeUpdates(document.querySelectorAll('#filter-summary .search-filter-chip'));
+    }
     const [result]=await Promise.allSettled([api('/activities?'+q)]);
-    if(current!==version||state.view!=='explore'||!document.querySelector('#cards'))return;
+    if(current!==version||state.view!=='explore'||!cards.isConnected)return;
+    const currentTop=window.scrollY;
+    const results=cards.closest('.all-activities');
+    const dockHeight=document.querySelector('.search-dock').offsetHeight;
+    const before=results.getBoundingClientRect();
+    const browsing=before.top<=dockHeight&&before.bottom>dockHeight;
     cards.removeAttribute('aria-busy');
+    more.hidden=true;more.disabled=false;
     if(result.status==='fulfilled'){
       const {activities,meta,pagination:paging}=result.value;loaded=activities;total=paging.total;nextPage=paging.next_page;document.querySelector('#activities-more').hidden=!nextPage;
       document.querySelector('#result-count').textContent=`${total} 個活動${loaded.length<total?' · 已顯示 '+loaded.length+' 筆':''}${state.from||state.to?' · 符合搜尋時段':''}${state.origin?' · 從 '+state.origin.name+' 出發':''}`;
@@ -231,10 +322,17 @@ export function createDiscovery(ctx) {
       const mapCount=document.querySelector('#map-count');
       if(mapCount&&state.origin)mapCount.textContent=`${total} 個計畫，與你相遇。`;
       bindDetails(cards);
-      return activities;
     }else{
       cards.innerHTML=empty('暫時無法載入活動',result.reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="activities-retry">重新搜尋 ↗</button></div>';document.querySelector('#activities-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};document.querySelector('#result-count').textContent='搜尋未完成，請重試';
     }
+    if(keepScroll){
+      const after=results.getBoundingClientRect();
+      const beyondResults=currentTop+dockHeight>=after.bottom+window.scrollY;
+      const retained=browsing&&beyondResults?after.top+window.scrollY-dockHeight:currentTop;
+      window.scrollTo({top:retained,behavior:'instant'});
+      fadeUpdates([resultCount,...cards.children]);
+    }
+    if(result.status==='fulfilled')return result.value.activities;
   }
 
   async function loadMore(){
@@ -249,15 +347,16 @@ export function createDiscovery(ctx) {
     finally{if(current===version&&button.isConnected){moreBusy=false;button.disabled=false;button.textContent='載入更多活動 ↗';}}
   }
 
-  function locationDialog(){
+  function locationDialog({origin=state.origin,onDraft=null}={}){
     async function commit(origin){
+      document.querySelector('#dialog').close();
+      if(onDraft){onDraft(origin);return;}
       state.origin=origin;
       if(!origin){state.radius='';if(state.sort==='distance')state.sort='time';}
-      document.querySelector('#dialog').close();
       await explore();
       toast(origin?'探索起點已更新':'已清除探索起點');
     }
-    openPlacePicker({state,places,modal,api,commit:origin=>commit(origin).catch(e=>toast(e.message))});
+    openPlacePicker({state,origin,places,modal,api,commit:origin=>commit(origin).catch(e=>toast(e.message))});
   }
-  return {explore,loadCards,card,originQuery,distanceLabel,places:()=>places,leave:()=>observer?.disconnect()};
+  return {explore,loadCards,card,originQuery,distanceLabel,places:()=>places,leave};
 }

@@ -116,7 +116,7 @@ function bindMap(form, choose, getPoint){
 
 const counties=['臺北市','新北市','基隆市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
 
-export function openPlacePicker({state,places,modal,api,commit}){
+export function openPlacePicker({state,origin=state.origin,places,modal,api,commit}){
   const enabled=Boolean(state.user);
   modal('設定探索起點',[
     '<form id="origin-form"><div class="origin-body">',
@@ -139,7 +139,7 @@ export function openPlacePicker({state,places,modal,api,commit}){
   const error=form.querySelector('.form-error'), status=form.querySelector('#origin-status');
   const save=form.querySelector('#origin-save'), remove=form.querySelector('#origin-remove');
   const userId=state.user?.id;
-  let name=state.origin?.name||'自訂探索起點', busy=false;
+  let name=origin?.name||'自訂探索起點', busy=false;
   const active=()=>form.isConnected&&document.querySelector('#dialog').open;
   const getPoint=()=>{
     const latitude=form.elements.latitude.valueAsNumber,longitude=form.elements.longitude.valueAsNumber;
@@ -242,5 +242,5 @@ export function openPlacePicker({state,places,modal,api,commit}){
   };
   form.querySelector('#clear-origin').onclick=()=>commit(null);
   showLandmarks();
-  if(state.origin)choose(state.origin);
+  if(origin)choose(origin);
 }
