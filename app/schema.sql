@@ -49,6 +49,9 @@ CREATE TABLE IF NOT EXISTS activities (
  title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL,
  start TEXT NOT NULL, end TEXT NOT NULL, deadline TEXT NOT NULL,
  location TEXT NOT NULL, capacity INTEGER NOT NULL CHECK(capacity > 0),
+ fee_per_person INTEGER CHECK(fee_per_person BETWEEN 0 AND 1000000),
+ beginner_friendly INTEGER NOT NULL DEFAULT 0 CHECK(beginner_friendly IN (0,1)),
+ equipment TEXT NOT NULL DEFAULT '', fee_details TEXT NOT NULL DEFAULT '',
  urgency TEXT NOT NULL CHECK(urgency IN ('urgent','soon','long')),
  conditions TEXT NOT NULL DEFAULT '', latitude REAL, longitude REAL,
  is_online INTEGER NOT NULL DEFAULT 0 CHECK(is_online IN (0,1)),
@@ -180,6 +183,7 @@ CREATE TABLE IF NOT EXISTS activity_messages (
  activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
  member_id INTEGER NOT NULL REFERENCES members(id),
  kind TEXT NOT NULL CHECK(kind IN ('chat','announcement')),
+ arrival_status TEXT CHECK(arrival_status IN ('ON_WAY','LATE','NEED_DIRECTIONS')),
  body TEXT NOT NULL,
  created TEXT NOT NULL,
  request_id TEXT NOT NULL,
@@ -189,6 +193,14 @@ CREATE TABLE IF NOT EXISTS activity_messages (
 CREATE INDEX IF NOT EXISTS activity_messages_history ON activity_messages(activity_id,id);
 CREATE INDEX IF NOT EXISTS activity_messages_sender ON activity_messages(member_id,created);
 CREATE UNIQUE INDEX IF NOT EXISTS activity_messages_one_pin ON activity_messages(activity_id) WHERE pinned=1;
+
+CREATE TABLE IF NOT EXISTS activity_chat_state (
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ last_read_id INTEGER NOT NULL DEFAULT 0 CHECK(last_read_id>=0),
+ announcements_only INTEGER NOT NULL DEFAULT 0 CHECK(announcements_only IN (0,1)),
+ PRIMARY KEY(activity_id,member_id)
+);
 
 CREATE TABLE IF NOT EXISTS poll_options (
  activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,

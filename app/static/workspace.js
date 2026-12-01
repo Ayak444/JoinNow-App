@@ -2,9 +2,12 @@ import {icon} from './discovery.js';
 const phases={cancelled:'活動已取消',time_pending:'時間待協調',upcoming:'即將開始',ongoing:'進行中',ended:'活動已結束',completed:'已完成'};
 const statuses={PENDING:'等待審核',ACCEPTED:'申請通過',REJECTED:'未通過',ACTIVE:'有效參與',LEFT:'已退出',REMOVED:'已移除',WAITING:'等待資格審核',APPROVED:'候補資格通過',OFFERED:'待確認遞補',JOINED:'已遞補加入',CANCELLED:'已取消候補',EXPIRED:'候補已結束'};
 const tabs={hosted:'我發起的',joined:'已加入',applications:'申請進度',participations:'參與紀錄',favorites:'我的收藏',waitlist:'候補進度'};
+const arrivalLabels={ON_WAY:'已出發',LATE:'晚到 10 分鐘',NEED_DIRECTIONS:'找不到集合點'};
 
 export function createWorkspace({state,api,esc,date,openActivity,activityForm,navigate,toast,showFollows,showTicket,showScanner,downloadCalendar,bindFavorites,rerun,showCalendar}){
   let owner=null,tab='joined',filter='',category='',keyword='',attendance='',page=1,data=null,request=0,focusAfter=null;
+  let chatRevision=0, checkingChat=false;
+  let todayRequest=0, todayTimer;
   function rememberSearch(){const input=document.querySelector('#workspace-search [name=q]');if(input)keyword=input.value.trim();}
   function chooseTab(next,status=''){tab=next;filter=status;category='';keyword='';attendance='';page=1;focusAfter='[data-workspace-tab="'+tab+'"]';reload();}
   const idOf=a=>['hosted','favorites'].includes(tab)?a.id:a.activity_id;
@@ -106,12 +109,81 @@ export function createWorkspace({state,api,esc,date,openActivity,activityForm,na
     container.querySelectorAll('[data-workspace-ticket]').forEach(b=>b.onclick=()=>showTicket(Number(b.dataset.workspaceTicket)).catch(e=>toast(e.message)));
     container.querySelectorAll('[data-workspace-rerun]').forEach(button=>button.onclick=()=>rerun(Number(button.dataset.workspaceRerun)));
     container.querySelectorAll('[data-workspace-open]').forEach(b=>b.onclick=()=>openActivity(Number(b.dataset.workspaceOpen),b).catch(e=>toast(e.message)));
+    container.querySelectorAll('[data-workspace-chat]').forEach(b=>b.onclick=()=>openActivity(Number(b.dataset.workspaceChat),b,{chatFocus:true}).catch(e=>toast(e.message)));
+    container.querySelectorAll('[data-arrival-activity]').forEach(bindArrival);
   }
-  function departureCard(activity,host){
-    const id=idOf(activity),place=activity.location.trim(),announcement=activity.latest_announcement;
+  const unreadLabel=count=>count>99?'99+ 則未讀':count?count+' 則未讀':'';
+  const chatButton=(activity,id=idOf(activity))=>`<button type="button" class="btn outline" data-workspace-chat="${id}">${icon('chat')}活動聊天室 <span class="workspace-chat-unread" ${activity.chat_unread?'':'hidden'}>${unreadLabel(activity.chat_unread)}</span></button>`;
+  function updateChatUnread(id,count){
+    if(state.view==='dashboard'&&state.user?.id===owner){
+      chatRevision++;
+      for(const item of data?.items||[])if(idOf(item)===id)item.chat_unread=count;
+    }
+    for(const badge of document.querySelectorAll(`[data-workspace-chat="${id}"] .workspace-chat-unread`)){
+      const label=unreadLabel(count);
+      if(badge.textContent!==label)badge.textContent=label;
+      badge.hidden=!count;
+    }
+  }
+  async function refreshChatUnread(){
+    if(checkingChat||state.view!=='dashboard'||!owner||document.hidden)return;
+    const buttons=document.querySelectorAll('[data-workspace-chat]');
+    const ids=[...new Set([...buttons].map(button=>Number(button.dataset.workspaceChat)))].slice(0,100);
+    if(!ids.length)return;
+    const uid=owner, version=request, revision=chatRevision;
+    checkingChat=true;
+    try{
+      const {unread}=await api('/chat/unread?activities='+ids.join(','));
+      if(owner===uid&&request===version&&chatRevision===revision)
+        for(const id of ids)updateChatUnread(id,unread[id]||0);
+    }finally{checkingChat=false;}
+  }
+  function bindArrival(panel){
+    const buttons=[...panel.querySelectorAll('[data-arrival-status]')];
+    const message=panel.querySelector('.arrival-feedback');
+    let retry=null;
+    for(const button of buttons)button.onclick=async()=>{
+      if(button.getAttribute('aria-pressed')==='true')return;
+      const status=button.dataset.arrivalStatus;
+      if(retry?.status!==status)retry={status,id:crypto.randomUUID()};
+      const uid=state.user.id;
+      buttons.forEach(control=>control.disabled=true);
+      try{
+        await api(`/activities/${panel.dataset.arrivalActivity}/chat`,'POST',{arrival_status:status,request_id:retry.id});
+        retry=null;
+        if(!panel.isConnected||state.user?.id!==uid)return;
+        buttons.forEach(control=>control.setAttribute('aria-pressed',String(control===button)));
+        message.textContent=`${arrivalLabels[status]}，已回報到活動聊天室。`;
+        const roster=panel.querySelector('.arrival-roster');
+        if(roster){
+          roster.querySelector(`[data-arrival-member="${uid}"]`)?.remove();
+          roster.querySelector('ul').insertAdjacentHTML('afterbegin',arrivalRow({member_id:uid,name:state.user.name,label:arrivalLabels[status]}));
+          roster.querySelector('summary').textContent=`成員最新回報 · ${roster.querySelectorAll('li').length} 人`;
+          roster.open=true;
+        }
+      }catch(error){if(panel.isConnected)message.textContent=error.message;}
+      finally{buttons.forEach(control=>control.disabled=false);}
+    };
+  }
+  const arrivalRow=report=>`<li data-arrival-member="${report.member_id}"><span>${esc(report.name)}</span><strong>${esc(report.label)}</strong></li>`;
+  function arrivalPanel(activity,host,id=idOf(activity)){
+    const reports=activity.arrival_reports||[];
+    const mine=reports.find(report=>report.member_id===state.user.id);
+    return `<div class="departure-arrival" data-arrival-activity="${id}"><h5>集合狀態</h5>
+      <div class="arrival-buttons" role="group" aria-label="快速回報集合狀態">${Object.entries(arrivalLabels).map(([status,label])=>`<button type="button" class="btn outline" data-arrival-status="${status}" aria-pressed="${mine?.status===status}">${label}</button>`).join('')}</div>
+      <p class="arrival-feedback" role="status">${mine?`已回報：${esc(mine.label)}`:'點選狀態即可傳到活動聊天室。'}</p>
+      ${host?`<details class="arrival-roster" ${reports.length&&reports.length<=5?'open':''}><summary>成員最新回報 · ${reports.length} 人</summary><ul>${reports.map(arrivalRow).join('')}</ul></details>`:''}
+    </div>`;
+  }
+  function departureMap(activity){
+    const place=activity.location.trim();
     const position=Number.isFinite(activity.latitude)&&Number.isFinite(activity.longitude)?`${activity.latitude},${activity.longitude}`:place;
-    const map=!activity.is_online&&place&&place!=='地點待協調'
+    return !activity.is_online&&place&&place!=='地點待協調'
       ? `https://www.google.com/maps/search/?${new URLSearchParams({api:'1',query:position})}` : '';
+  }
+  function departureCard(activity,host,{id=idOf(activity),today=false}={}){
+    const place=activity.location.trim(),announcement=activity.latest_announcement;
+    const map=today?'':departureMap(activity);
     let notice='<p class="departure-no-announcement">主辦人尚未發布公告。</p>';
     if(announcement){
       const characters=[...announcement.body],previewLength=90;
@@ -127,11 +199,59 @@ export function createWorkspace({state,api,esc,date,openActivity,activityForm,na
         <div><dt>${icon(activity.is_online?'globe':'pin')}${activity.is_online?'集合方式':'集合點'}</dt><dd>${esc(place||'地點待協調')}</dd></div>
       </dl>
       <div class="departure-actions">
+        ${chatButton(activity,id)}
         ${map?`<a class="btn outline" href="${esc(map)}" target="_blank" rel="noopener noreferrer">${icon('pin')}開啟地圖</a>`:''}
-        <button type="button" class="btn outline workspace-qr" data-workspace-${host?'scanner':'ticket'}="${id}">${icon('qr')}${host?'報到工作台':'我的報到碼'}</button>
+        ${today?'':`<button type="button" class="btn outline workspace-qr" data-workspace-${host?'scanner':'ticket'}="${id}">${icon('qr')}${host?'報到工作台':'我的報到碼'}</button>`}
       </div>
+      ${arrivalPanel(activity,host,id)}
       <div class="departure-announcement"><h5>最新公告</h5>${notice}</div>
     </section>`;
+  }
+  async function mountToday(root){
+    clearTimeout(todayTimer);
+    const uid=state.user?.id,version=++todayRequest;
+    const current=()=>root.isConnected&&state.view==='explore'&&state.user?.id===uid&&version===todayRequest;
+    if(!uid)return;
+    try{
+      const {activity}=await api('/dashboard/today');
+      if(!current())return;
+      if(!activity){root.hidden=true;root.replaceChildren();return;}
+      const {id}=activity,host=activity.role==='HOST',map=departureMap(activity);
+      const opened=root.dataset.activityId===String(id)&&root.querySelector('#today-departure')?.hidden===false;
+      const canCheckin=activity.checkin_available&&(host||!activity.checked_in);
+      root.dataset.activityId=id;
+      root.innerHTML=`<section class="today-activity-card" aria-labelledby="today-activity-title">
+        <div class="today-activity-summary">
+          <div><h2 id="today-activity-title">今天要去的活動</h2><h3>${esc(activity.title)}</h3>
+            <p>${icon('clock')}<time datetime="${esc(activity.start)}">${esc(date(activity.start))}</time><span> · ${esc(activity.location)}</span></p></div>
+          <div class="today-activity-actions">
+            ${map?`<a class="btn outline" href="${esc(map)}" target="_blank" rel="noopener noreferrer">${icon('pin')}開啟地圖</a>`:''}
+            ${canCheckin?`<button type="button" class="btn outline" data-today-checkin>${icon('qr')}${host?'報到工作台':'我的報到碼'}</button>`:''}
+            <button type="button" class="btn primary" id="today-departure-toggle" aria-controls="today-departure" aria-expanded="${opened}">${opened?'收合出發資訊':'出發資訊'}</button>
+          </div>
+        </div>
+        <div id="today-departure" ${opened?'':'hidden'}>
+          ${!host&&activity.checked_in?'<p class="help">已完成報到</p>':
+            !activity.checkin_available?`<p class="help">QR 報到於 ${esc(date(activity.checkin_opens))} 開放</p>`:''}
+          ${departureCard(activity,host,{id,today:true})}
+        </div>
+      </section>`;
+      root.hidden=false;
+      const toggle=root.querySelector('#today-departure-toggle'),departure=root.querySelector('#today-departure');
+      toggle.onclick=()=>{
+        departure.hidden=!departure.hidden;
+        toggle.setAttribute('aria-expanded',String(!departure.hidden));
+        toggle.textContent=departure.hidden?'出發資訊':'收合出發資訊';
+      };
+      const checkin=root.querySelector('[data-today-checkin]');
+      if(checkin)checkin.onclick=()=>(host?showScanner(id):showTicket(id)).catch(error=>toast(error.message));
+      const chat=root.querySelector('[data-workspace-chat]');
+      chat.onclick=()=>openActivity(id,chat,{chatFocus:true}).catch(error=>toast(error.message));
+      root.querySelectorAll('[data-arrival-activity]').forEach(bindArrival);
+      const boundary=Math.min(Date.parse(activity.end),activity.checkin_available?Infinity:Date.parse(activity.checkin_opens));
+      const delay=boundary-Date.now();
+      if(delay>0)todayTimer=setTimeout(()=>{if(current())mountToday(root);},delay+250);
+    }catch{/* A personal shortcut should not stop public discovery from loading. */}
   }
   function row(a){
     const dateObj=a.start?new Date(a.start):null,month=dateObj?new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'short'}).format(dateObj):'待協調',day=dateObj?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',day:'numeric'}).format(dateObj):'–';
@@ -143,7 +263,7 @@ export function createWorkspace({state,api,esc,date,openActivity,activityForm,na
       (a.status === 'ACTIVE' && ['ended','completed'].includes(a.phase) ? '待登記' : '')
     );
     const note=tab==='applications'?(a.participation_status==='LEFT'?'你在申請通過後已退出，這筆申請結果保留為歷史。':a.participation_status==='REMOVED'?'你在申請通過後已被移除，請以參與紀錄為準。':a.review_blocked?'活動已額滿、逾期或停止招募，暫時無法核准；申請仍保留待審。':''):a.phase==='ended'&&(!a.status||a.status==='ACTIVE'||tab==='hosted')?'活動時間已結束，等待發起人確認結果。':'';
-    return `<article class="workspace-row${hasDeparture?' has-departure':''}"><div class="workspace-date" aria-hidden="true"><span>${esc(month)}</span><b>${esc(day)}</b></div><div class="workspace-body"><div class="workspace-row-meta"><span>${esc(a.category)}</span><span>${tab==='applications'?'申請紀錄':tab==='waitlist'?'候補紀錄':tab==='favorites'?'已收藏':host?'由你發起':'參與者'}</span><span class="badge ${a.status==='REJECTED'||a.status==='LEFT'||a.status==='REMOVED'?'neutral':''}">${status}</span>${(a.status==='CLOSED'||a.activity_status==='CLOSED')&&a.phase==='upcoming'?'<span class="badge neutral">停止招募</span>':''}</div><h3><button data-workspace-open="${idOf(a)}">${esc(a.title)}${tab==='joined'&&calendarAvailable?icon('arrow','workspace-title-arrow'):''}</button></h3>${hasDeparture?'':`<div class="workspace-row-details"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon('pin')}${esc(a.location)}</span></div>`}${tab==='applications'?`<p class="workspace-message">申請於 ${esc(date(a.created))}${a.message?' · 留言：'+esc(a.message):''}</p>`:''}${note?`<p class="workspace-note">${esc(note)}</p>`:''}${tab==='waitlist'&&a.status==='OFFERED'?`<p class="workspace-note">遞補確認期限：${esc(date(a.offer_expires))}，請進入活動確認。</p>`:''}${attendanceText?`<p class="workspace-attendance">出席紀錄 <b>${esc(attendanceText)}</b></p>`:''}</div>${hasDeparture?departureCard(a,host):''}<div class="workspace-row-action">${tab==='favorites'?`<button type="button" class="btn text workspace-remove-save" data-favorite="${idOf(a)}" data-saved="true" aria-label="取消收藏 ${esc(a.title)}">${icon('bookmark')}<span>取消收藏</span></button>`:''}${calendarAvailable?`<button type="button" class="btn outline" data-workspace-calendar="${idOf(a)}" aria-label="下載 ${esc(a.title)} 的 .ics 行事曆">${icon('calendar')}<span>行事曆 <small>.ics</small></span></button>`:''}${tab==='joined'&&a.start&&!calendarAvailable?`<button type="button" class="btn outline workspace-qr" data-workspace-ticket="${idOf(a)}">${icon('qr')}我的報到碼</button>`:''}${tab==='hosted'?`${a.start&&a.phase!=='cancelled'&&!calendarAvailable?`<button type="button" class="btn outline workspace-qr" data-workspace-scanner="${idOf(a)}">${icon('qr')}報到工作台</button>`:''}${['ended','completed','cancelled'].includes(a.phase)?`<button type="button" class="btn text" data-workspace-rerun="${idOf(a)}">再揪一次</button>`:''}<span class="workspace-capacity"><b>${a.confirmed}</b> / ${a.capacity} 人</span>${a.pending_count?`<span class="workspace-pending">${a.pending_count} 筆待審</span>`:''}`:''}${tab==='joined'&&calendarAvailable?'':`<button class="btn ${tab==='hosted'&&a.pending_count?'primary':'outline'}" data-workspace-open="${idOf(a)}">${tab==='hosted'?(a.pending_count?'審核與管理':'管理活動'):tab==='waitlist'&&a.status==='OFFERED'?'查看遞補邀請':'查看活動'} ${icon('arrow')}</button>`}</div></article>`;
+    return `<article class="workspace-row${hasDeparture?' has-departure':''}"><div class="workspace-date" aria-hidden="true"><span>${esc(month)}</span><b>${esc(day)}</b></div><div class="workspace-body"><div class="workspace-row-meta"><span>${esc(a.category)}</span><span>${tab==='applications'?'申請紀錄':tab==='waitlist'?'候補紀錄':tab==='favorites'?'已收藏':host?'由你發起':'參與者'}</span><span class="badge ${a.status==='REJECTED'||a.status==='LEFT'||a.status==='REMOVED'?'neutral':''}">${status}</span>${(a.status==='CLOSED'||a.activity_status==='CLOSED')&&a.phase==='upcoming'?'<span class="badge neutral">停止招募</span>':''}</div><h3><button data-workspace-open="${idOf(a)}">${esc(a.title)}${tab==='joined'&&calendarAvailable?icon('arrow','workspace-title-arrow'):''}</button></h3>${hasDeparture?'':`<div class="workspace-row-details"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon('pin')}${esc(a.location)}</span></div>`}${tab==='applications'?`<p class="workspace-message">申請於 ${esc(date(a.created))}${a.message?' · 留言：'+esc(a.message):''}</p>`:''}${note?`<p class="workspace-note">${esc(note)}</p>`:''}${tab==='waitlist'&&a.status==='OFFERED'?`<p class="workspace-note">遞補確認期限：${esc(date(a.offer_expires))}，請進入活動確認。</p>`:''}${attendanceText?`<p class="workspace-attendance">出席紀錄 <b>${esc(attendanceText)}</b></p>`:''}</div>${hasDeparture?departureCard(a,host):''}<div class="workspace-row-action">${!hasDeparture&&(host||['joined','participations'].includes(tab)&&a.status==='ACTIVE')?chatButton(a):''}${tab==='favorites'?`<button type="button" class="btn text workspace-remove-save" data-favorite="${idOf(a)}" data-saved="true" aria-label="取消收藏 ${esc(a.title)}">${icon('bookmark')}<span>取消收藏</span></button>`:''}${calendarAvailable?`<button type="button" class="btn outline" data-workspace-calendar="${idOf(a)}" aria-label="下載 ${esc(a.title)} 的 .ics 行事曆">${icon('calendar')}<span>行事曆 <small>.ics</small></span></button>`:''}${tab==='joined'&&a.start&&!calendarAvailable?`<button type="button" class="btn outline workspace-qr" data-workspace-ticket="${idOf(a)}">${icon('qr')}我的報到碼</button>`:''}${tab==='hosted'?`${a.start&&a.phase!=='cancelled'&&!calendarAvailable?`<button type="button" class="btn outline workspace-qr" data-workspace-scanner="${idOf(a)}">${icon('qr')}報到工作台</button>`:''}${['ended','completed','cancelled'].includes(a.phase)?`<button type="button" class="btn text" data-workspace-rerun="${idOf(a)}">再揪一次</button>`:''}<span class="workspace-capacity"><b>${a.confirmed}</b> / ${a.capacity} 人</span>${a.pending_count?`<span class="workspace-pending">${a.pending_count} 筆待審</span>`:''}`:''}${tab==='joined'&&calendarAvailable?'':`<button class="btn ${tab==='hosted'&&a.pending_count?'primary':'outline'}" data-workspace-open="${idOf(a)}">${tab==='hosted'?(a.pending_count?'審核與管理':'管理活動'):tab==='waitlist'&&a.status==='OFFERED'?'查看遞補邀請':'查看活動'} ${icon('arrow')}</button>`}</div></article>`;
   }
-  return {show};
+  return {show,updateChatUnread,refreshChatUnread,mountToday};
 }

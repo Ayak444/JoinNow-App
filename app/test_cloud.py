@@ -133,7 +133,7 @@ class PostgresPersistenceTests(unittest.TestCase):
             bundle=Path(self.temp.name)/'backup.encrypted';cloud_data.export(bundle)
             self.assertNotIn('migration@example.com',bundle.read_text())
             restored=cloud_data.read_export(bundle);second='joinnow_restore_'+uuid.uuid4().hex
-            self.assertEqual(restored['source']['schema_version'],20)
+            self.assertEqual(restored['source']['schema_version'],22)
             self.assertGreaterEqual(restored['source']['postgres_major'],16)
             self.assertEqual(restored['source']['counts']['members'],2)
             os.environ['JOINNOW_PG_SCHEMA']=second
@@ -214,6 +214,7 @@ class PostgresPersistenceTests(unittest.TestCase):
             db.execute('INSERT INTO checkin_tickets(participation_id,digest,created,expires) VALUES(?,?,?,?)',(pid,hashlib.sha256(b'ABCDEFGHIJKL').hexdigest(),time.time(),time.time()+900))
             db.execute("INSERT INTO activity_composition VALUES(?,'draft',?,'2026-11-16')",(uid,'{"revision":"backup","fields":{"title":"private"}}'))
             db.execute("INSERT INTO activity_messages(activity_id,member_id,kind,body,created,request_id) VALUES(?,?,'chat','private note','2026-11-16',?)",(aid,uid,str(uuid.uuid4())))
+            db.execute('INSERT INTO activity_chat_state(activity_id,member_id,announcements_only) VALUES(?,?,1)',(aid,uid))
             db.execute('INSERT INTO participation_confirmations VALUES(?,?)',(pid,'2026-11-16'))
             guest=db.execute("INSERT INTO members(email,name,password) VALUES('attachment-synthetic@example.invalid','Participant','placeholder')").lastrowid
             case=db.execute("""INSERT INTO moderation_cases(reporter_id,subject_id,activity_id,kind,description,evidence,created)
@@ -226,9 +227,11 @@ class PostgresPersistenceTests(unittest.TestCase):
             db.execute("INSERT INTO event_feedback VALUES(?,?,'good','yes','synthetic','2026-11-16')",(aid,guest))
             db.execute("INSERT INTO product_metrics_daily VALUES('2026-11-16','home',1)")
         bundle=Path(self.temp.name)/'series.encrypted';cloud_data.export(bundle);payload=cloud_data.read_export(bundle)
-        self.assertEqual(len(payload['tables']),39);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
-        for previous in (False,True):
+        self.assertEqual(len(payload['tables']),40);self.assertEqual(len(payload['tables']['checkin_tickets']),1)
+        for version in ('current','before_chat_state','before_events'):
             target='joinnow_series_restore_'+uuid.uuid4().hex;snapshot=copy.deepcopy(payload)
+            previous=version=='before_events'
+            if version=='before_chat_state':snapshot['tables'].pop('activity_chat_state')
             if previous:
                 for name in cloud_data.EVENT_TABLES|cloud_data.COMPOSITION_TABLES|cloud_data.MODERATION_TABLES|cloud_data.COMMUNITY_TABLES|cloud_data.V3_TABLES|cloud_data.METRICS_TABLES:snapshot['tables'].pop(name)
             os.environ['JOINNOW_PG_SCHEMA']=target
@@ -237,6 +240,7 @@ class PostgresPersistenceTests(unittest.TestCase):
                 self.assertEqual(counts['checkin_tickets'],0)
                 self.assertEqual(counts['activity_series'],0 if previous else 1)
                 self.assertEqual(counts['series_occurrences'],0 if previous else 1)
+                self.assertEqual(counts['activity_chat_state'],int(version=='current'))
                 for table in ('activity_composition','activity_messages','participation_confirmations','activity_covers','case_attachments','poll_options','poll_votes','member_blocks','event_feedback','product_metrics_daily'):
                     self.assertEqual(counts[table],0 if previous else 1)
             finally:

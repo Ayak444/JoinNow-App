@@ -3,6 +3,7 @@
 !app/*.py
 !app/schema.sql
 !app/schema_postgres.sql
+!app/districts.json
 !requirements.txt
 !app/static/
 !app/static/**

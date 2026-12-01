@@ -88,6 +88,20 @@
   background:var(--white);
 }
 .search-options .discovery-primary-filters { margin-top:0; }
+.saved-searches { border-top:1px solid var(--line); }
+.saved-searches > summary { padding:12px 0; min-height:44px; color:var(--green); font-weight:700; cursor:pointer; }
+.saved-search-entry { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+.saved-search-entry > .field { flex:1 1 10rem; min-width:0; }
+.saved-searches .btn { min-height:44px; }
+.saved-search-list { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:6px; }
+.saved-search-list:empty, .saved-search-status:empty { display:none; }
+.saved-search-list li { display:flex; align-items:center; gap:6px; }
+.saved-search-list [data-saved-search-apply] { flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; }
+.card-meta .card-fee, .detail-fee { color:var(--green); font-weight:700; }
+.explore-list-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+#weekly-filter { min-height:44px; padding:8px 11px; font-size:12px; }
+#weekly-filter .icon { width:16px; height:16px; }
+#weekly-filter[aria-pressed="true"] { background:var(--green); color:var(--white); }
 .discovery :is(.search-options, .all-activities, .search-options :is(input, select, button, summary), .all-activities :is(button, select)) {
   scroll-margin-block-start:var(--search-dock-offset);
 }
@@ -212,3 +226,10 @@
   .search-dock .search-filter-chip { flex:none; }
   .search-dock .filter-reset { padding-inline:4px; font-size:11px; white-space:nowrap; }
 }
+.card-preparation { display:flex; flex-wrap:wrap; align-items:flex-start; gap:5px; margin:8px 0 12px; padding:0; list-style:none; }
+.card-preparation li { max-width:100%; padding:3px 8px; border:1px solid var(--line); border-radius:6px; background:#eef3e8; color:var(--green); font-size:.76rem; line-height:1.5; overflow-wrap:anywhere; }
+.card-preparation .card-fee { font-weight:650; }
+.detail-preparation { display:grid; gap:6px; padding:12px; margin:0 0 18px; border-radius:8px; background:#eef3e8; }
+.detail-preparation div { display:grid; grid-template-columns:5em minmax(0,1fr); gap:8px; }
+.detail-preparation dt { color:var(--muted); }
+.detail-preparation dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }

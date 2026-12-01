@@ -137,6 +137,10 @@ CREATE TABLE IF NOT EXISTS activity_composition (
  PRIMARY KEY(member_id, entry_key)
 );
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS approval_required INTEGER NOT NULL DEFAULT 1 CHECK(approval_required IN (0,1));
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS fee_per_person INTEGER CHECK(fee_per_person BETWEEN 0 AND 1000000);
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS beginner_friendly INTEGER NOT NULL DEFAULT 0 CHECK(beginner_friendly IN (0,1));
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS equipment TEXT NOT NULL DEFAULT '';
+ALTER TABLE activities ADD COLUMN IF NOT EXISTS fee_details TEXT NOT NULL DEFAULT '';
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS offer_minutes INTEGER NOT NULL DEFAULT 1440 CHECK(offer_minutes BETWEEN 15 AND 1440);
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS cancelled_at TEXT;
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS created_at TEXT;
@@ -205,8 +209,18 @@ CREATE TABLE IF NOT EXISTS activity_messages (
  UNIQUE(activity_id,member_id,request_id)
 );
 CREATE INDEX IF NOT EXISTS activity_messages_history ON activity_messages(activity_id,id);
+ALTER TABLE activity_messages ADD COLUMN IF NOT EXISTS arrival_status TEXT CHECK(arrival_status IN ('ON_WAY','LATE','NEED_DIRECTIONS'));
+CREATE INDEX IF NOT EXISTS activity_messages_arrivals ON activity_messages(activity_id,member_id,id) WHERE arrival_status IS NOT NULL;
 CREATE INDEX IF NOT EXISTS activity_messages_sender ON activity_messages(member_id,created);
 CREATE UNIQUE INDEX IF NOT EXISTS activity_messages_one_pin ON activity_messages(activity_id) WHERE pinned=1;
+
+CREATE TABLE IF NOT EXISTS activity_chat_state (
+ activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
+ member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+ last_read_id INTEGER NOT NULL DEFAULT 0 CHECK(last_read_id>=0),
+ announcements_only INTEGER NOT NULL DEFAULT 0 CHECK(announcements_only IN (0,1)),
+ PRIMARY KEY(activity_id,member_id)
+);
 
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS rescheduled_at TEXT;
 ALTER TABLE activities ADD COLUMN IF NOT EXISTS cancel_notice_minutes INTEGER NOT NULL DEFAULT 0 CHECK(cancel_notice_minutes BETWEEN 0 AND 10080);

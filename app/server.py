@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
-from matching import PLACES, MatchingError, coordinates, locate, number, recommend
+from matching import DISTRICTS, PLACES, MatchingError, coordinates, locate, number, recommend
 from drafting import configuration as draft_configuration, draft as parse_draft
 import recovery
 import email_account
@@ -30,6 +30,7 @@ import event_tools
 import composition
 import moderation
 import community
+import availability
 import polls
 import interactions
 import media
@@ -110,6 +111,9 @@ def initialize():
         # Additive migration for databases created by the original MVP.
         columns = {r['name'] for r in db.execute('PRAGMA table_info(activities)')}
         for name, definition in [('latitude', 'REAL'), ('longitude', 'REAL'), ('is_online', 'INTEGER NOT NULL DEFAULT 0'),
+            ('fee_per_person','INTEGER CHECK(fee_per_person BETWEEN 0 AND 1000000)'),
+            ('beginner_friendly','INTEGER NOT NULL DEFAULT 0 CHECK(beginner_friendly IN (0,1))'),
+            ('equipment',"TEXT NOT NULL DEFAULT ''"), ('fee_details',"TEXT NOT NULL DEFAULT ''"),
             ('approval_required','INTEGER NOT NULL DEFAULT 1 CHECK(approval_required IN (0,1))'),
             ('offer_minutes','INTEGER NOT NULL DEFAULT 1440 CHECK(offer_minutes BETWEEN 15 AND 1440)'),
             ('cancelled_at','TEXT'),('created_at','TEXT'),('cancellation_reason','TEXT'),('rescheduled_at','TEXT'),
@@ -134,8 +138,11 @@ def initialize():
         for name, definition in [('exited_at','TEXT'),('exit_timing',"TEXT CHECK(exit_timing IN ('EARLY','LATE'))")]:
             if name not in legacy_participation:
                 db.execute(f'ALTER TABLE participations ADD COLUMN {name} {definition}')
+        if 'arrival_status' not in {row['name'] for row in db.execute('PRAGMA table_info(activity_messages)')}:
+            db.execute("ALTER TABLE activity_messages ADD COLUMN arrival_status TEXT CHECK(arrival_status IN ('ON_WAY','LATE','NEED_DIRECTIONS'))")
+        db.execute('CREATE INDEX IF NOT EXISTS activity_messages_arrivals ON activity_messages(activity_id,member_id,id) WHERE arrival_status IS NOT NULL')
         session_manager.initialize(db)
-        db.execute('PRAGMA user_version=19')
+        db.execute('PRAGMA user_version=21')
 
 
 def required(data, key, limit=200):
@@ -157,6 +164,19 @@ def validate_activity(data):
     result = {key: required(data, key, 4000 if key in ('description', 'conditions') else 200)
               for key in ('title', 'description', 'category', 'location', 'deadline', 'urgency')}
     result['conditions'] = str(data.get('conditions', ''))[:2000]
+    fee = data.get('fee_per_person')
+    if not composition.valid_fee(fee):
+        raise Problem('每人費用須為 0 至 1,000,000 的新臺幣整數，或留空。')
+    result['fee_per_person'] = fee
+    friendly=data.get('beginner_friendly',False)
+    if type(friendly) is not bool:
+        raise Problem('請選擇有效的新手友善設定')
+    result['beginner_friendly']=int(friendly)
+    for key,label in (('equipment','裝備'),('fee_details','費用說明')):
+        value=data.get(key,'')
+        if not isinstance(value,str) or len(value)>composition.TEXT_FIELDS[key]:
+            raise Problem(f'{label}最多 {composition.TEXT_FIELDS[key]} 字')
+        result[key]=value.strip()
     online = data.get('is_online', False)
     if not isinstance(online, bool):
         raise Problem('線上活動欄位須為布林值')
@@ -368,6 +388,7 @@ class Handler(BaseHTTPRequestHandler):
                 files['/feedback_ux.css']=('feedback_ux.css','text/css')
                 files['/explore.css']=('explore.css','text/css')
                 files['/filter_sheet.js']=('filter_sheet.js','text/javascript')
+                files['/saved_searches.js']=('saved_searches.js','text/javascript')
                 files['/coordination.js']=('coordination.js','text/javascript')
                 files.update({'/moderation.js':('moderation.js','text/javascript'),'/community.js':('community.js','text/javascript')})
                 files.update({'/quick_create.js':('quick_create.js','text/javascript'),'/quick_create.css':('quick_create.css','text/css')})
@@ -508,7 +529,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as error:
                 raise Problem(str(error))
         if path == '/api/places' and method == 'GET':
-            return {'places': PLACES, 'note': '區域參考點為概略中心，並非已驗證的場館入口。距離為直線估算。'}
+            return {'places': PLACES, 'districts': DISTRICTS, 'note': '行政區中心與地標座標為概略參考點。距離為直線估算。'}
         if path in ('/api/register', '/api/login') and method == 'POST':
             action='register' if path.endswith('register') else 'login'
             auth_guard.reserve(db,self.client_ip(),action)
@@ -540,6 +561,11 @@ class Handler(BaseHTTPRequestHandler):
             return {'user': self.public_user(user)}, session_cookie(token)
         if path in ('/api/activities', '/api/recommendations') and method == 'GET':
             q = {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
+            weekly = q.get('weekly_available')
+            if weekly not in (None, '0', '1'):
+                raise Problem('每週空檔篩選格式無效。')
+            if weekly == '1' and not user:
+                raise Problem('請登入後使用每週固定空檔篩選。', 401)
             radius_filters = {'category', 'page', 'page_size', 'sort', 'latitude', 'longitude',
                               'radius_km', 'include_online'}
             if (path == '/api/activities' and not user and q.get('radius_km') and
@@ -595,6 +621,9 @@ class Handler(BaseHTTPRequestHandler):
                 items = [a for a in items if a['start'] and date_value(a['start']) < upper]
             if q.get('open') == '1':
                 items = [a for a in items if a['joinable'] or a.get('waitlist_available')]
+            if weekly == '1':
+                ranges = availability.weekly_ranges(json.loads(user['preferences']).get('weekly_availability', []))
+                items = [a for a in items if availability.fits_weekly(a, ranges)]
             sort = 'recommended' if path.endswith('recommendations') else q.get('sort', 'time')
             if sort not in ('time', 'distance', 'recommended', 'remaining'):
                 raise Problem('排序方式無效')
@@ -685,7 +714,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/account/export' and method == 'GET':
             uid = user['id']
             hosted = [dict(row) for row in db.execute(
-                '''SELECT id,title,description,category,start,end,deadline,location,capacity,conditions,
+                '''SELECT id,title,description,category,start,end,deadline,location,capacity,conditions,fee_per_person,
+                          beginner_friendly,equipment,fee_details,
                           is_online,status,cancelled_at
                    FROM activities WHERE host_id=? ORDER BY id''', (uid,))]
             participations = [dict(row) for row in db.execute(
@@ -693,10 +723,14 @@ class Handler(BaseHTTPRequestHandler):
                    FROM participations p JOIN activities a ON a.id=p.activity_id
                    LEFT JOIN attendance t ON t.participation_id=p.id
                    WHERE p.member_id=? ORDER BY p.id''', (uid,))]
+            chat_preferences = [dict(row) for row in db.execute(
+                'SELECT activity_id,last_read_id,announcements_only FROM activity_chat_state WHERE member_id=? ORDER BY activity_id',
+                (uid,))]
             return {'version':1, 'exported_at':stamp(),
                     'profile':{key:user[key] for key in ('name','email','bio','email_verified_at')},
                     'preferences':json.loads(user['preferences']),
                     'notification_preferences':inbox.settings(db,uid),
+                    'activity_chat_preferences':chat_preferences,
                     'activities':hosted, 'participations':participations}
         moderation.enforce(db,user,path,method,stamp(),data)
         poll = polls.PATH.fullmatch(path)
@@ -829,9 +863,14 @@ class Handler(BaseHTTPRequestHandler):
             if prefs.get('from') or prefs.get('to'):
                 start=date_value(prefs.get('from')).isoformat(timespec='seconds')
                 end=date_value(prefs.get('to')).isoformat(timespec='seconds')
-            prefs = {'categories': list(dict.fromkeys(prefs.get('categories', []))), 'max_distance': distance, 'from': start, 'to': end}
-            if 'saved_places' in json.loads(user['preferences']):
-                prefs['saved_places'] = json.loads(user['preferences'])['saved_places']
+            stored_prefs = json.loads(user['preferences'])
+            weekly = availability.clean_weekly(prefs.get('weekly_availability', stored_prefs.get('weekly_availability', [])))
+            prefs = {'categories': list(dict.fromkeys(prefs.get('categories', []))), 'max_distance': distance,
+                     'from': start, 'to': end}
+            if weekly:
+                prefs['weekly_availability'] = weekly
+            if 'saved_places' in stored_prefs:
+                prefs['saved_places'] = stored_prefs['saved_places']
             db.execute('UPDATE members SET name=?,preferences=?,bio=? WHERE id=?', (name, json.dumps(prefs, ensure_ascii=False),bio.strip(), user['id']))
             return {'ok': True,'user':self.public_user(db.execute('SELECT * FROM members WHERE id=?',(user['id'],)).fetchone())}
         if path == '/api/activities' and method == 'POST':
@@ -839,7 +878,8 @@ class Handler(BaseHTTPRequestHandler):
             if key is not None and (not isinstance(key, str) or not re.fullmatch(r'[0-9a-f-]{36}', key)):
                 raise Problem('發布識別碼格式不正確')
             fingerprint = hashlib.sha256(json.dumps(
-                {k:v for k,v in data.items() if k not in ('draft_revision','request_id')},
+                {k:v for k,v in data.items() if k not in ('draft_revision','request_id')
+                 and not (k in ('beginner_friendly','equipment','fee_details') and v==composition.ACTIVITY_CARD_DEFAULTS[k])},
                 sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             if key:
                 previous = db.execute('SELECT fingerprint,activity_id FROM activity_creation_requests WHERE member_id=? AND request_id=?',
@@ -890,7 +930,8 @@ class Handler(BaseHTTPRequestHandler):
                 for p in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING'", (a['id'],a['id'])).fetchall():
                     notify(db, p['member_id'], a['id'], f'「{a["title"]}」已{label}。',kind='activity')
             else:
-                fields = validate_activity({'approval_required':bool(a['approval_required']),'offer_minutes':a['offer_minutes'],'cancel_notice_minutes':a['cancel_notice_minutes']} | data)
+                fields = validate_activity({'approval_required':bool(a['approval_required']),'offer_minutes':a['offer_minutes'],
+                                            'cancel_notice_minutes':a['cancel_notice_minutes']} | composition.activity_card_defaults(a) | data)
                 if fields['start'] and not a['start'] and polls.options(db,a['id']):
                     raise Problem('已有時段投票，請從候選時段確定活動時間',409)
                 if not fields['start'] and a['start']:
@@ -905,7 +946,12 @@ class Handler(BaseHTTPRequestHandler):
                         db.execute('UPDATE activities SET rescheduled_at=? WHERE id=?',(stamp(),a['id']))
                     db.execute('DELETE FROM participation_confirmations WHERE participation_id IN (SELECT id FROM participations WHERE activity_id=?)',(a['id'],))
                 db.execute(f'UPDATE activities SET {",".join(k+"=?" for k in fields)} WHERE id=?', list(fields.values()) + [a['id']])
+                if any(key in changed for key in ('start','end','location','is_online','latitude','longitude')):
+                    db.execute('UPDATE activity_messages SET arrival_status=NULL WHERE activity_id=? AND arrival_status IS NOT NULL',(a['id'],))
                 reason='時間已調整，請重新確認是否能參與' if any(k in changed for k in ('start','end')) else '集合方式已更新' if any(k in changed for k in ('location','is_online','latitude','longitude')) else '活動內容已更新'
+                if 'fee_per_person' in changed:
+                    fee=fields['fee_per_person']
+                    reason+='，已清除每人費用' if fee is None else '，每人費用已更新為'+('免費' if fee==0 else f'NT$ {fee:,}')
                 for p in db.execute("SELECT member_id FROM participations WHERE activity_id=? AND status='ACTIVE' UNION SELECT member_id FROM applications WHERE activity_id=? AND status='PENDING'", (a['id'],a['id'])).fetchall():
                     if p['member_id']!=user['id']:
                         notify(db,p['member_id'],a['id'],f'「{fields["title"]}」{reason}。',kind='activity')
@@ -981,6 +1027,8 @@ class Handler(BaseHTTPRequestHandler):
             return {'ok': True}
         if path == '/api/dashboard/actions' and method == 'GET':
             return {'items':next_actions(db,user['id'],now())}
+        if path == '/api/dashboard/today' and method == 'GET':
+            return {'activity':pagination.today(db,user['id'],now())}
         if path == '/api/dashboard' and method == 'GET':
             return pagination.workspace(db,user['id'],now(),{k:v[0] for k,v in parse_qs(urlsplit(self.path).query).items()})
         if path == '/api/notifications' and method == 'GET':

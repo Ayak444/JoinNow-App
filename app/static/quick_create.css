@@ -103,7 +103,12 @@
 .chat-history { margin:.6rem 0; }
 .chat-tools { display:flex; justify-content:flex-end; gap:.3rem; }
 .chat-tools [hidden] { display:none; }
+.chat-preferences { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-block:6px 12px; }
+.chat-preferences .check { min-height:44px; }
+#chat-newer { margin-top:10px; }
+#chat-newer[hidden] { display:none; }
 #chat-messages { display:grid; gap:.55rem; }
+#chat-messages .chat-unread-start { margin:0; padding:6px 10px; border-top:1px solid #bdd8c7; color:var(--green); font-size:.82rem; font-weight:650; scroll-margin-top:84px; }
 #chat-messages article, .chat-pin { background:#f6faf5; border:1px solid #d8e4da; padding:.75rem; border-radius:.7rem; }
 #chat-messages .chat-announcement, .chat-pin { background:#e8f3e8; border-color:#bdd8c7; }
 #chat-messages header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.25rem .55rem; }

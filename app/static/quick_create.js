@@ -9,11 +9,17 @@ const categories = [
   ['生活休閒', /吃|火鍋|咖啡|聚餐|晚餐|電影|逛街|看展/],
 ];
 import {readSlots} from './coordination.js';
-const formFields = ['title','category','urgency','start','end','deadline','capacity','location',
-                    'latitude','longitude','description','conditions','place_mode','time_pending','publish_mode',
+const formFields = ['title','category','urgency','start','end','deadline','capacity','fee_per_person','location',
+                    'beginner_friendly','equipment','fee_details','latitude','longitude','description','conditions','place_mode','time_pending','publish_mode',
                     'series_interval','series_count','approval_required','offer_minutes','cancel_notice_minutes'];
-const reusableFields = ['title','category','urgency','location','capacity','description','conditions',
-                         'place_mode','latitude','longitude','duration','deadline_minutes','approval_required','offer_minutes','cancel_notice_minutes'];
+const reusableFields = ['title','category','urgency','location','capacity','fee_per_person','description','conditions',
+                         'beginner_friendly','equipment','fee_details','place_mode','latitude','longitude','duration','deadline_minutes','approval_required','offer_minutes','cancel_notice_minutes'];
+
+export function activityCardInputs(values,esc){
+  return `<label class="check wide"><input type="checkbox" name="beginner_friendly" ${values?.beginner_friendly?'checked':''}>新手友善</label>
+    <label class="field wide">裝備（選填）<input name="equipment" maxlength="100" value="${esc(values?.equipment||'')}" placeholder="例如：自備球拍、室內運動鞋"></label>
+    <label class="field wide">費用說明（選填）<textarea name="fee_details" maxlength="300" rows="2" placeholder="例如：含場地費，現場付現">${esc(values?.fee_details||'')}</textarea></label>`;
+}
 
 export function quickTimes(preset, current=Date.now()) {
   const taipei = new Date(current + 8*hour);
@@ -42,7 +48,7 @@ export function quickToolbar(data) {
   </div>`;
 }
 
-export function quickLayout({title,time,location,capacity,advanced,assistant,data,esc}) {
+export function quickLayout({title,time,location,capacity,fee,advanced,assistant,data,esc}) {
   const places = [...new Set([...(data?.defaults?.locations||[]),...(data?.recent_places||[])])];
   return `<div class="quick-compose">
     <section class="quick-step">${title}</section>
@@ -63,6 +69,7 @@ export function quickLayout({title,time,location,capacity,advanced,assistant,dat
       </div>
     </section>
     <div class="quick-capacity">${capacity}<span class="quick-hint" id="quick-approval-note">名額含你自己 · 開放直接報名</span></div>
+    ${fee}
     <details class="quick-advanced" id="quick-advanced"><summary>更多設定 <span>選填</span></summary><div class="form-grid">${advanced}</div></details>
     ${assistant}
   </div>`;
@@ -303,7 +310,8 @@ export function templateFields(activity) {
   const start=Date.parse(activity.start), end=Date.parse(activity.end), close=Date.parse(activity.deadline);
   return {
     title:withoutLinks(activity.title), category:activity.category, urgency:activity.urgency, location:activity.is_online?'':withoutLinks(activity.location),
-    capacity:Number(activity.capacity),description:withoutLinks(activity.description),conditions:withoutLinks(activity.conditions),
+    capacity:Number(activity.capacity),fee_per_person:activity.fee_per_person??null,description:withoutLinks(activity.description),conditions:withoutLinks(activity.conditions),
+    beginner_friendly:Boolean(activity.beginner_friendly),equipment:withoutLinks(activity.equipment),fee_details:withoutLinks(activity.fee_details),
     place_mode:activity.is_online?'online':activity.location==='地點待協調'?'pending':'venue',
     latitude:String(activity.latitude??''),longitude:String(activity.longitude??''),
     approval_required:Boolean(activity.approval_required),offer_minutes:activity.offer_minutes,cancel_notice_minutes:activity.cancel_notice_minutes,
@@ -336,6 +344,8 @@ export function quickEditor({modal,api,esc,icon,state,submit,confirm,toast,openC
       ${category(values.category)}${field('location','集合地點',values.location,'maxlength="200"')}
       ${select('place_mode','集合方式',[['venue','實體地點'],['online','線上活動'],['pending','地點待協調']],values.place_mode)}
       ${field('capacity','總名額（含自己）',values.capacity||4,'type="number" min="2" max="500" required')}
+      ${field('fee_per_person','每人費用（NT$）',values.fee_per_person??'','type="number" min="0" max="1000000" step="1" placeholder="留空不顯示，免費填 0"')}
+      ${activityCardInputs(values,esc)}
       ${field('cancel_notice_minutes','建議開始前幾分鐘取消',values.cancel_notice_minutes??0,'type="number" min="0" max="10080"')}
       ${field('duration','活動時長（分鐘）',values.duration||120,'type="number" min="15" max="10080" required')}
       ${field('deadline_minutes','開始前幾分鐘截止',values.deadline_minutes??0,'type="number" min="0" max="10080" required')}
@@ -346,6 +356,8 @@ export function quickEditor({modal,api,esc,icon,state,submit,confirm,toast,openC
     document.querySelector('#quick-editor-back').onclick=templates;
     submit(form,async ({name,...fields})=>{
       const reusable={...values,...capture(fields)};
+      reusable.fee_per_person=fields.fee_per_person===''?null:Number(fields.fee_per_person);
+      reusable.beginner_friendly=form.elements.beginner_friendly.checked;
       if (reusable.location!==values.location) reusable.latitude=reusable.longitude='';
       await api('/composition/templates'+(template.id?'/'+template.id:''),template.id?'PATCH':'POST',
         {name,fields:Object.fromEntries(Object.entries(reusable).filter(([key])=>reusableFields.includes(key)))});

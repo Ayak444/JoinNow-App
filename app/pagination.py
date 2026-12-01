@@ -1,8 +1,9 @@
 """Bounded server responses and member-scoped SQL workspace pages."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from matching import MatchingError, coordinates, haversine
-from community import latest_announcements
+from community import latest_announcements, latest_arrivals, unread_by_activity
+from event_tools import window as checkin_window
 
 
 def radius_page(db, current, category, origin, radius, include_online, sort, window):
@@ -78,6 +79,26 @@ def cut(items,q):
     page,size=bounds(q)
     return items[(page-1)*size:page*size],metadata(len(items),page,size)
 
+
+def today(db,uid,current):
+    tomorrow=current.replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=1)
+    row=db.execute("""SELECT a.id,a.title,a.start,a.end,a.location,a.latitude,a.longitude,a.is_online,a.status,
+               p.role,EXISTS(SELECT 1 FROM attendance t WHERE t.participation_id=p.id AND t.status='PRESENT') checked_in
+        FROM participations p JOIN activities a ON a.id=p.activity_id
+        WHERE p.member_id=? AND p.status='ACTIVE' AND a.cancelled_at IS NULL AND a.status<>'COMPLETED'
+          AND a.start<>'' AND julianday(a.start)<julianday(?) AND julianday(a.end)>julianday(?)
+        ORDER BY julianday(a.start),a.id LIMIT 1""",(uid,tomorrow.isoformat(),current.isoformat())).fetchone()
+    if not row:return None
+    item=dict(row)
+    aid=item['id']
+    item['latest_announcement']=latest_announcements(db,[aid],uid).get(aid)
+    item['arrival_reports']=latest_arrivals(db,[aid],uid).get(aid,[])
+    item['chat_unread']=unread_by_activity(db,[aid],uid).get(aid,{}).get('unread',0)
+    opens,_,available=checkin_window(item,current)
+    item['checkin_opens']=opens.isoformat(timespec='seconds')
+    item['checkin_available']=available
+    return item
+
 def workspace(db,uid,current,q):
     page,size=bounds(q);clock=current.isoformat()
     cte="""WITH activity AS (SELECT a.*,
@@ -137,12 +158,18 @@ def workspace(db,uid,current,q):
     if tab not in sources:raise MatchingError('活動分類無效')
     items,paging=fetch(tab)
     if tab in ('hosted','joined','participations'):
-        upcoming=[item for item in items if item['phase'] in ('upcoming','ongoing')
-                  and (tab!='participations' or item['status']=='ACTIVE')]
+        rooms=[item for item in items if tab!='participations' or item['status']=='ACTIVE']
         activity_key='id' if tab=='hosted' else 'activity_id'
-        announcements=latest_announcements(db,[item[activity_key] for item in upcoming],uid)
+        unread=unread_by_activity(db,[item[activity_key] for item in rooms],uid)
+        for item in rooms:
+            item['chat_unread']=unread.get(item[activity_key],{}).get('unread',0)
+        upcoming=[item for item in rooms if item['phase'] in ('upcoming','ongoing')]
+        activity_ids=[item[activity_key] for item in upcoming]
+        announcements=latest_announcements(db,activity_ids,uid)
+        arrivals=latest_arrivals(db,activity_ids,uid)
         for item in upcoming:
             item['latest_announcement']=announcements.get(item[activity_key])
+            item['arrival_reports']=arrivals.get(item[activity_key],[])
     result={'items':items,'pagination':paging,'counts':counts,'summary':summary,'tab':tab,'suggested_tab':preferred}
     # Bounded compatibility for older clients: never return an unbounded dashboard.
     if 'tab' not in q:

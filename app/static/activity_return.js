@@ -1,5 +1,5 @@
 const entryKey='joinnowActivityDetail';
-const openerAttributes=['data-featured-open','data-detail','data-notice-open','data-upcoming','data-workspace-open','data-action-event'];
+const openerAttributes=['data-featured-open','data-detail','data-notice-open','data-upcoming','data-workspace-chat','data-workspace-open','data-action-event'];
 const returnLabels={explore:'返回活動列表',notifications:'返回通知中心',dashboard:'返回我的活動'};
 
 export function createActivityReturn({dialog,requestClose,getView,openDetail,onError}){
@@ -69,7 +69,7 @@ export function createActivityReturn({dialog,requestClose,getView,openDetail,onE
     const opener=document.querySelector(marker.selector);
     if(!opener)return;
     active={marker,opener};
-    openDetail(marker.id).catch(onError);
+    openDetail(marker.id,{chatFocus:opener.hasAttribute('data-workspace-chat')||opener.dataset.chat==='true'}).catch(onError);
   });
 
   return {remember,card,label:()=>returnLabels[active?.marker.view||getView()]||'返回原頁'};
