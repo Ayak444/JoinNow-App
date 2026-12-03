@@ -65,6 +65,26 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await page.locator('#cards .empty').waitFor();
       assert.equal(await query.inputValue(),term);
       await page.waitForFunction(()=>document.activeElement?.id==='activities-title');
+      const reset=page.getByRole('button',{name:'清除篩選，重新探索'});
+      await reset.waitFor();
+      const contrast=await reset.evaluate(button=>{
+        const style=getComputedStyle(button);
+        const canvas=document.createElement('canvas');
+        const pixels=canvas.getContext('2d');
+        const luminance=color=>{
+          pixels.fillStyle=color;
+          pixels.fillRect(0,0,1,1);
+          const channels=[...pixels.getImageData(0,0,1,1).data].slice(0,3).map(value=>{
+            const channel=value/255;
+            return channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4;
+          });
+          return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
+        };
+        const foreground=luminance(style.color);
+        const background=luminance(style.backgroundColor);
+        return (Math.max(foreground,background)+0.05)/(Math.min(foreground,background)+0.05);
+      });
+      assert.ok(contrast>=4.5,`Empty-state reset button text contrast: ${contrast.toFixed(2)}:1`);
       const trigger=page.getByRole('button',{name:'篩選',exact:true});
       const sheet=page.getByRole('dialog',{name:'篩選活動'});
       await page.evaluate(()=>{

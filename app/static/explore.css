@@ -86,7 +86,10 @@ body:has(.board-backdrop) :is(#account .btn.primary,.search-filters-link):hover 
   border-color:var(--board-haze);
   color:var(--board-on-dark);
 }
-body:has(.board-backdrop) .btn.outline:not(.search-filters-link) { border-color:var(--board-haze); color:var(--board-blue); }
+body:has(.board-backdrop) .btn.outline:not(.search-filters-link) {
+  border-color:var(--board-haze);
+  color:var(--board-outline-ink,var(--board-blue));
+}
 body:has(.board-backdrop) .btn.soft { background:var(--board-blue-tint); border-color:var(--line); }
 body:has(.board-backdrop) :is(.btn.text,.close):hover { background:var(--board-blue-tint); }
 body:has(.board-backdrop) .btn.danger { color:var(--red); }
@@ -360,7 +363,15 @@ body:has(.board-backdrop) .btn.solid-danger:hover { background:var(--board-night
 .board-discovery .search-input:focus-within { outline-color:var(--board-blue); }
 .board-discovery :is(.search-filter-chip,.origin-control) { background:var(--board-blue-tint); border-color:var(--line); color:var(--board-blue); }
 .board-discovery :is(.search-filter-chip,.origin-control):hover { background:var(--board-peach-tint); color:var(--board-night); }
+.board-discovery .all-activities { font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif; }
+.board-discovery .section-heading h2 {
+  font-size:clamp(1.625rem, 3vw, 2.125rem);
+  line-height:1.3;
+  letter-spacing:normal;
+  text-wrap:balance;
+}
 .board-discovery :is(.section-heading p,.search-feedback,.applied-time-filter) { color:var(--board-muted-on-dark); }
+.board-discovery #result-count { font-size:.875rem; line-height:1.6; font-variant-numeric:tabular-nums; }
 .board-discovery .tab {
   background:var(--board-night);
   border-color:var(--board-haze);
@@ -378,13 +389,22 @@ body:has(.board-backdrop) #weekly-filter.btn[aria-pressed="true"] { background:v
 .board-discovery #sort { background:var(--board-panel); border-color:var(--board-haze); color:var(--board-night); }
 .board-discovery :is(.tab,#weekly-filter,#sort):focus-visible { outline:2px solid var(--board-peach); outline-offset:3px; }
 .board-discovery :is(.empty,.loading) { background:var(--board-panel); border-color:var(--board-haze); color:var(--board-on-light); }
-.board-discovery .empty b { color:var(--board-night); }
+.board-discovery #cards .empty { font-size:1rem; line-height:1.75; text-wrap:balance; }
+.board-discovery #cards .empty b {
+  margin-block-end:.5rem;
+  color:var(--board-night);
+  font-size:clamp(1.25rem, 2vw, 1.5rem);
+  line-height:1.4;
+  letter-spacing:normal;
+}
+.board-discovery .empty-next-actions .btn { font-size:.875rem; line-height:1.5; }
 .board-discovery :is(.explore-more,.state-inline-action) .btn.outline {
+  --board-outline-ink:var(--board-on-dark);
   background:var(--board-blue);
   border-color:var(--board-haze);
-  color:var(--board-on-dark);
 }
 .board-discovery :is(.explore-more,.state-inline-action) .btn.outline:hover { background:var(--board-secondary-hover); }
+.board-discovery :is(.explore-more,.state-inline-action) .btn:focus-visible { outline:2px solid var(--board-peach); outline-offset:3px; }
 .board-discovery #cards { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
 .board-discovery #cards .board-card {
   --board-card-fill:var(--board-blue-tint);
@@ -427,10 +447,23 @@ body:has(.board-backdrop) #weekly-filter.btn[aria-pressed="true"] { background:v
 .board-discovery .board-card .card-bookmark { position:static; flex:0 0 44px; width:44px; height:44px; color:var(--board-blue); border-color:var(--line); }
 .board-discovery .board-card .card-bookmark:hover { background:var(--board-blue-tint); }
 .board-discovery .board-card .card-bookmark[aria-pressed="true"] { background:var(--board-peach); border-color:var(--board-copper); color:var(--board-night); }
-.board-discovery .board-card h3 { margin:0 0 4px; font-size:clamp(17px, 1.9vw, 23px); line-height:1.3; }
+.board-discovery .board-card h3 {
+  margin:0 0 4px;
+  font-size:clamp(1.125rem, 1.9vw, 1.4375rem);
+  line-height:1.4;
+  letter-spacing:normal;
+}
 .board-discovery .board-card .title-link { min-height:44px; overflow-wrap:anywhere; }
 .board-discovery .board-card .title-link:hover { color:var(--board-blue); }
-.board-discovery .board-card .card-meta { display:flex; flex-wrap:wrap; gap:5px 14px; margin:3px 0 12px; color:var(--board-on-light); }
+.board-discovery .board-card .card-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px 14px;
+  margin:3px 0 12px;
+  color:var(--board-on-light);
+  font-size:.8125rem;
+  line-height:1.55;
+}
 .board-discovery .board-card .card-meta .icon { color:var(--board-blue); }
 .board-discovery .board-card .card-meta .card-host { color:var(--board-on-light); }
 .board-discovery .board-card .card-meta .distance-pill { text-align:left; font-size:12px; }
