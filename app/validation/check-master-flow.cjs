@@ -65,6 +65,10 @@ async function editSearch(page,title) {
     await call(reference,'/login','POST',{email:'host@joinnow.local',password});
     const hostStorage=await reference.storageState();
     await reference.close();
+    if(!feedbackOnly){
+      current='shared theme without JavaScript and across authenticated pages';
+      await require('./check-shared-theme.cjs')({browser,base,hostStorage,track,report,screenshot});
+    }
     for(const width of [1440,768,390,360]){
       current=`viewport ${width}`;
       const context=await browser.newContext({storageState:hostStorage,viewport:{width,height:width===1440?950:844},reducedMotion:'reduce',

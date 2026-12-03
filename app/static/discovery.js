@@ -116,7 +116,7 @@ export function createDiscovery(ctx) {
     if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
     leave();
     if(!hasWeekly())state.weekly_available=false;
-    document.querySelector('#main').innerHTML=`<div class="board-progress" aria-hidden="true"></div><div class="board-backdrop"><section class="hero board-hero wrap${introShown?'':' hero-intro'}">
+    document.querySelector('#main').innerHTML=`<div class="board-backdrop"><section class="hero board-hero wrap${introShown?'':' hero-intro'}">
       <div class="hero-copy"><p class="eyebrow">校園活動與需求媒合</p><h1>有空、有興趣，<br>就揪一下。</h1><p class="subtitle">讀書缺搭檔、球場差一隊，或想找人一起去參加活動。</p>
       <div class="hero-actions"><button class="btn primary" type="button" id="hero-create">發起揪團 ${icon('arrow')}</button><button class="hero-location" type="button" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'設定探索起點')}</span></button><button class="hero-location" type="button" id="explore-favorites">${icon('bookmark')}<span>我的收藏</span></button></div></div>
       <div class="board-choices">

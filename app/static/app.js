@@ -97,6 +97,7 @@ async function navigate(view,{workspaceTab}={}){
   discovery?.leave();
   if(!state.user){
     $('#main').innerHTML=`<section class="wrap page access-page"><div class="eyebrow">YOUR PLANS, YOUR SPACE</div><h1>${titles[view]||'你的個人空間'}</h1><div class="access-layout"><div class="access-story"><span class="state-symbol" aria-hidden="true">${icon('compass')}</span><h2>每個好計畫，<br>都值得好好接續。</h2><p>登入後，查看活動進度、接收夥伴的回音，<br>把下一次相約，安心放在這裡。</p></div><div class="access-content"><span class="badge">專屬於你的空間</span><h2>登入，接回你的下一個一起。</h2><p>活動紀錄與通知只會顯示給你。<br>還沒有帳號，也可以從登入視窗切換註冊。</p><div class="form-actions"><button type="button" id="page-login" class="btn primary">登入 JoinNow ${icon('arrow')}</button><button type="button" id="page-explore" class="btn text">先探索活動</button></div></div></div></section>`;
+    if(changed)$('#main > .page').classList.add('is-entering');
     $('#page-login').onclick=()=>auth();$('#page-explore').onclick=()=>navigate('explore');return;
   }
   if(changed){
@@ -105,6 +106,7 @@ async function navigate(view,{workspaceTab}={}){
     if(view==='profile'||hasProfileBack)window.scrollTo({top:0,behavior:'instant'});
   }
   if(view==='sessions')await sessionsUI.show();else if(view==='email')await emailUI.show();else if(view==='profile')await profileUI.show();else if(view==='security')await securityUI.show();else if(view==='dashboard')await workspaceUI.show(workspaceTab);else await notifications();
+  if(changed&&state.view===view)$('#main > .page')?.classList.add('is-entering');
   const currentFocus=document.activeElement;
   if(changed&&state.view===view&&!$('#dialog').open&&(currentFocus===document.body||currentFocus===previousFocus)){
     const heading=$('#main h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
