@@ -93,6 +93,8 @@ async function editSearch(page,title) {
       await openQuick(page,width===360);
       assert.equal(await page.locator('#quick-advanced[open]').count(),0);
       assert.equal(await element(page,'capacity').inputValue(),'4');
+      assert.equal(await element(page,'approval_required').isChecked(),true);
+      await page.locator('#quick-approval-note').filter({hasText:'報名需主辦人審核'}).waitFor();
       if(width===1440||width===390)await screenshot(page,width,'quick-empty');
       const title=`快速揪團驗收 ${width} ${Date.now()} 打羽球`;
       await element(page,'title').fill(title);
@@ -105,6 +107,8 @@ async function editSearch(page,title) {
       await page.locator('#quick-time-preview').filter({hasText:width===360?'邀約開放至':'開始時截止'}).waitFor();
       if(width===768){
         await page.locator('#quick-advanced summary').click();
+        await element(page,'approval_required').uncheck();
+        await page.locator('#quick-approval-note').filter({hasText:'開放直接報名'}).waitFor();
         await element(page,'capacity').fill('1');
         await page.locator('#activity-form [type=submit]').click();
         assert.equal(await element(page,'capacity').evaluate(e=>e.validity.rangeUnderflow),true);
@@ -134,6 +138,7 @@ async function editSearch(page,title) {
       const saved=await call(context,'/activities/'+id);
       assert.equal(saved.title,title);
       assert.equal(saved.capacity,width===768?6:4);
+      assert.equal(Boolean(saved.approval_required),width!==768);
       assert.equal(saved.fee_per_person,width===768?120:null);
       assert.equal(Boolean(saved.is_online),width===390);
       assert.equal(saved.location,location);
@@ -349,7 +354,7 @@ async function drill(host,hostContext,id,title,browser) {
   await close(host);
   report.scenarios.push({width:1440,flow:'偏好、常用地點、草稿重新整理和清除、模板新增編輯複製刪除套用、再揪',verified:true});
 
-  current='mobile guest search, join, notify and leave';
+  current='mobile guest search, application, host approval and leave';
   const member=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const page=await member.newPage();
   track(page);
@@ -361,8 +366,17 @@ async function drill(host,hostContext,id,title,browser) {
   await page.locator('#auth-form [name=email]').fill('member@joinnow.local');
   await page.locator('#auth-password').fill(password);
   await page.locator('#auth-form [type=submit]').click();
-  await page.locator('#detail-next').filter({hasText:'確認報名'}).click();
-  await page.locator('.detail-next-bar').filter({hasText:'已成功報名'}).waitFor();
+  await page.locator('#detail-next').filter({hasText:'申請加入'}).click();
+  await page.getByText('申請已送出，等待發起人審核。待審申請不占正式名額。').waitFor();
+  const pendingActivity=await call(member,'/activities/'+id);
+  assert.equal(pendingActivity.confirmed,1);
+  assert.equal(pendingActivity.my_participation,null);
+  await host.goto(base+'/?activity='+id);
+  await host.locator('#host-applications').getByRole('button',{name:'核准',exact:true}).click();
+  await host.locator('#host-applications').getByText('申請通過').waitFor();
+  await page.goto(base+'/?activity='+id);
+  await page.locator('.detail-next-bar').filter({hasText:'已核准加入'}).waitFor();
+  assert.equal((await call(member,'/activities/'+id)).confirmed,2);
   await page.getByRole('button',{name:'確認會出席'}).click();
   await page.getByRole('button',{name:'已確認出席 · 取消確認'}).waitFor();
   assert.equal((await call(member,'/activities/'+id)).my_rsvp,true);
@@ -370,7 +384,7 @@ async function drill(host,hostContext,id,title,browser) {
   await close(page);
   const nav=page.locator('[data-view=notifications]').filter({visible:true}).first();
   await nav.click();
-  await page.locator('#main').getByText(/你已報名/).first().waitFor();
+  await page.locator('#main').getByText(/加入申請已通過/).first().waitFor();
   await page.goto(base+'/?activity='+id);
   await page.locator('#leave').click();
   await page.locator('#confirmation-confirm').click();
@@ -395,7 +409,7 @@ async function drill(host,hostContext,id,title,browser) {
   await host.locator('#confirmation-confirm').click();
   await host.locator('.detail-next-bar').filter({hasText:'活動已取消'}).waitFor();
   assert.equal((await call(hostContext,'/activities/'+id)).status,'CANCELLED');
-  report.scenarios.push({width:390,flow:'訪客搜尋與詳情、登入、一步報名、通知、退出、參與紀錄；主辦編輯、停止招募與取消活動',verified:true});
+  report.scenarios.push({width:390,flow:'訪客搜尋與詳情、登入、申請加入、主辦核准、通知、退出與參與紀錄；編輯、停止招募與取消活動',verified:true});
 }
 
 async function chatAndCalendar(host,member,id) {

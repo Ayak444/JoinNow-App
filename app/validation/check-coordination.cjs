@@ -16,6 +16,7 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await form.locator('[name=title]').fill('週末時段投票');
     await form.locator('[name=location]').fill('社區球場');
     await form.locator('#quick-advanced summary').click();
+    await form.locator('[name=approval_required]').uncheck();
     const add=form.locator('[data-add-slot]');
     for(let i=0;i<2;i++){
       await add.click();
