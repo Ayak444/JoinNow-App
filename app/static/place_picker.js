@@ -18,6 +18,9 @@ function bindMap(form, choose, getPoint){
   const panel=form.querySelector('#origin-map-panel');
   const canvas=panel.querySelector('canvas');
   const context=canvas.getContext('2d');
+  const theme=getComputedStyle(canvas);
+  const mapBackground=getComputedStyle(canvas.parentElement).backgroundColor;
+  const markerColor=theme.getPropertyValue('--board-blue').trim();
   const images=new Map();
   let zoom=12, center, pin, drag=null;
   const size=[canvas.width,canvas.height];
@@ -25,7 +28,7 @@ function bindMap(form, choose, getPoint){
   function draw(){
     if(!panel.open||!context||!center||!canvas.isConnected)return;
     const [left,top]=center.map((value,index)=>value-middle[index]);
-    context.fillStyle='#e5ede6';
+    context.fillStyle=mapBackground;
     context.fillRect(0,0,...size);
     const bound=2**zoom;
     for(let y=Math.floor(top/tileSize);y<Math.ceil((top+size[1])/tileSize);y++){
@@ -51,7 +54,7 @@ function bindMap(form, choose, getPoint){
       const offsetX=((x-center[0]+bound*tileSize*1.5)%(bound*tileSize))-bound*tileSize/2;
       const px=middle[0]+offsetX,py=y-top;
       context.beginPath();context.arc(px,py,9,0,2*Math.PI);
-      context.fillStyle='#174f42';context.fill();
+      context.fillStyle=markerColor;context.fill();
       context.lineWidth=3;context.strokeStyle='#fff';context.stroke();
     }
   }

@@ -13,26 +13,26 @@
   max-width:100%;
   min-height:44px;
   padding:6px 11px;
-  border:1px solid #c9d8c3;
+  border:1px solid var(--line);
   border-radius:999px;
-  background:#edf3e7;
-  color:var(--green);
+  background:var(--board-panel);
+  color:var(--accent);
   font-size:.84rem;
 }
 .search-filter-chip span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .search-filter-chip span:last-child { font-size:1rem; line-height:1; }
-.search-filter-chip:hover { background:#dfead7; }
-.search-filter-chip:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.search-filter-chip:hover { background:var(--board-soft); }
+.search-filter-chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 #origin-map-panel canvas:active { cursor:grabbing; }
 .card[data-card-detail] { cursor:pointer; }
 .card[data-card-detail] .card-meta { cursor:inherit; }
-.card[data-card-detail]:focus-within { outline:2px solid var(--green); outline-offset:3px; }
+.card[data-card-detail]:focus-within { outline:2px solid var(--accent); outline-offset:3px; }
 #dialog[data-activity-card][open] {
   animation:none;
   transform-origin:top left;
   min-height:min(32rem, 90dvh);
 }
-#dialog[data-activity-card]::backdrop { background:#0e2b235e; backdrop-filter:none; }
+#dialog[data-activity-card]::backdrop { background:var(--board-shade); backdrop-filter:none; }
 #dialog[data-activity-motion="open"]::backdrop { animation:activity-backdrop-in var(--activity-motion-duration,260ms) ease-out both !important; }
 #dialog[data-activity-motion="close"]::backdrop { animation:activity-backdrop-out var(--activity-motion-duration,220ms) ease-out both !important; }
 @keyframes activity-backdrop-in { from { opacity:0; } to { opacity:1; } }
@@ -70,11 +70,11 @@
 .origin-save .field { flex:1 1 11rem; }
 .origin-save .btn { align-self:end; }
 .origin-map-panel { border:1px solid var(--line); border-radius:10px; padding:10px; }
-.origin-map-panel summary { min-height:32px; padding-block:6px; font-weight:650; color:var(--green); cursor:pointer; }
-.origin-map { position:relative; border-radius:7px; overflow:hidden; background:#e5ede6; }
+.origin-map-panel summary { min-height:32px; padding-block:6px; font-weight:650; color:var(--accent); cursor:pointer; }
+.origin-map { position:relative; border-radius:7px; overflow:hidden; background:var(--board-panel); }
 .origin-map canvas { display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
-.origin-map canvas:focus-visible { outline:3px solid var(--green); outline-offset:-4px; }
-.map-attribution { position:absolute; right:0; bottom:0; padding:4px 7px; background:#fff; text-decoration:underline; color:#17372d; font-size:.72rem; }
+.origin-map canvas:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
+.map-attribution { position:absolute; right:0; bottom:0; padding:4px 7px; background:#fff; text-decoration:underline; color:var(--board-night); font-size:.72rem; }
 @media (min-width:761px) {
   .origin-place-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .origin-place-fields .field:last-child { grid-column:1/-1; }
