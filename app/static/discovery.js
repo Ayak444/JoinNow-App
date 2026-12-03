@@ -116,13 +116,13 @@ export function createDiscovery(ctx) {
     if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
     leave();
     if(!hasWeekly())state.weekly_available=false;
-    document.querySelector('#main').innerHTML=`<div class="board-progress" aria-hidden="true"></div><section class="hero board-hero wrap${introShown?'':' hero-intro'}">
+    document.querySelector('#main').innerHTML=`<div class="board-progress" aria-hidden="true"></div><div class="board-backdrop"><section class="hero board-hero wrap${introShown?'':' hero-intro'}">
       <div class="hero-copy"><p class="eyebrow">校園活動與需求媒合</p><h1>有空、有興趣，<br>就揪一下。</h1><p class="subtitle">讀書缺搭檔、球場差一隊，或想找人一起去參加活動。</p>
       <div class="hero-actions"><button class="btn primary" type="button" id="hero-create">發起揪團 ${icon('arrow')}</button><button class="hero-location" type="button" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'設定探索起點')}</span></button><button class="hero-location" type="button" id="explore-favorites">${icon('bookmark')}<span>我的收藏</span></button></div></div>
       <div class="board-choices">
       <button class="board-choice" type="button" id="hero-partners" aria-pressed="${state.urgency==='long'}"><span class="board-choice-icon">${icon('people')}</span><span><strong>找夥伴</strong><small>瀏覽長期夥伴招募</small></span>${icon('arrow','board-choice-arrow')}</button>
       <button class="board-choice" type="button" id="hero-explore"><span class="board-choice-icon">${icon('calendar')}</span><span><strong>參加活動</strong><small>瀏覽活動與即時揪團</small></span>${icon('arrow','board-choice-arrow')}</button>
-      <div id="hero-featured" class="board-spotlight" hidden></div></div></section>
+      <div id="hero-featured" class="board-spotlight" hidden></div></div></section></div>
       <section class="wrap discovery board-discovery" id="discovery"><form class="search-panel" id="search-form" role="search" aria-label="搜尋與篩選活動"><div class="search-dock"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" maxlength="200" placeholder="搜尋活動或地點" value="${esc(state.q)}"></label><button class="btn primary" type="submit" aria-label="搜尋活動">搜尋<span class="search-label-long">活動</span></button><button class="btn outline search-filters-link" type="button" aria-controls="search-options">${icon('filter')}篩選</button></div></div>
       <input type="checkbox" name="weekly_available" hidden ${state.weekly_available?'checked':''}>
       <div id="search-options" class="search-options"><div class="search-fields">
