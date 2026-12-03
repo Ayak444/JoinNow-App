@@ -14,7 +14,7 @@
 
 已完成明確選用的 PostgreSQL backend 與加密郵件佇列，支援 Neon＋Render Free。SQLite 仍供本機使用；Render 啟動會拒絕 SQLite，避免把資料存進 ephemeral filesystem。詳細步驟見 [Neon／Render 手冊](deploy/POSTGRES_RENDER.md)。
 
-部署路線：Render Free Web（Singapore）＋Neon PostgreSQL＋Brevo HTTPS 寄信＋Gemini。Queue Key 固定保存在私有設定／Render Environment；程式庫不含私有設定、會員資料、郵件或備份。Render Free 休眠期間背景工作停止，喚醒後續做；異地自動備份與真實郵件收件仍需個別驗收。
+部署路線：Render Free Web（Singapore）＋Neon PostgreSQL＋Brevo HTTPS 寄信＋Gemini。Queue Key 固定保存在私有設定／Render Environment；程式庫不含私有設定、會員資料、郵件或備份。Render Free 休眠期間背景工作停止，喚醒後續做。異地加密備份與備份檢查採[手動執行](deploy/OFFSITE_BACKUP_PLAN.md)；真實郵件收件需個別驗收。
 
 ## 本機啟動
 

@@ -16,8 +16,8 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await featured.waitFor();
       const activityTitle=await featured.locator('strong').textContent();
       await featured.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
-      const spotlight=page.locator('#hero-featured.is-revealed');
-      await spotlight.waitFor();
+      const spotlight=page.locator('#hero-featured');
+      if(reducedMotion==='no-preference')await page.locator('#hero-featured.is-revealed').waitFor();
       assert.equal(await spotlight.evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'explore-reveal');
       await spotlight.evaluate(el=>Promise.all(el.getAnimations().map(animation=>animation.finished)));
       const initialY=await featured.evaluate(async button=>{
@@ -161,6 +161,18 @@ module.exports=async function checkExploreReveal({browser,base,touch,track,repor
       await picker.locator('#origin-recent').waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>localStorage.getItem('joinnow:recent-origins:guest')),null);
       await activate(page.getByRole('button',{name:'關閉視窗'}));
+      if(reducedMotion==='no-preference'){
+        await activate(page.locator('#display-settings'));
+        await activate(page.getByRole('checkbox',{name:'減少動畫'}));
+        await activate(page.getByRole('button',{name:'關閉視窗'}));
+        await page.reload();
+        await title.waitFor();
+        assert.equal(await title.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await page.locator('.board-progress').isVisible(),false);
+        await activate(page.locator('#display-settings'));
+        assert.equal(await page.getByRole('checkbox',{name:'減少動畫'}).isChecked(),true);
+        await activate(page.getByRole('button',{name:'關閉視窗'}));
+      }
       const widths=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
       if(widths.document>widths.viewport+1){
         const overflow=await page.evaluate(()=>[...document.querySelectorAll('body *')].flatMap(el=>{

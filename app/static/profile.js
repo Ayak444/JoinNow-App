@@ -1,4 +1,5 @@
 import {icon} from './discovery.js';
+import {scrollBehavior} from './motion_preferences.js';
 
 const weekdays=['星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
 function weeklySlot(slot,esc){
@@ -112,7 +113,7 @@ export function createProfile({manageBlocks,metricsPreference,metricsAdmin,state
     document.querySelector('#profile-sessions').onclick=()=>navigate('sessions');
     document.querySelector('#profile-email').onclick=()=>navigate('email');document.querySelector('#profile-change-email').onclick=()=>navigate('email');
     document.querySelector('#profile-reminders').onclick=()=>notificationSettings().catch(e=>toast(e.message));
-    document.querySelectorAll('[data-profile-section]').forEach(button=>button.onclick=()=>{const heading=form.querySelectorAll('.profile-section-title h2')[Number(button.dataset.profileSection)];heading.tabIndex=-1;heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});heading.focus({preventScroll:true});});
+    document.querySelectorAll('[data-profile-section]').forEach(button=>button.onclick=()=>{const heading=form.querySelectorAll('.profile-section-title h2')[Number(button.dataset.profileSection)];heading.tabIndex=-1;heading.scrollIntoView({block:'start',behavior:scrollBehavior()});heading.focus({preventScroll:true});});
     document.querySelector('#profile-security').onclick=()=>navigate('security');
     document.querySelector('#profile-notifications').onclick=()=>navigate('notifications');
     form.onsubmit=async e=>{

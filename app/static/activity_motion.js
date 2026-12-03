@@ -1,4 +1,4 @@
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+import {motionReduced} from './motion_preferences.js';
 const fadeTime=120;
 
 function cardFrame(card,dialog){
@@ -24,6 +24,10 @@ export function createActivityMotion(dialog){
 
   function play(direction,card){
     if(!dialog.animate)return Promise.resolve();
+    if(motionReduced()){
+      clear();
+      return Promise.resolve();
+    }
     const opening=direction==='open';
     // Keep the current frame if the user goes back during the opening motion.
     let panel, backdrop;
@@ -34,9 +38,8 @@ export function createActivityMotion(dialog){
     }
     clear();
 
-    const reduced=reduceMotion.matches;
-    const edge=reduced?{opacity:0}:cardFrame(card,dialog);
-    const fade=reduced||!edge.transform;
+    const edge=cardFrame(card,dialog);
+    const fade=!edge.transform;
     const frames=opening?[edge,{opacity:1,transform:'none'}]:[panel,edge];
     if(fade)frames.forEach(frame=>delete frame.transform);
     const duration=fade?fadeTime:opening?260:220;
@@ -53,5 +56,6 @@ export function createActivityMotion(dialog){
     },()=>{});
   }
 
+  window.addEventListener('joinnow:reduce-motion',clear);
   return {clear,open:card=>play('open',card),close:card=>play('close',card?.getBoundingClientRect())};
 }

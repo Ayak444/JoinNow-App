@@ -120,14 +120,7 @@ module.exports=async function returnAndRemoveFilters({browser,hostStorage,touch,
     await expectOrigin(triggerSelector,listY);
     assert.equal(await cards.count(),loaded);
     const reduced=await page.evaluate(()=>window.activityMotionRecord.splice(0));
-    assert.equal(reduced.length,4);
-    for(const {frames,options,backdrop,backdropDuration} of reduced){
-      assert(frames.every(frame=>!('transform' in frame)),JSON.stringify(frames));
-      assert.notEqual(Number(frames[0].opacity),Number(frames[1].opacity));
-      assert(options.duration>0);
-      assert.match(backdrop,/^activity-backdrop-(in|out)$/);
-      assert.equal(backdropDuration,'0.12s');
-    }
+    assert.deepEqual(reduced,[]);
 
     step('mobile activity opens from its card and closes to the same card');
     await page.emulateMedia({reducedMotion:'no-preference'});

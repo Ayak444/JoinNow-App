@@ -3,6 +3,7 @@ import {openPlacePicker,rememberRecentOrigin} from './place_picker.js';
 import {timeFilterFields,bindSearchTime,taipeiBound} from './search_time.js';
 import {bindFilterSheet} from './filter_sheet.js';
 import {bindSavedSearches} from './saved_searches.js';
+import {motionReduced,scrollBehavior} from './motion_preferences.js';
 const shapes = {
   pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   arrow:'<path d="M5 19 19 5M5 5h14v14"/>',
@@ -30,6 +31,7 @@ const shapes = {
 };
 export const icon = (name, extra='') => `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name] || shapes.spark}</svg>`;
 const feeNumber=new Intl.NumberFormat('zh-TW');
+const cardDate=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'});
 export const activityFee=value=>value===0?'免費':Number.isInteger(value)&&value>0?`每人 NT$ ${feeNumber.format(value)}`:'';
 const categoryIcons = {'運動健身':'sport','學習共創':'learn','戶外探索':'hike','遊戲娛樂':'game','生活休閒':'coffee','其他':'spark'};
 const urgencyLabels = {urgent:'即時揪團',soon:'近期活動',long:'長期夥伴'};
@@ -37,10 +39,10 @@ const filterDefaults={q:'',location:'',format:'',date:'',from:'',to:'',urgency:'
 const relaxLabels={radius:'清除距離範圍',date:'取消日期限制',time:'清除搜尋時段',location:'移除地點條件'};
 
 export function createDiscovery(ctx) {
-  const {state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile} = ctx;
+  const {state,api,esc,date,modal,toast,empty,bindDetails,activityForm,auth,profile,showFavorites} = ctx;
   let loaded=[],nextPage=null,total=0,moreBusy=false;
   let introShown=false,observer,filterSheet;
-  function leave(){observer?.disconnect();filterSheet?.destroy();}
+  function leave(){observer?.disconnect();observer=null;filterSheet?.destroy();}
   const searchKeys=['q','category','urgency','location','format','date','from','to','min_remaining','open','include_online','weekly_available','sort','searchAdvanced'];
   const hasWeekly=()=>Boolean(state.user?.preferences?.weekly_availability?.length);
   const remember=()=>{
@@ -59,12 +61,11 @@ export function createDiscovery(ctx) {
     const action=a.joinable?'尚有 '+a.remaining+' 個名額':a.waitlist_available?'查看候補':'查看活動';
     const kind=categoryIcons[a.category]||'spark';
     const fee=activityFee(a.fee_per_person);
-    return `<article data-card-detail="${a.id}" class="card category-${kind} ${recommended?'recommended-card':''}">
-      <div class="card-art"><button type="button" class="card-bookmark" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}：${esc(a.title)}">${icon('bookmark')}<span class="sr-only">${a.saved?'已收藏':'收藏活動'}</span></button><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='CANCELLED'?'活動已取消':a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募'}</span>
-      ${icon(kind,'category-art')}</div>
-      <div class="card-body"><div class="card-top"><span class="category-label">${esc(a.category)}</span><span class="distance-pill">${icon(a.is_online?'globe':'pin')}${esc(distanceLabel(a))}</span></div>
+    return `<article data-card-detail="${a.id}" class="card board-card category-${kind} ${recommended?'recommended-card':''}">
+      <div class="card-art" aria-hidden="true">${icon(kind,'category-art')}<span>${a.start?cardDate.format(new Date(a.start)):'待定'}</span></div>
+      <div class="card-body"><div class="card-top"><div class="board-card-labels"><span class="category-label">${esc(a.category)}</span><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='CANCELLED'?'活動已取消':a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募'}</span></div><button type="button" class="card-bookmark" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}：${esc(a.title)}">${icon('bookmark')}<span class="sr-only">${a.saved?'已收藏':'收藏活動'}</span></button></div>
       <h3><button class="title-link" data-detail="${a.id}">${esc(a.title)}</button></h3>
-      <div class="card-meta"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon(a.is_online?'globe':'pin')}${esc(a.location)}</span><span class="card-host">${esc(a.host_name)} 發起</span></div>
+      <div class="card-meta"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon(a.is_online?'globe':'pin')}${esc(a.location)}</span><span class="card-host">${esc(a.host_name)} 發起</span><span class="distance-pill">${esc(distanceLabel(a))}</span></div>
       ${a.beginner_friendly||a.equipment||fee?`<ul class="card-preparation" aria-label="參與資訊">
         ${a.beginner_friendly?'<li>新手友善</li>':''}${a.equipment?`<li>裝備 · ${esc(a.equipment)}</li>`:''}
         ${fee?`<li class="card-fee">${fee}</li>`:''}</ul>`:''}
@@ -72,27 +73,21 @@ export function createDiscovery(ctx) {
       <div class="card-bottom"><div class="capacity"><span class="member-marks" aria-hidden="true"><i></i><i></i><i class="unfilled"></i></span><span><strong>${a.confirmed}</strong><span class="muted"> / ${a.capacity}</span> 人</span></div><button class="card-link" data-detail="${a.id}" aria-label="${action}，${esc(a.title)}">${action} ${icon('arrow')}</button></div></div></article>`;
   }
 
-  function mapArt() {
-    return `<div class="connection-art"><span class="map-cross cross-one">＋</span><span class="map-cross cross-two">＋</span><span class="map-label">FIND YOUR COMMON GROUND</span>
-      <svg class="connection-lines" viewBox="0 0 500 350" fill="none" aria-hidden="true"><path class="contour" d="M-60 180C-20 10 150-50 262 52S530 210 560 65M-60 210C0 50 145-10 250 85S480 245 565 110M-50 240C10 95 140 20 242 118S460 285 570 155M-30 285C35 145 150 60 242 154S430 330 575 205"/><circle class="orbit" cx="250" cy="175" r="113"/><path class="route" d="m112 225 135-48 142-76"/><path class="route route-secondary" d="m247 177 105 112"/></svg>
-      <div class="map-node node-sport">${icon('sport')}</div><div class="map-node node-hike">${icon('hike')}</div><div class="map-node node-coffee">${icon('coffee')}</div><div class="origin-dot">${icon('target')}</div>
-      <div class="map-coordinate"><span class="live-dot"></span><span id="map-origin">${esc(state.origin?.name||'從你的位置，開始連結')}</span></div>
-      <div class="map-result" id="hero-featured"><strong id="map-count">好計畫，就在附近。</strong></div><span class="map-footnote">CONNECTION STUDY — 01 / 示意圖</span></div>`;
-  }
-
   function observeExplore(hero,dock){
     observer?.disconnect();
+    if(!window.IntersectionObserver)return;
     observer=new IntersectionObserver((entries,watcher)=>{
       for(const entry of entries){
         if(entry.target===hero){
           dock.classList.toggle('is-docked',entry.boundingClientRect.bottom<=0);
         }else if(entry.isIntersecting){
-          entry.target.classList.add('is-revealed');
+          if(!motionReduced())entry.target.classList.add('is-revealed');
           watcher.unobserve(entry.target);
         }
       }
     });
     observer.observe(hero);
+    observer.observe(document.querySelector('.board-discovery .create-banner'));
   }
 
   async function loadFeatured(panel,initialPage){
@@ -108,8 +103,9 @@ export function createDiscovery(ctx) {
         <span class="hero-featured-arrow" aria-hidden="true">${icon('arrow')}</span></button>`;
       panel.dataset.cardDetail=activity.id;
       bindDetails(panel);
-      observer.observe(panel);
-    }catch{/* The search and map remain usable when the spotlight is unavailable. */}
+      panel.hidden=false;
+      observer?.observe(panel);
+    }catch{/* Search remains available when the spotlight cannot load. */}
   }
 
   async function explore() {
@@ -120,8 +116,14 @@ export function createDiscovery(ctx) {
     if(state.view!=='explore')return; // A later navigation owns the page after the awaited lookup.
     leave();
     if(!hasWeekly())state.weekly_available=false;
-    document.querySelector('#main').innerHTML=`<section class="hero wrap${introShown?'':' hero-intro'}"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LESS SCROLLING. MORE DOING.</div><h1>離你更近，<br>也更<span class="hero-accent">對頻。${icon('spark')}</span></h1><p class="subtitle">一場球、一段山路，或一個還沒成形的點子。<br>找到時間、距離與興趣都剛好的夥伴。</p><div class="hero-actions"><button class="btn primary" id="hero-explore">查看活動 ${icon('arrow')}</button><button class="btn outline" type="button" id="hero-create">快速揪團 ${icon('arrow')}</button><button class="hero-location" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'我的目前位置')}</span></button></div></div>${mapArt()}</section>
-      <section class="wrap discovery" id="discovery"><form class="search-panel" id="search-form" role="search" aria-label="搜尋與篩選活動"><div class="search-dock"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" maxlength="200" placeholder="想找什麼活動？" value="${esc(state.q)}"></label><button class="btn primary" type="submit" aria-label="搜尋活動">搜尋<span class="search-label-long">活動</span></button><button class="btn outline search-filters-link" type="button" aria-controls="search-options">${icon('filter')}篩選</button></div></div>
+    document.querySelector('#main').innerHTML=`<div class="board-progress" aria-hidden="true"></div><section class="hero board-hero wrap${introShown?'':' hero-intro'}">
+      <div class="hero-copy"><p class="eyebrow">校園活動與需求媒合</p><h1>有空、有興趣，<br>就揪一下。</h1><p class="subtitle">讀書缺搭檔、球場差一隊，或想找人一起去參加活動。</p>
+      <div class="hero-actions"><button class="btn primary" type="button" id="hero-create">發起揪團 ${icon('arrow')}</button><button class="hero-location" type="button" id="hero-location">${icon('pin')}<span>${esc(state.origin?.name||'設定探索起點')}</span></button><button class="hero-location" type="button" id="explore-favorites">${icon('bookmark')}<span>我的收藏</span></button></div></div>
+      <div class="board-choices">
+      <button class="board-choice" type="button" id="hero-partners" aria-pressed="${state.urgency==='long'}"><span class="board-choice-icon">${icon('people')}</span><span><strong>找夥伴</strong><small>瀏覽長期夥伴招募</small></span>${icon('arrow','board-choice-arrow')}</button>
+      <button class="board-choice" type="button" id="hero-explore"><span class="board-choice-icon">${icon('calendar')}</span><span><strong>參加活動</strong><small>瀏覽活動與即時揪團</small></span>${icon('arrow','board-choice-arrow')}</button>
+      <div id="hero-featured" class="board-spotlight" hidden></div></div></section>
+      <section class="wrap discovery board-discovery" id="discovery"><form class="search-panel" id="search-form" role="search" aria-label="搜尋與篩選活動"><div class="search-dock"><div class="search-row"><label class="search-input"><span class="sr-only">搜尋活動或地點</span>${icon('search')}<input id="search-q" name="q" maxlength="200" placeholder="搜尋活動或地點" value="${esc(state.q)}"></label><button class="btn primary" type="submit" aria-label="搜尋活動">搜尋<span class="search-label-long">活動</span></button><button class="btn outline search-filters-link" type="button" aria-controls="search-options">${icon('filter')}篩選</button></div></div>
       <input type="checkbox" name="weekly_available" hidden ${state.weekly_available?'checked':''}>
       <div id="search-options" class="search-options"><div class="search-fields">
       <div class="filter-row discovery-primary-filters">
@@ -135,7 +137,7 @@ export function createDiscovery(ctx) {
       <div class="discovery-filter-summary"><div id="filter-summary" class="applied-search-filters" role="group" aria-label="已套用的搜尋條件"></div><button class="filter-reset" type="button" id="reset">清除條件</button></div></div>
       <span id="filter-status" class="sr-only" role="status"></span>
       <dialog id="filter-sheet" aria-labelledby="filter-sheet-title"><div class="filter-sheet-head"><h2 id="filter-sheet-title" tabindex="-1" autofocus>篩選活動</h2><button class="btn text" type="button" data-filter-cancel>取消</button></div><div class="filter-sheet-body"></div><div class="filter-sheet-actions"><button class="btn outline" type="button" data-filter-reset>重設篩選</button><button class="btn primary" type="button" data-filter-apply>套用篩選</button></div></dialog></form>
-      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動列表</h2><p id="result-count" role="status">正在載入活動…</p></div><div class="explore-list-controls"><button type="button" id="weekly-filter" class="btn outline" aria-pressed="${state.weekly_available}">${icon('clock')}符合我的空檔</button><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
+      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動與揪伴</h2><p id="result-count" role="status">正在載入活動…</p></div><div class="explore-list-controls"><button type="button" id="weekly-filter" class="btn outline" aria-pressed="${state.weekly_available}">${icon('clock')}符合我的空檔</button><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
       <section class="create-banner"><div><span class="eyebrow">IT STARTS WITH YOU</span><h2>有個想法，<span>就差你開口。</span></h2><p>把需求說出來，讓剛好有空的人找到你。</p></div><button class="btn primary" id="create">快速揪團 ${icon('arrow')}</button><span class="banner-art" aria-hidden="true">${icon('people')}</span></section></section>`;
     document.querySelector('#sort').value=state.sort;
     if(state.user){
@@ -150,7 +152,6 @@ export function createDiscovery(ctx) {
     const filters=document.querySelector('#advanced-filters');
     introShown=true;
     observeExplore(document.querySelector('.hero'),form.querySelector('.search-dock'));
-    const scrollBehavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
     const showInline=()=>{
       form.elements.category.focus({preventScroll:true});
       form.querySelector('#search-options').scrollIntoView({behavior:scrollBehavior(),block:'start'});
@@ -188,8 +189,10 @@ export function createDiscovery(ctx) {
     };
     const updateCategories=()=>document.querySelectorAll('[data-category]').forEach(button=>{const active=button.dataset.category===state.category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     const weeklyFilter=document.querySelector('#weekly-filter');
+    const partners=document.querySelector('#hero-partners');
     const refreshResults=keepScroll=>{
       remember();updateCategories();weeklyFilter.setAttribute('aria-pressed',String(state.weekly_available));
+      partners.setAttribute('aria-pressed',String(state.urgency==='long'));
       return loadCards({keepScroll});
     };
     const readFields=()=>{
@@ -217,8 +220,7 @@ export function createDiscovery(ctx) {
       const sort=document.querySelector('#sort');
       sort.querySelector('option[value="distance"]').disabled=!state.origin;
       sort.value=state.sort;
-      document.querySelector('#hero-location span').textContent=state.origin?.name||'我的目前位置';
-      document.querySelector('#map-origin').textContent=state.origin?.name||'從你的位置，開始連結';
+      document.querySelector('#hero-location span').textContent=state.origin?.name||'設定探索起點';
     }
     function applyPresetHeader(preset){
       setField('q',preset.values.q);
@@ -300,6 +302,7 @@ export function createDiscovery(ctx) {
     };
     document.querySelector('#sort').onchange=e=>{state.sort=e.target.value;search();};
     document.querySelector('#hero-create').onclick=()=>activityForm();
+    document.querySelector('#explore-favorites').onclick=()=>showFavorites().catch(e=>toast(e.message));
     document.querySelector('#create').onclick=()=>activityForm();
     document.querySelector('#origin-button').onclick=()=>{
       if(!sheet.open){locationDialog();return;}
@@ -307,7 +310,15 @@ export function createDiscovery(ctx) {
     };
     document.querySelector('#hero-location').onclick=()=>locationDialog();
     const showResults=()=>{const heading=document.querySelector('#activities-title');if(!heading)return;heading.tabIndex=-1;heading.focus({preventScroll:true});document.querySelector('.all-activities').scrollIntoView({behavior:scrollBehavior(),block:'start'});};
-    document.querySelector('#hero-explore').onclick=showResults;
+    partners.onclick=()=>{
+      setField('urgency',state.urgency==='long'?'':'long');
+      search({focus:true});
+    };
+    document.querySelector('#hero-explore').onclick=()=>{
+      if(state.urgency!=='long'){showResults();return;}
+      setField('urgency','');
+      search({focus:true});
+    };
     const defaultFilters=!state.origin&&Object.entries(filterDefaults).every(([key,value])=>state[key]===value);
     const firstPage=loadCards();
     loadFeatured(document.querySelector('#hero-featured'),defaultFilters?firstPage:null);
@@ -325,12 +336,22 @@ export function createDiscovery(ctx) {
   }
 
   function fadeUpdates(elements){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(motionReduced())return;
     for(const element of elements){
       const {top,bottom}=element.getBoundingClientRect();
-      if(bottom>0&&top<innerHeight)element.animate([{opacity:.68},{opacity:1}],{duration:160,easing:'ease-out'});
+      if(bottom>0&&top<innerHeight){
+        const effect=element.animate([{opacity:.75},{opacity:1}],{duration:160,easing:'ease-out'});
+        effect.id='discovery-update';
+      }
     }
   }
+  window.addEventListener('joinnow:reduce-motion',()=>{
+    for(const effect of document.getAnimations())if(effect.id==='discovery-update')effect.cancel();
+    document.querySelector('.board-hero')?.classList.remove('hero-intro');
+    for(const element of document.querySelectorAll('.board-card.is-revealed,.board-spotlight.is-revealed,.board-discovery .create-banner.is-revealed')){
+      element.classList.remove('is-revealed');
+    }
+  });
 
   function renderFilters(active){
     const summary=document.querySelector('#filter-summary');
@@ -383,6 +404,7 @@ export function createDiscovery(ctx) {
     const browsing=before.top<=dockHeight&&before.bottom>dockHeight;
     cards.removeAttribute('aria-busy');
     more.hidden=true;more.disabled=false;
+    for(const card of cards.children)observer?.unobserve(card);
     if(result.status==='fulfilled'){
       const {activities,meta,pagination:paging}=result.value;loaded=activities;total=paging.total;nextPage=paging.next_page;document.querySelector('#activities-more').hidden=!nextPage;
       document.querySelector('#result-count').textContent=`${total} 個活動${loaded.length<total?' · 已顯示 '+loaded.length+' 筆':''}${state.from||state.to?' · 符合搜尋時段':''}${state.origin?' · 從 '+state.origin.name+' 出發':''}`;
@@ -393,9 +415,8 @@ export function createDiscovery(ctx) {
         document.querySelector('#empty-reset').onclick=()=>document.querySelector('#reset').click();document.querySelector('#empty-create').onclick=()=>activityForm();
       }
       document.querySelector('#distance-feedback').textContent=meta.unknown_coordinates_excluded?`已略過 ${meta.unknown_coordinates_excluded} 個未提供座標的實體活動；清除距離範圍即可查看。`:state.radius?`顯示 ${state.radius} 公里內的實體活動${state.include_online?'與線上活動':''}。距離為直線估算，非導航路程。`:'';
-      const mapCount=document.querySelector('#map-count');
-      if(mapCount&&state.origin)mapCount.textContent=`${total} 個計畫，與你相遇。`;
       bindDetails(cards);
+      for(const card of cards.querySelectorAll('.board-card'))observer?.observe(card);
     }else{
       cards.innerHTML=empty('暫時無法載入活動',result.reason.message)+'<div class="state-inline-action"><button type="button" class="btn outline" id="activities-retry">重新搜尋 ↗</button></div>';document.querySelector('#activities-retry').onclick=event=>{event.currentTarget.disabled=true;loadCards();};document.querySelector('#result-count').textContent='搜尋未完成，請重試';
     }
@@ -404,7 +425,7 @@ export function createDiscovery(ctx) {
       const beyondResults=currentTop+dockHeight>=after.bottom+window.scrollY;
       const retained=browsing&&beyondResults?after.top+window.scrollY-dockHeight:currentTop;
       window.scrollTo({top:retained,behavior:'instant'});
-      fadeUpdates([resultCount,...cards.children]);
+      fadeUpdates([resultCount]);
     }
     if(result.status==='fulfilled')return result.value.activities;
   }
@@ -416,6 +437,7 @@ export function createDiscovery(ctx) {
     try{const response=await api('/activities?'+q);if(current!==version||state.view!=='explore')return;
       const known=new Set(loaded.map(a=>a.id));const additions=response.activities.filter(a=>!known.has(a.id));loaded.push(...additions);nextPage=response.pagination.next_page;total=response.pagination.total;
       const cards=document.querySelector('#cards');cards.insertAdjacentHTML('beforeend',additions.map((a,i)=>card(a,loaded.length-additions.length+i)).join(''));bindDetails(cards);
+      for(let index=loaded.length-additions.length;index<loaded.length;index++)observer?.observe(cards.children[index]);
       document.querySelector('#result-count').textContent=`${total} 個活動 · 已顯示 ${loaded.length} 筆${state.from||state.to?' · 符合搜尋時段':''}`;button.hidden=!nextPage;
     }catch(e){if(current===version)toast(e.message);}
     finally{if(current===version&&button.isConnected){moreBusy=false;button.disabled=false;button.textContent='載入更多活動 ↗';}}
