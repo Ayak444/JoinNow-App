@@ -1049,15 +1049,18 @@ class JoinNowTests(unittest.TestCase):
         self.assertTrue(self.member.call(endpoint)[1]['joinable'])
 
     def test_static_asset_revalidates_and_html_stays_uncached(self):
-        with urllib.request.urlopen(self.base+'/quick_create.css') as response:
-            etag=response.headers.get('ETag')
-            self.assertTrue(etag)
-            self.assertEqual(response.headers['Cache-Control'],'no-cache')
-        request=urllib.request.Request(self.base+'/quick_create.css',headers={'If-None-Match':etag})
-        with self.assertRaises(urllib.error.HTTPError) as error:
-            urllib.request.urlopen(request)
-        self.assertEqual(error.exception.code,304)
-        self.assertEqual(error.exception.read(),b'')
+        for asset, content_type in (('/quick_create.css', 'text/css'), ('/motion_preferences.js', 'text/javascript')):
+            with self.subTest(asset=asset):
+                with urllib.request.urlopen(self.base+asset) as response:
+                    etag=response.headers.get('ETag')
+                    self.assertTrue(etag)
+                    self.assertEqual(response.headers['Cache-Control'],'no-cache')
+                    self.assertEqual(response.headers.get_content_type(),content_type)
+                request=urllib.request.Request(self.base+asset,headers={'If-None-Match':etag})
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    urllib.request.urlopen(request)
+                self.assertEqual(error.exception.code,304)
+                self.assertEqual(error.exception.read(),b'')
         with urllib.request.urlopen(self.base+'/') as response:
             self.assertEqual(response.headers['Cache-Control'],'no-store')
 

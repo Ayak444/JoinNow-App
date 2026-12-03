@@ -2,8 +2,6 @@
 name: JoinNow encrypted backup
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 18 * * *' # Taipei 02:17, subject to GitHub scheduling delay.
 permissions:
   contents: read
 concurrency:

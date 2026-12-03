@@ -119,7 +119,7 @@ Free 閒置約 15 分鐘會休眠。排程與 worker 在休眠期間停止，待
 
 ## 8. 加密備份與完整還原
 
-PostgreSQL 模式不再假裝把 Render 本機每日副本視為持久備份。維護狀態明確標示 `backup_mode=external_required`；GitHub 已配置加密排程及 freshness 檢查。最新結果、獨立告警及 RPO／RTO 見 [發布驗收矩陣](../app/docs/PRODUCTION_READINESS_V4.md)。下列是手動離站備份工具。
+PostgreSQL 模式的維護狀態標示 `backup_mode=external_required`。GitHub 加密備份和備份新鮮度檢查已改為手動執行，操作方式見 [離站備份計畫](OFFSITE_BACKUP_PLAN.md)。下列是本機手動離站備份工具。
 
 1. 在自己的電腦建立一個 Git 忽略的私人資料夾，例如 `app/data/cloud-backups`。
 2. 匯出一致性快照，內容包含會員、活動、權限、安全狀態與加密郵件 payload；整份再以 Queue Key 驗證加密。

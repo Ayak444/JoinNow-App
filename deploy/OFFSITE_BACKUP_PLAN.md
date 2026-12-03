@@ -1,4 +1,4 @@
-# GitHub 私有加密備份與告警（已啟用）
+# GitHub 私有加密備份與檢查（手動執行）
 
 保存位置：私有 `Ayak444/JoinNow-App` 的 Actions artifact。使用者已選定此目的地，兩個專用 Secrets 已以 LibSodium sealed box 寫入，沒有提交金鑰或資料庫連線字串。
 
@@ -7,13 +7,13 @@
 | 項目 | 設定 |
 | --- | --- |
 | 備份 workflow | `.github/workflows/offsite-backup.yml`，名稱 JoinNow encrypted backup |
-| 頻率 | UTC `17 18 * * *`，每天臺北時間 02:17，GitHub 可能延遲排程 |
+| 執行方式 | 手動執行，已停用每日備份排程 |
 | 保存 | 每次獨立的 `joinnow-encrypted-<run_id>` 私有成品，僅含 snapshot.encrypted，保留 7 天 |
 | 來源 Secret | JOINNOW_BACKUP_DATABASE_URL，來自本機 deploy/.env.postgres 的正式 Neon URL |
 | 加密 Secret | JOINNOW_BACKUP_QUEUE_KEY；原本的 32-byte Key，仍另存本機私有設定，不隨備份上傳 |
 | 來源讀取 | REPEATABLE READ READ ONLY；不初始化／寫入正式庫，不啟動網站／寄信工作者，不配置 AI 或寄信 Key |
 | 新鮮度 workflow | `.github/workflows/backup-watchdog.yml`，名稱 JoinNow backup freshness |
-| 檢查時間 | 臺北時間 02:47、08:47、14:47、20:47；只讀 GitHub metadata，使用唯讀 actions 權限 |
+| 檢查方式 | 手動執行，已停用定時檢查。只讀取 GitHub metadata，使用唯讀 actions 權限 |
 | 告警條件 | 最新備份失敗、沒有成功備份、成品缺失／過期／空檔，或最新有效成品超過 30 小時 |
 | 通知 | 使用者已啟用 GitHub Actions Email／Only notify for failed workflows，且確認收到受控失敗通知 |
 | 費用 | 未改既有方案，使用者已確認 Actions US$0＋Stop usage；驗收後 API 的本月 Actions 淨計費仍為 0 |
@@ -30,12 +30,11 @@
 
 ## 平常如何操作
 
-1. GitHub repo → Actions → JoinNow encrypted backup；平常等待排程，需要立即備份時選 Run workflow → main，只按一次。
+1. 需要備份時，在 GitHub repo → Actions → JoinNow encrypted backup 選 Run workflow → main，只按一次。
 2. 開啟成功 run，在 Artifacts 下載該次 joinnow-encrypted 成品。記住 7 天到期會刪除成品，並非永久保留。
 3. 需要確認備份狀態時，Actions → JoinNow backup freshness → Run workflow；`test_alert` 保持 false。只有刻意驗收通知時才選 true，會產生一封 GitHub 失敗通知，不會傷及資料或備份。
 4. 更換來源 URL／Key 時，先核對本機私有設定，再到 repo Settings → Secrets and variables → Actions 更新對應 Secret。金鑰輪替會影響舊備份可讀性，保留舊 Key 的安全副本，不要將 Key 放到 artifact 或聊天。
 5. 真正復原前，建立獨立 Neon 分支與新空 schema，先查 endpoint 與正式不同；不能直接把正式 Render URL 換成還原目標，也不能覆蓋非空資料。詳見 RESTORE_ACCEPTANCE.md。
-6. 需要停用時，在 Actions 的該 workflow 選單選 Disable workflow；備份與 freshness 是兩份 workflow，停用任何一份前應確認監控與保存需求。
 
 ## 仍未算完成的部分
 

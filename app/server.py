@@ -384,6 +384,7 @@ class Handler(BaseHTTPRequestHandler):
                 files['/place_picker.js']=('place_picker.js','text/javascript')
                 files['/activity_return.js']=('activity_return.js','text/javascript')
                 files['/activity_motion.js']=('activity_motion.js','text/javascript')
+                files['/motion_preferences.js']=('motion_preferences.js','text/javascript')
                 files['/form_time.js']=('form_time.js','text/javascript')
                 files['/feedback_ux.css']=('feedback_ux.css','text/css')
                 files['/explore.css']=('explore.css','text/css')
