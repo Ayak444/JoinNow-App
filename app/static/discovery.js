@@ -34,7 +34,15 @@ const feeNumber=new Intl.NumberFormat('zh-TW');
 const cardDate=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric'});
 export const activityFee=value=>value===0?'免費':Number.isInteger(value)&&value>0?`每人 NT$ ${feeNumber.format(value)}`:'';
 const categoryIcons = {'運動健身':'sport','學習共創':'learn','戶外探索':'hike','遊戲娛樂':'game','生活休閒':'coffee','其他':'spark'};
-const urgencyLabels = {urgent:'即時揪團',soon:'近期活動',long:'長期夥伴'};
+export const urgencyLabels = {urgent:'即時揪團',soon:'近期活動',long:'長期夥伴'};
+const urgencyIcons = {urgent:'clock',soon:'calendar',long:'people'};
+export function activityCategoryLabel(category,esc){
+  const kind=categoryIcons[category]||'spark';
+  return `<span class="activity-category category-${kind}">${icon(kind)}${esc(category)}</span>`;
+}
+export function activityKindLabel(urgency){
+  return `<span class="badge activity-kind ${urgency}">${icon(urgencyIcons[urgency])}${urgencyLabels[urgency]}</span>`;
+}
 const filterDefaults={q:'',location:'',format:'',date:'',from:'',to:'',urgency:'',min_remaining:'',category:'',open:true,radius:'',include_online:true,weekly_available:false};
 const relaxLabels={radius:'清除距離範圍',date:'取消日期限制',time:'清除搜尋時段',location:'移除地點條件'};
 
@@ -61,9 +69,10 @@ export function createDiscovery(ctx) {
     const action=a.joinable?'尚有 '+a.remaining+' 個名額':a.waitlist_available?'查看候補':'查看活動';
     const kind=categoryIcons[a.category]||'spark';
     const fee=activityFee(a.fee_per_person);
+    const status=a.joinable?'':a.status==='CANCELLED'?'活動已取消':a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募';
     return `<article data-card-detail="${a.id}" class="card board-card category-${kind} ${recommended?'recommended-card':''}">
       <div class="card-art" aria-hidden="true">${icon(kind,'category-art')}<span>${a.start?cardDate.format(new Date(a.start)):'待定'}</span></div>
-      <div class="card-body"><div class="card-top"><div class="board-card-labels"><span class="category-label">${esc(a.category)}</span><span class="badge ${a.joinable?a.urgency:'neutral'}">${a.joinable?urgencyLabels[a.urgency]:a.status==='CANCELLED'?'活動已取消':a.status==='COMPLETED'?'活動完成':a.waitlist_available?'開放候補':a.remaining===0?'已額滿':'已停止招募'}</span></div><button type="button" class="card-bookmark" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}：${esc(a.title)}">${icon('bookmark')}<span class="sr-only">${a.saved?'已收藏':'收藏活動'}</span></button></div>
+      <div class="card-body"><div class="card-top"><div class="activity-labels">${activityCategoryLabel(a.category,esc)}${activityKindLabel(a.urgency)}${status?`<span class="badge neutral">${status}</span>`:''}</div><button type="button" class="card-bookmark" data-favorite="${a.id}" data-saved="${!!a.saved}" aria-pressed="${!!a.saved}" aria-label="${a.saved?'取消收藏':'收藏活動'}：${esc(a.title)}">${icon('bookmark')}<span class="sr-only">${a.saved?'已收藏':'收藏活動'}</span></button></div>
       <h3><button class="title-link" data-detail="${a.id}">${esc(a.title)}</button></h3>
       <div class="card-meta"><span>${icon('clock')}${esc(date(a.start))}</span><span>${icon(a.is_online?'globe':'pin')}${esc(a.location)}</span><span class="card-host">${esc(a.host_name)} 發起</span><span class="distance-pill">${esc(distanceLabel(a))}</span></div>
       ${a.beginner_friendly||a.equipment||fee?`<ul class="card-preparation" aria-label="參與資訊">
@@ -137,7 +146,7 @@ export function createDiscovery(ctx) {
       <div class="discovery-filter-summary"><div id="filter-summary" class="applied-search-filters" role="group" aria-label="已套用的搜尋條件"></div><button class="filter-reset" type="button" id="reset">清除條件</button></div></div>
       <span id="filter-status" class="sr-only" role="status"></span>
       <dialog id="filter-sheet" aria-labelledby="filter-sheet-title"><div class="filter-sheet-head"><h2 id="filter-sheet-title" tabindex="-1" autofocus>篩選活動</h2><button class="btn text" type="button" data-filter-cancel>取消</button></div><div class="filter-sheet-body"></div><div class="filter-sheet-actions"><button class="btn outline" type="button" data-filter-reset>重設篩選</button><button class="btn primary" type="button" data-filter-apply>套用篩選</button></div></dialog></form>
-      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動與揪伴</h2><p id="result-count" role="status">正在載入活動…</p></div><div class="explore-list-controls"><button type="button" id="weekly-filter" class="btn outline" aria-pressed="${state.weekly_available}">${icon('clock')}符合我的空檔</button><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
+      <div id="time-feedback" class="applied-time-filter" role="status"></div><section class="all-activities" aria-labelledby="activities-title"><div class="section-heading"><div><h2 id="activities-title">活動與揪伴</h2><p id="result-count" role="status">正在載入活動…</p></div><div class="explore-list-controls"><button type="button" id="weekly-filter" class="btn outline" aria-pressed="${state.weekly_available}">${icon('clock')}符合我的空檔</button><label class="sort-control"><span class="sr-only">排序</span><select id="sort" aria-label="排序"><option value="time">活動時間優先</option><option value="recommended">智慧推薦優先</option><option value="distance" ${state.origin?'':'disabled'}>距離由近到遠</option><option value="remaining">剩餘名額優先</option></select></label></div></div><div class="tabs" role="group" aria-label="活動類型">${['',...state.categories].map(c=>`<button type="button" class="tab ${c?'category-'+(categoryIcons[c]||'spark'):''} ${state.category===c?'active':''}" aria-pressed="${state.category===c}" data-category="${esc(c)}">${icon(categoryIcons[c]||'spark')}${c?esc(c):'全部探索'}</button>`).join('')}</div><p id="distance-feedback" class="search-feedback" role="status"></p><div class="cards" id="cards" aria-live="polite"><div class="loading wide">載入活動中…</div></div><div class="explore-more"><button type="button" class="btn outline" id="activities-more" hidden>載入更多活動 ↗</button></div></section>
       <section class="create-banner"><div><span class="eyebrow">IT STARTS WITH YOU</span><h2>有個想法，<span>就差你開口。</span></h2><p>把需求說出來，讓剛好有空的人找到你。</p></div><button class="btn primary" id="create">快速揪團 ${icon('arrow')}</button><span class="banner-art" aria-hidden="true">${icon('people')}</span></section></section>`;
     document.querySelector('#sort').value=state.sort;
     if(state.user){

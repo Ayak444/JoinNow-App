@@ -15,7 +15,7 @@
 .board-choices { display:grid; gap:10px; min-width:0; }
 .board-choice {
   display:grid;
-  grid-template-columns:46px minmax(0,1fr) auto;
+  grid-template-columns:48px minmax(0,1fr) auto;
   align-items:center;
   gap:8px 12px;
   min-height:72px;
@@ -30,10 +30,10 @@
 .board-choice:nth-child(2) { background:var(--board-blue-tint); border-color:var(--board-haze); }
 .board-choice:hover { border-color:var(--board-blue); }
 .board-choice[aria-pressed="true"] { background:var(--board-peach); border-color:var(--board-copper); }
-.board-choice-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--board-panel); color:var(--board-blue); }
-.board-choice-icon .icon { width:21px; height:21px; }
+.board-choice-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--board-panel); color:var(--board-blue); }
+.board-choice-icon .icon { width:24px; height:24px; }
 .board-choice strong, .board-choice small { display:block; }
-.board-choice strong { font-size:19px; line-height:1.3; }
+.board-choice strong { font-size:1.3125rem; line-height:1.3; }
 .board-choice small { margin-top:3px; color:var(--board-on-light); font-size:13px; }
 .board-choice-arrow { width:18px; height:18px; transition:transform .22s var(--ease); }
 .board-choice:hover .board-choice-arrow { transform:translate(3px,-3px); }
@@ -269,16 +269,28 @@
 }
 .board-discovery :is(.section-heading p,.search-feedback,.applied-time-filter) { color:var(--board-muted-on-dark); }
 .board-discovery #result-count { font-size:.875rem; line-height:1.6; font-variant-numeric:tabular-nums; }
+.category-sport { --category-fill:#fee4d4; --category-ink:#8a3b16; --category-accent:#b65121; }
+.category-learn { --category-fill:#dceaff; --category-ink:#1c447d; --category-accent:#4370b3; }
+.category-hike { --category-fill:#d9eee2; --category-ink:#20563e; --category-accent:#3a805e; }
+.category-game { --category-fill:#eee0fc; --category-ink:#583276; --category-accent:#8955aa; }
+.category-coffee { --category-fill:#f9e0ea; --category-ink:#833754; --category-accent:#b45c7b; }
+.category-spark { --category-fill:#f9ecc9; --category-ink:#664b10; --category-accent:#8f6d21; }
 .board-discovery .tab {
-  background:var(--board-night);
-  border-color:var(--board-haze);
-  color:var(--board-on-dark);
+  min-height:44px;
+  padding:8px 12px;
+  background:var(--category-fill,var(--board-night));
+  border-color:var(--category-accent,var(--board-haze));
+  color:var(--category-ink,var(--board-on-dark));
+  font-size:.875rem;
+  font-weight:700;
 }
-.board-discovery .tab:hover:not(.active) { background:var(--board-blue); border-color:var(--board-haze); }
+.board-discovery .tab .icon { width:18px; height:18px; }
+.board-discovery .tab:hover:not(.active) { box-shadow:inset 0 0 0 1px currentColor; }
 .board-discovery .tab.active {
-  background:var(--board-peach);
-  border-color:var(--board-peach);
-  color:var(--board-night);
+  background:var(--category-ink,var(--board-peach));
+  border-color:var(--category-fill,var(--board-peach));
+  color:var(--category-fill,var(--board-night));
+  box-shadow:inset 0 0 0 1px currentColor;
 }
 .board-discovery #weekly-filter.btn { background:var(--board-blue); border-color:var(--board-haze); color:var(--board-on-dark); }
 .board-discovery #weekly-filter.btn:hover { background:var(--board-secondary-hover); }
@@ -304,22 +316,14 @@
 .board-discovery :is(.explore-more,.state-inline-action) .btn:focus-visible { outline:2px solid var(--board-peach); outline-offset:3px; }
 .board-discovery #cards { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
 .board-discovery #cards .board-card {
-  --board-card-fill:var(--board-blue-tint);
-  --board-card-accent:var(--board-haze);
-  --board-card-ink:var(--board-night);
   display:grid;
   grid-template-columns:76px minmax(0, 1fr);
   border-color:var(--board-haze);
-  border-block-start:4px solid var(--board-card-accent);
+  border-block-start:4px solid var(--category-accent);
   border-radius:12px;
   background:var(--board-panel);
   color:var(--board-night);
 }
-.board-discovery #cards .category-sport { --board-card-fill:var(--board-orange-tint); --board-card-accent:var(--board-copper); }
-.board-discovery #cards .category-learn { --board-card-accent:var(--board-blue); }
-.board-discovery #cards .category-hike { --board-card-fill:color-mix(in srgb,var(--board-haze) 51%,white); }
-.board-discovery #cards .category-game { --board-card-fill:color-mix(in srgb,var(--board-blue) 30%,white); --board-card-accent:var(--board-blue); }
-.board-discovery #cards .category-coffee { --board-card-fill:var(--board-peach-tint); --board-card-accent:var(--board-peach); }
 .board-discovery #cards .board-card .card-art {
   display:grid;
   align-content:center;
@@ -328,8 +332,8 @@
   height:auto;
   min-width:0;
   padding:10px 3px;
-  background:var(--board-card-fill);
-  color:var(--board-card-ink);
+  background:var(--category-fill);
+  color:var(--category-ink);
   font-size:clamp(17px, 2vw, 22px);
   font-weight:800;
   font-variant-numeric:tabular-nums;
@@ -338,9 +342,23 @@
 .board-discovery .board-card .category-art { position:static; width:29px; height:29px; stroke-width:1.4; transform:none; }
 .board-discovery .board-card .card-body { min-width:0; padding:8px 16px 0; }
 .board-discovery .board-card .card-top { gap:6px; margin-bottom:4px; }
-.board-card-labels { display:flex; align-items:center; flex-wrap:wrap; gap:4px 7px; min-width:0; }
-.board-card-labels .category-label { white-space:normal; color:var(--board-card-ink); font-size:12px; font-weight:700; }
-.board-card-labels .badge { white-space:normal; }
+.activity-labels { display:flex; align-items:center; flex-wrap:wrap; gap:4px 7px; min-width:0; }
+.activity-labels .badge { white-space:normal; }
+.activity-category,
+.badge.activity-kind {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  max-width:100%;
+  padding:4px 7px;
+  border-radius:6px;
+  font-size:.875rem;
+  font-weight:700;
+  line-height:1.35;
+  white-space:normal;
+}
+.activity-category { background:var(--category-fill); color:var(--category-ink); border:1px solid var(--category-accent); }
+.activity-category .icon, .activity-kind .icon { flex:none; width:15px; height:15px; }
 .board-discovery .board-card .card-bookmark { position:static; flex:0 0 44px; width:44px; height:44px; color:var(--board-blue); border-color:var(--line); }
 .board-discovery .board-card .card-bookmark:hover { background:var(--board-blue-tint); }
 .board-discovery .board-card .card-bookmark[aria-pressed="true"] { background:var(--board-peach); border-color:var(--board-copper); color:var(--board-night); }

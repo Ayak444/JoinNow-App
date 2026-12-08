@@ -538,12 +538,38 @@ async function feedbackFlow(page, context, width){
     await page.locator('#reset').click();
     await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
   }
+  const categoryTabs=await page.locator('.tab[data-category]:not([data-category=""])').evaluateAll(tabs=>tabs.map(tab=>{
+    const style=getComputedStyle(tab);
+    return {fill:style.getPropertyValue('--category-fill').trim(),font:parseFloat(style.fontSize),height:tab.offsetHeight};
+  }));
+  assert.equal(new Set(categoryTabs.map(tab=>tab.fill)).size,6);
+  assert.ok(categoryTabs.every(tab=>tab.fill&&tab.font>=14&&tab.height>=44));
+  const labels=await page.locator('#cards .card').evaluateAll(cards=>cards.map(card=>{
+    const category=card.querySelector('.activity-category');
+    const kind=card.querySelector('.activity-kind');
+    return {category:category.textContent, kind:kind.textContent, fill:getComputedStyle(category).backgroundColor,
+      art:getComputedStyle(card.querySelector('.card-art')).backgroundColor,
+      fontSizes:[category,kind].map(label=>parseFloat(getComputedStyle(label).fontSize)),
+      fits:card.scrollWidth<=card.clientWidth+1};
+  }));
+  assert.ok(labels.some(label=>label.kind==='近期活動'));
+  assert.ok(labels.every(label=>label.fill===label.art&&label.fits&&label.fontSizes.every(font=>font>=14)));
   const art=page.locator('#cards .card-art').first();
   await art.scrollIntoViewIfNeeded();
   const iconBox=await art.locator('.category-art').boundingBox();
   await page.mouse.click(iconBox.x+iconBox.width/2,iconBox.y+iconBox.height/2);
   await page.locator('.detail-title').waitFor();
+  assert.equal(await page.locator('#dialog .activity-category').textContent(),labels[0].category);
+  assert.equal(await page.locator('#dialog .activity-category').evaluate(label=>getComputedStyle(label).backgroundColor),labels[0].fill);
+  assert.equal(await page.locator('#dialog .activity-kind').textContent(),labels[0].kind);
   await close(page);
+  await page.locator('#hero-partners').click();
+  const partnerLabel=page.locator('#cards .activity-kind.long').first();
+  await partnerLabel.waitFor();
+  assert.equal(await partnerLabel.textContent(),'長期夥伴');
+  assert.ok(await partnerLabel.evaluate(label=>parseFloat(getComputedStyle(label).fontSize)>=14));
+  await page.locator('#hero-explore').click();
+  await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
   await page.locator('#hero-location').click();
   const county=page.locator('#origin-county'), district=page.locator('#origin-district');
   const landmark=page.locator('#place-choice'), latitude=page.locator('#origin-form [name=latitude]');
