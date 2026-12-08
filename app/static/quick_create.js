@@ -9,6 +9,7 @@ const categories = [
   ['生活休閒', /吃|火鍋|咖啡|聚餐|晚餐|電影|逛街|看展/],
 ];
 import {readSlots} from './coordination.js';
+import {draftAnswers} from './drafting.js';
 const formFields = ['title','category','urgency','start','end','deadline','capacity','fee_per_person','location',
                     'beginner_friendly','equipment','fee_details','latitude','longitude','description','conditions','place_mode','time_pending','publish_mode',
                     'series_interval','series_count','offer_minutes','cancel_notice_minutes'];
@@ -78,6 +79,8 @@ export function quickSnapshot(form) {
   const fields = {};
   for (const name of formFields) fields[name] = form.elements[name].type==='checkbox'?form.elements[name].checked:form.elements[name].value;
   if(form.querySelector('[data-slot-editor]'))fields.poll_slots=readSlots(form);
+  const answers=draftAnswers(form);
+  if(Object.keys(answers).length)fields.draft_assistant=answers;
   return fields;
 }
 
@@ -214,9 +217,11 @@ export function mountQuickComposer({form,data,seed,localDate,date,api,online,for
     }
   });
   form.addEventListener('publish:replaced',()=>{
-    if(fields.start.value && fields.time_pending.checked){fields.time_pending.checked=false;applyTimeMode(false);}
-    fields.place_mode.value=fields.is_online.checked?'online':'venue';
+    if(fields.start.value)fields.time_pending.checked=false;
+    if(fields.start.required===fields.time_pending.checked)applyTimeMode(false);
     previousMode=fields.place_mode.value;
+    if(previousMode==='venue')venue=fields.location.value;
+    if(previousMode==='online')platform=fields.location.value;
     selected='custom';
     manualCategory=Boolean(fields.category.value);
     displayPlace();

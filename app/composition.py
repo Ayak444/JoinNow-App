@@ -2,6 +2,7 @@
 import json
 import re
 import secrets
+from drafting import valid_answers
 
 
 UNHANDLED = object()
@@ -11,7 +12,7 @@ DEFAULT_FIELDS = {'place_mode', 'location', 'category', 'capacity', 'description
                   'default_time', 'duration', 'deadline_minutes', 'locations', 'region', 'cancel_notice_minutes'}
 DRAFT_FIELDS = set(TEXT_FIELDS) | {'category', 'urgency', 'start', 'end', 'deadline',
     'poll_slots', 'capacity', 'place_mode', 'time_pending', 'latitude', 'longitude', 'publish_mode', 'series_interval',
-    'series_count', 'approval_required', 'offer_minutes', 'cancel_notice_minutes', 'fee_per_person','beginner_friendly'}
+    'series_count', 'approval_required', 'offer_minutes', 'cancel_notice_minutes', 'fee_per_person','beginner_friendly','draft_assistant'}
 TEMPLATE_FIELDS = set(TEXT_FIELDS) | {'category', 'urgency', 'capacity', 'place_mode',
     'duration', 'deadline_minutes', 'latitude', 'longitude', 'approval_required', 'offer_minutes', 'cancel_notice_minutes', 'fee_per_person','beginner_friendly'}
 DATE_INPUT = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}')
@@ -40,6 +41,9 @@ def clean(data, fields, categories):
         if key in TEXT_FIELDS:
             if not isinstance(value, str) or len(value) > TEXT_FIELDS[key]:
                 raise CompositionError('活動文字太長或格式錯誤。')
+        elif key == 'draft_assistant':
+            if not valid_answers(value):
+                raise CompositionError('輔助解析草稿格式錯誤。')
         elif key == 'poll_slots':
             if not isinstance(value,list) or len(value)>5 or any(not isinstance(slot,dict) or set(slot)!={'start','finish'}
                 or any(not isinstance(v,str) or (v and not DATE_INPUT.fullmatch(v)) for v in slot.values()) for slot in value):
