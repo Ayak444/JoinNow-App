@@ -564,10 +564,11 @@ async function feedbackFlow(page, context, width){
   assert.equal(await page.locator('#dialog .activity-kind').textContent(),labels[0].kind);
   await close(page);
   await page.locator('#hero-partners').click();
-  const partnerLabel=page.locator('#cards .activity-kind.long').first();
-  await partnerLabel.waitFor();
-  assert.equal(await partnerLabel.textContent(),'長期夥伴');
-  assert.ok(await partnerLabel.evaluate(label=>parseFloat(getComputedStyle(label).fontSize)>=14));
+  const partnerLabel=await page.locator('#cards:not([aria-busy]) .activity-kind.long').first().evaluate(label=>({
+    text:label.textContent,font:parseFloat(getComputedStyle(label).fontSize),
+  }));
+  assert.equal(partnerLabel.text,'長期夥伴');
+  assert.ok(partnerLabel.font>=14,`Long-term partner label measured ${partnerLabel.font}px`);
   await page.locator('#hero-explore').click();
   await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
   await page.locator('#hero-location').click();
