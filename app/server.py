@@ -188,16 +188,16 @@ def validate_activity(data):
     capacity = data.get('capacity')
     if isinstance(capacity, bool) or not isinstance(capacity, int) or not 2 <= capacity <= 500:
         raise Problem('總名額須為 2 至 500 的整數（包含發起人）')
-    approval = data.get('approval_required', True)
+    # Older clients may still send the former booking-mode field.
+    if type(data.get('approval_required', True)) is not bool:
+        raise Problem('審核欄位須為布林值')
     minutes = data.get('offer_minutes', 1440)
-    if type(approval) is not bool:
-        raise Problem('請選擇有效的報名方式')
     if type(minutes) is not int or not 15 <= minutes <= 1440:
         raise Problem('候補保留時間須介於 15 至 1,440 分鐘')
     cancel_notice=data.get('cancel_notice_minutes',0)
     if type(cancel_notice) is not int or not 0<=cancel_notice<=10080:
         raise Problem('建議取消期限須介於 0 至 10,080 分鐘')
-    result.update(capacity=capacity,approval_required=int(approval),offer_minutes=minutes,cancel_notice_minutes=cancel_notice)
+    result.update(capacity=capacity,approval_required=1,offer_minutes=minutes,cancel_notice_minutes=cancel_notice)
     pending = data.get('time_pending', False)
     if type(pending) is not bool:
         raise Problem('請選擇有效的活動時間方式')
@@ -226,6 +226,7 @@ def activity(db, activity_id):
     if row is None:
         raise Problem('找不到活動', 404)
     result = dict(row)
+    result['approval_required'] = 1
     if result['cancelled_at']:
         result['status']='CANCELLED'
     result['reserved'] = engagement.reserved(db, activity_id, now())
@@ -974,18 +975,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem('報名留言最多 1,000 字')
             if db.execute("SELECT 1 FROM applications WHERE activity_id=? AND member_id=? AND status='PENDING'",(a['id'],user['id'])).fetchone():
                 raise Problem('已有一筆待審申請',409)
-            instant=not a['approval_required']
-            application=db.execute('INSERT INTO applications(activity_id,member_id,message,created,status) VALUES(?,?,?,?,?)',
-                                   (a['id'],user['id'],message.strip(),stamp(),'ACCEPTED' if instant else 'PENDING')).lastrowid
-            if instant:
-                db.execute('INSERT INTO participations(activity_id,member_id,application_id) VALUES(?,?,?)',
-                           (a['id'],user['id'],application))
-                product_metrics.count(db,user['id'],'join_success',now())
-                notify(db,user['id'],a['id'],f'你已報名「{a["title"]}」。',kind='application')
-                notify(db,a['host_id'],a['id'],f'{user["name"]} 已報名「{a["title"]}」。',kind='application')
-            else:
-                notify(db,a['host_id'],a['id'],f'{user["name"]} 申請加入「{a["title"]}」',kind='application')
-            return {'ok':True,'joined':instant}
+            db.execute('INSERT INTO applications(activity_id,member_id,message,created) VALUES(?,?,?,?)',
+                       (a['id'],user['id'],message.strip(),stamp()))
+            notify(db,a['host_id'],a['id'],f'{user["name"]} 申請加入「{a["title"]}」',kind='application')
+            return {'ok':True,'joined':False}
         match = re.fullmatch(r'/api/applications/(\d+)/review', path)
         if match and method == 'POST':
             j = db.execute('SELECT * FROM applications WHERE id=?', (int(match[1]),)).fetchone()

@@ -22,7 +22,7 @@ export function createEngagement({state,api,esc,date,modal,isCurrent,protect,onD
   }
   async function downloadCalendar(id,button){
     return runAction('calendar-'+id,button,async()=>{
-      const resultLine = button.closest('.engagement-tools')?.querySelector('.calendar-result');
+      const resultLine = button.closest('.detail-calendar')?.querySelector('.calendar-result');
       if (resultLine) resultLine.textContent = '正在下載行事曆…';
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
       try{
@@ -46,9 +46,26 @@ export function createEngagement({state,api,esc,date,modal,isCurrent,protect,onD
     return runAction(path,button,async()=>{await api(path,'POST',data);await refreshUnread();await refreshWorkspace();await detail(aid,{section:path.includes('/attendance')?'attendance':path.startsWith('/waitlist/')?'waitlist':null});toast('進度已更新。');});
   }
   function mountDetail(a,host){
-    document.querySelector('.detail-meta').insertAdjacentHTML('beforebegin',`<div class="engagement-tools" id="detail-collection" data-activity="${a.id}">${savedButton(a.id,a.saved)}<button type="button" class="text-link" id="detail-favorites" ${a.saved?'':'hidden'}>前往我的收藏 ${icon('arrow')}</button>${a.can_download_calendar?`<button type="button" class="btn primary" id="download-calendar">${icon('calendar')}加入行事曆</button>`:`<span class="calendar-locked">${a.status==='CANCELLED'?'活動已取消。':a.start?'加入活動後即可下載行事曆。':'時間確認後即可加入行事曆。'}</span>`}${a.can_download_calendar?'<p class="calendar-note">.ics 單次匯入 · 臺北時間、集合地點與活動連結。活動異動後請重新下載確認。</p><p class="calendar-result" role="status"></p>':''}</div>`);
-    bindFavorites(document.querySelector('.engagement-tools'));
-    document.querySelector('#download-calendar')?.addEventListener('click',e=>downloadCalendar(a.id,e.currentTarget));
+    const meta = document.querySelector('.detail-meta');
+    if(a.can_download_calendar){
+      const link = new URL('/',location.origin);
+      link.searchParams.set('activity',a.id);
+      const google = new URL('https://calendar.google.com/calendar/render');
+      const stamp = value => new Date(value).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+      google.search = new URLSearchParams({
+        action:'TEMPLATE',text:a.title,dates:stamp(a.start)+'/'+stamp(a.end),
+        ctz:'Asia/Taipei',location:a.location,details:link.href,
+      });
+      meta.insertAdjacentHTML('beforebegin',`<section class="detail-calendar" aria-label="活動行事曆">
+        <a class="btn primary" id="google-calendar" href="${esc(google.href)}" target="_blank" rel="noopener noreferrer">${icon('calendar')}加入 Google 行事曆</a>
+        <button class="btn outline" id="download-calendar" type="button">下載 .ics</button>
+        <p class="calendar-note">單次加入。活動改期後，請更新行事曆上的時間。</p>
+        <p class="calendar-result" role="status"></p>
+      </section>`);
+      document.querySelector('#download-calendar').onclick=e=>downloadCalendar(a.id,e.currentTarget);
+    }
+    meta.insertAdjacentHTML('beforebegin',`<div class="engagement-tools" id="detail-collection" data-activity="${a.id}">${savedButton(a.id,a.saved)}<button type="button" class="text-link" id="detail-favorites" ${a.saved?'':'hidden'}>前往我的收藏 ${icon('arrow')}</button></div>`);
+    bindFavorites(document.querySelector('#detail-collection'));
     document.querySelector('#detail-favorites').onclick=showFavorites;
     const box=document.querySelector('#detail-actions'),w=a.my_waitlist;
     if(!host&&!a.my_participation&&w&&['WAITING','APPROVED','OFFERED'].includes(w.status)){

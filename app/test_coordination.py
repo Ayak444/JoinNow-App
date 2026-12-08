@@ -31,11 +31,13 @@ class CoordinationTests(TestCase):
     def poll(self):
         start=(server.now()+timedelta(days=2)).replace(hour=23,minute=0,second=0,microsecond=0)
         slots=[{'start':(start+timedelta(days=d)).isoformat(),'finish':(start+timedelta(days=d,hours=2)).isoformat()} for d in (0,1)]
-        body=self.payload|dict(start='',end='',time_pending=True,poll_options=slots,approval_required=False)
+        body=self.payload|dict(start='',end='',time_pending=True,poll_options=slots)
         code,a=self.host.call('/activities','POST',body)
         self.assertEqual(code,200,a)
         path=f'/activities/{a["id"]}'
         self.assertEqual(self.member.call(path+'/apply','POST',{})[0],200)
+        application=self.member.call(path)[1]['my_applications'][0]['id']
+        self.assertEqual(self.review(application)[0],200)
         return path,slots
 
     def test_vote_privacy_retries_finalization_and_notifications(self):

@@ -62,7 +62,7 @@ def catalog(db,current,category='',window=None,*,ids=None):
     rows=db.execute(query,args).fetchall()
     items=[]
     for row in rows:
-        a=dict(row);a['status']='CANCELLED' if a['cancelled_at'] else a['status'];a['remaining']=max(0,a['capacity']-a['confirmed']-a['reserved']);a['joinable']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']>0;a['waitlist_available']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']==0;items.append(a)
+        a=dict(row);a['approval_required']=1;a['status']='CANCELLED' if a['cancelled_at'] else a['status'];a['remaining']=max(0,a['capacity']-a['confirmed']-a['reserved']);a['joinable']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']>0;a['waitlist_available']=a['status']=='OPEN' and datetime.fromisoformat(a['deadline'])>current and a['remaining']==0;items.append(a)
     return items
 
 def bounds(q):
@@ -151,6 +151,8 @@ def workspace(db,uid,current,q):
             order = 'julianday(start) DESC,id DESC'
         p.update(size=size,offset=(page-1)*size)
         rows=[dict(row) for row in db.execute(base+' ORDER BY '+order+' LIMIT :size OFFSET :offset',p)]
+        for row in rows:
+            if 'approval_required' in row:row['approval_required']=1
         return rows,metadata(total,page,size)
     tab=q.get('tab',preferred)
     if tab == 'auto':

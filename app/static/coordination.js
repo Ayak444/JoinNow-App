@@ -127,7 +127,7 @@ export function coordination({state,api,modal,detail,date,esc,submit,toast,confi
       submit(form,async values=>{await api(url,'POST',values);await detail(a.id);toast('已儲存私人回饋');});
     }catch(e){if(isCurrent(ticket))el('#feedback-body').textContent=e.message;}
   }
-  function bind(a,host){
+  function bind(a,host,{justPublished=false}={}){
     const section=document.createElement('div');section.className='quick-host-tools';el('#detail-actions').after(section);
     function button(label,fn){const b=document.createElement('button');b.type='button';b.className='btn text';b.textContent=label;b.onclick=fn;section.append(b);return b;}
     if(a.has_cover){
@@ -148,17 +148,12 @@ export function coordination({state,api,modal,detail,date,esc,submit,toast,confi
       submit(el('#block-form'),async v=>{await api('/blocks/'+v.target,'POST',{});await blocks();toast('已封鎖');});
     });
     const link=new URL('/',location.origin);link.searchParams.set('activity',a.id);
-    button('分享選項',()=>{
-      modal('分享活動',`<label class="field">活動連結<input id="share-link" readonly value="${esc(link.href)}"></label><div class="form-actions"><button type="button" class="btn outline" id="share-copy">複製到 Discord 或其他平台</button><a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(link.href)}">分享到 LINE</a>${navigator.share?'<button id="share-device" class="btn primary">裝置分享</button>':''}</div>`);
+    button('分享活動',()=>{
+      modal('分享活動',`<label class="field">活動連結<input id="share-link" readonly value="${esc(link.href)}"></label><div class="form-actions"><button type="button" class="btn outline" id="share-copy">複製連結</button><a class="btn outline" target="_blank" rel="noopener noreferrer" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(link.href)}">分享到 LINE</a>${navigator.share?'<button id="share-device" class="btn primary">裝置分享</button>':''}<button type="button" class="btn text" id="share-back">回活動詳情</button></div>`);
+      el('#share-back').onclick=()=>detail(a.id,{justPublished});
       el('#share-copy').onclick=async()=>{try{await navigator.clipboard.writeText(link.href);toast('已複製活動連結');}catch{el('#share-link').select();}};
       el('#share-device')?.addEventListener('click',()=>navigator.share({title:a.title,url:link.href}).catch(e=>{if(e.name!=='AbortError')toast('無法開啟裝置分享');}));
     });
-    if((host||a.my_participation)&&a.start&&a.status!=='CANCELLED'){
-      const g=new URL('https://calendar.google.com/calendar/render');
-      const stamp=v=>new Date(v).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-      g.search=new URLSearchParams({action:'TEMPLATE',text:a.title,dates:stamp(a.start)+'/'+stamp(a.end),ctz:'Asia/Taipei',location:a.location,details:link.href});
-      const anchor=document.createElement('a');anchor.href=g;anchor.textContent='加入 Google 行事曆';anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.className='btn text';section.append(anchor);
-    }
   }
   function metricsPreference(){
     const ticket=modal('使用統計與隱私',`<form id="metrics-form"><label class="check"><input name="enabled" type="checkbox" ${state.metrics?'checked':''}>允許分享基本使用統計</label>

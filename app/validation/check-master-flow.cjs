@@ -93,7 +93,8 @@ async function editSearch(page,title) {
       await openQuick(page,width===360);
       assert.equal(await page.locator('#quick-advanced[open]').count(),0);
       assert.equal(await element(page,'capacity').inputValue(),'4');
-      assert.equal(await element(page,'approval_required').isChecked(),true);
+      assert.equal(await element(page,'approval_required').count(),0);
+      assert.equal(await page.locator('#quick-approval-note').innerText(),'名額含你自己 · 報名需主辦人審核');
       await page.locator('#quick-approval-note').filter({hasText:'報名需主辦人審核'}).waitFor();
       if(width===1440||width===390)await screenshot(page,width,'quick-empty');
       const title=`快速揪團驗收 ${width} ${Date.now()} 打羽球`;
@@ -107,8 +108,6 @@ async function editSearch(page,title) {
       await page.locator('#quick-time-preview').filter({hasText:width===360?'邀約開放至':'開始時截止'}).waitFor();
       if(width===768){
         await page.locator('#quick-advanced summary').click();
-        await element(page,'approval_required').uncheck();
-        await page.locator('#quick-approval-note').filter({hasText:'開放直接報名'}).waitFor();
         await element(page,'capacity').fill('1');
         await page.locator('#activity-form [type=submit]').click();
         assert.equal(await element(page,'capacity').evaluate(e=>e.validity.rangeUnderflow),true);
@@ -121,24 +120,34 @@ async function editSearch(page,title) {
       const published=await (await publication).json();
       await page.locator('.detail-title').filter({hasText:title}).waitFor();
       const robotMs=Date.now()-started;
-      await page.locator('#quick-share').click();
       const id=published.id;
-      if(engine===chromium){
-        const share=await page.evaluate(()=>navigator.clipboard.readText());
-        assert.equal(Number(new URL(share).searchParams.get('activity')),id);
-      } else {
-        await page.waitForFunction(()=>document.querySelector('#quick-share-url')||document.querySelector('#toast')?.textContent.includes('已複製活動連結'));
-        const fallback=page.locator('#quick-share-url');
-        if(await fallback.count()){
-          assert.equal(Number(new URL(await fallback.inputValue()).searchParams.get('activity')),id);
-          await page.goto(base+'/?activity='+id);
-          await page.locator('.detail-title').filter({hasText:title}).waitFor();
-        }
+      const share=page.getByRole('button',{name:'分享活動',exact:true});
+      assert.equal(await share.count(),1);
+      assert.equal(await page.getByRole('button',{name:'再揪一次',exact:true}).count(),1);
+      if(width===360){
+        assert.equal(await page.locator('.detail-calendar').count(),0);
+      }else{
+        const calendar=page.getByRole('link',{name:'加入 Google 行事曆',exact:true});
+        assert.equal(await calendar.count(),1);
+        assert.equal(await calendar.evaluate(el=>Boolean(el.compareDocumentPosition(document.querySelector('.detail-meta'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
+        const url=new URL(await calendar.getAttribute('href'));
+        assert.equal(url.searchParams.get('ctz'),'Asia/Taipei');
+        assert.equal(Number(new URL(url.searchParams.get('details')).searchParams.get('activity')),id);
+        assert.equal(await page.locator('.detail-calendar #download-calendar').count(),1);
       }
+      await share.click();
+      assert.equal(Number(new URL(await page.locator('#share-link').inputValue()).searchParams.get('activity')),id);
+      if(engine===chromium){
+        await page.locator('#share-copy').click();
+        const clip=await page.evaluate(()=>navigator.clipboard.readText());
+        assert.equal(Number(new URL(clip).searchParams.get('activity')),id);
+      }
+      await page.locator('#share-back').click();
+      await page.locator('.detail-title').filter({hasText:title}).waitFor();
       const saved=await call(context,'/activities/'+id);
       assert.equal(saved.title,title);
       assert.equal(saved.capacity,width===768?6:4);
-      assert.equal(Boolean(saved.approval_required),width!==768);
+      assert.equal(Boolean(saved.approval_required),true);
       assert.equal(saved.fee_per_person,width===768?120:null);
       assert.equal(Boolean(saved.is_online),width===390);
       assert.equal(saved.location,location);
@@ -340,13 +349,13 @@ async function drill(host,hostContext,id,title,browser) {
   await host.waitForFunction(()=>document.querySelector('#activity-form [name=title]')?.value==='');
   await close(host);
   await host.goto(base+'/?activity='+id);
-  await host.locator('#quick-rerun').click();
+  await host.locator('#copy-activity').click();
   await host.locator('#activity-form').waitFor();
   assert.equal(await element(host,'start').inputValue(),'');
   assert.equal(await element(host,'location').inputValue(),'園區交誼廳');
-  await host.locator('#quick-clear').click();
-  await host.locator('#confirmation-confirm').click();
-  await host.waitForFunction(()=>document.querySelector('#activity-form [name=title]')?.value==='');
+  assert.equal(await element(host,'copy_confirmed').isChecked(),false);
+  await close(host);
+  await openQuick(host);
   await host.locator('#quick-defaults').click();
   await host.locator('#quick-defaults-clear').click();
   await host.locator('#confirmation-confirm').click();
@@ -371,12 +380,14 @@ async function drill(host,hostContext,id,title,browser) {
   const pendingActivity=await call(member,'/activities/'+id);
   assert.equal(pendingActivity.confirmed,1);
   assert.equal(pendingActivity.my_participation,null);
+  assert.equal(await page.locator('.detail-calendar').count(),0);
   await host.goto(base+'/?activity='+id);
   await host.locator('#host-applications').getByRole('button',{name:'核准',exact:true}).click();
   await host.locator('#host-applications').getByText('申請通過').waitFor();
   await page.goto(base+'/?activity='+id);
-  await page.locator('.detail-next-bar').filter({hasText:'已核准加入'}).waitFor();
+  await page.locator('.detail-next-bar').filter({hasText:'已加入活動'}).waitFor();
   assert.equal((await call(member,'/activities/'+id)).confirmed,2);
+  await page.locator('.detail-calendar #google-calendar').waitFor();
   await page.getByRole('button',{name:'確認會出席'}).click();
   await page.getByRole('button',{name:'已確認出席 · 取消確認'}).waitFor();
   assert.equal((await call(member,'/activities/'+id)).my_rsvp,true);
@@ -527,12 +538,39 @@ async function feedbackFlow(page, context, width){
     await page.locator('#reset').click();
     await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
   }
+  const categoryTabs=await page.locator('.tab[data-category]:not([data-category=""])').evaluateAll(tabs=>tabs.map(tab=>{
+    const style=getComputedStyle(tab);
+    return {fill:style.getPropertyValue('--category-fill').trim(),font:parseFloat(style.fontSize),height:tab.offsetHeight};
+  }));
+  assert.equal(new Set(categoryTabs.map(tab=>tab.fill)).size,6);
+  assert.ok(categoryTabs.every(tab=>tab.fill&&tab.font>=14&&tab.height>=44));
+  const labels=await page.locator('#cards .card').evaluateAll(cards=>cards.map(card=>{
+    const category=card.querySelector('.activity-category');
+    const kind=card.querySelector('.activity-kind');
+    return {category:category.textContent, kind:kind.textContent, fill:getComputedStyle(category).backgroundColor,
+      art:getComputedStyle(card.querySelector('.card-art')).backgroundColor,
+      fontSizes:[category,kind].map(label=>parseFloat(getComputedStyle(label).fontSize)),
+      fits:card.scrollWidth<=card.clientWidth+1};
+  }));
+  assert.ok(labels.some(label=>label.kind==='近期活動'));
+  assert.ok(labels.every(label=>label.fill===label.art&&label.fits&&label.fontSizes.every(font=>font>=14)));
   const art=page.locator('#cards .card-art').first();
   await art.scrollIntoViewIfNeeded();
   const iconBox=await art.locator('.category-art').boundingBox();
   await page.mouse.click(iconBox.x+iconBox.width/2,iconBox.y+iconBox.height/2);
   await page.locator('.detail-title').waitFor();
+  assert.equal(await page.locator('#dialog .activity-category').textContent(),labels[0].category);
+  assert.equal(await page.locator('#dialog .activity-category').evaluate(label=>getComputedStyle(label).backgroundColor),labels[0].fill);
+  assert.equal(await page.locator('#dialog .activity-kind').textContent(),labels[0].kind);
   await close(page);
+  await page.locator('#hero-partners').click();
+  const partnerLabel=await page.locator('#cards:not([aria-busy]) .activity-kind.long').first().evaluate(label=>({
+    text:label.textContent,font:parseFloat(getComputedStyle(label).fontSize),
+  }));
+  assert.equal(partnerLabel.text,'長期夥伴');
+  assert.ok(partnerLabel.font>=14,`Long-term partner label measured ${partnerLabel.font}px`);
+  await page.locator('#hero-explore').click();
+  await page.locator('#cards[aria-busy]').waitFor({state:'detached'});
   await page.locator('#hero-location').click();
   const county=page.locator('#origin-county'), district=page.locator('#origin-district');
   const landmark=page.locator('#place-choice'), latitude=page.locator('#origin-form [name=latitude]');
