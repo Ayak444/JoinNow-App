@@ -16,7 +16,6 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await form.locator('[name=title]').fill('週末時段投票');
     await form.locator('[name=location]').fill('社區球場');
     await form.locator('#quick-advanced summary').click();
-    await form.locator('[name=approval_required]').uncheck();
     const add=form.locator('[data-add-slot]');
     for(let i=0;i<2;i++){
       await add.click();
@@ -36,6 +35,10 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await page.waitForFunction(()=>document.querySelector('.event-cover')?.naturalWidth>0);
     await guest.goto(base+'/?activity='+id);
     await guest.locator('#apply-form [type=submit]').click();
+    await guest.getByText(/申請已送出，等待發起人審核/).waitFor();
+    const pending=(await call(member,url)).my_applications[0];
+    await call(host,'/applications/'+pending.id+'/review','POST',{decision:'ACCEPTED'});
+    await guest.reload();
     await guest.getByRole('button',{name:'查看時段投票'}).click();
     const choice=guest.locator('[data-choice="0"][value=maybe]');
     await choice.focus();
@@ -89,7 +92,8 @@ module.exports=async function coordinationFlow({browser,base,call,track,report,o
     await page.goto(base);
     await openQuick(page);
     const composer=page.locator('#activity-form');
-    await composer.locator('.quick-assistant summary').click();
+    assert.equal(await composer.locator('.quick-assistant').evaluate(el=>el.open&&el===el.closest('form').firstElementChild),true);
+    await composer.locator('#draft-input').waitFor();
     const seats=composer.locator('[name=capacity]');
     const original=await seats.inputValue();
     await composer.locator('#draft-input').fill('明天晚上七點找三個人一起在逢甲附近吃火鍋');

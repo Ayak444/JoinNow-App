@@ -27,7 +27,6 @@
 .quick-advanced>.form-grid { padding:.3rem .9rem .9rem; }
 .quick-assistant { margin:0 0 .85rem; }
 .quick-assistant .draft-assistant { margin:.25rem .75rem .75rem; }
-.quick-assistant .draft-divider { display:none; }
 .quick-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; column-gap:.55rem; margin:-.4rem 0 .55rem; }
 .quick-toolbar .btn { min-height:44px; padding-inline:.6rem; }
 .quick-privacy { margin-right:auto; padding:.45rem 0; }
@@ -70,7 +69,6 @@
 }
 
 .quick-toolbar [hidden], #quick-custom-time[hidden] { display:none; }
-.quick-form .quick-assistant { margin:0; }
 .quick-form .quick-step>.field:first-child { font-weight:750; color:var(--board-blue); }
 .quick-step .quick-pending { margin-bottom:0; }
 @media(max-width:480px) {

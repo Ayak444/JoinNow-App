@@ -51,7 +51,7 @@ def main():
             for i in range(activities):
                 a=server.publish_activity(db,{'id':host},dict(title=f'Fixture {i}',category='其他',
                    description='Synthetic benchmark',start='',end='',deadline=deadline,location='測試',
-                   urgency='soon',capacity=2,approval_required=0),follow=False)
+                   urgency='soon',capacity=2),follow=False)
                 if i<workers*cycles:
                     used.append(a['id'])
                     polls.configure(db,a,options,server.now())
@@ -77,11 +77,14 @@ def main():
             for aid in used[i*cycles:(i+1)*cycles]:
                 path=f'/activities/{aid}'
                 try:
-                    assert call('apply',path+'/apply',first,'POST',{})['joined']
+                    assert not call('apply',path+'/apply',first,'POST',{})['joined']
+                    application=call('detail',path,first)['my_applications'][0]['id']
+                    call('approve',f'/applications/{application}/review',tokens[0],'POST',{'decision':'ACCEPTED'})
                     state=call('poll',path+'/poll',first)
                     call('vote',path+'/poll/vote',first,'POST',{'revision':state['revision'],
                         'start':state['options'][0]['start'],'answer':'maybe'})
                     wid=call('wait',path+'/waitlist',later,'POST',{})['id']
+                    call('wait-review',f'/waitlist/{wid}/review',tokens[0],'POST',{'decision':'APPROVED'})
                     pid=call('detail',path,first)['my_participation']['id']
                     call('leave',f'/participations/{pid}/leave',first,'POST',{})
                     assert call('notifications','/notifications/summary',later)['unread']>0

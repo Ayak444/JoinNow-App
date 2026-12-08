@@ -11,9 +11,9 @@ const categories = [
 import {readSlots} from './coordination.js';
 const formFields = ['title','category','urgency','start','end','deadline','capacity','fee_per_person','location',
                     'beginner_friendly','equipment','fee_details','latitude','longitude','description','conditions','place_mode','time_pending','publish_mode',
-                    'series_interval','series_count','approval_required','offer_minutes','cancel_notice_minutes'];
+                    'series_interval','series_count','offer_minutes','cancel_notice_minutes'];
 const reusableFields = ['title','category','urgency','location','capacity','fee_per_person','description','conditions',
-                         'beginner_friendly','equipment','fee_details','place_mode','latitude','longitude','duration','deadline_minutes','approval_required','offer_minutes','cancel_notice_minutes'];
+                         'beginner_friendly','equipment','fee_details','place_mode','latitude','longitude','duration','deadline_minutes','offer_minutes','cancel_notice_minutes'];
 
 export function activityCardInputs(values,esc){
   return `<label class="check wide"><input type="checkbox" name="beginner_friendly" ${values?.beginner_friendly?'checked':''}>新手友善</label>
@@ -48,7 +48,7 @@ export function quickToolbar(data) {
   </div>`;
 }
 
-export function quickLayout({title,time,location,capacity,fee,advanced,assistant,data,esc}) {
+export function quickLayout({title,time,location,capacity,fee,advanced,data,esc}) {
   const places = [...new Set([...(data?.defaults?.locations||[]),...(data?.recent_places||[])])];
   return `<div class="quick-compose">
     <section class="quick-step">${title}</section>
@@ -71,7 +71,6 @@ export function quickLayout({title,time,location,capacity,fee,advanced,assistant
     <div class="quick-capacity">${capacity}<span class="quick-hint" id="quick-approval-note">名額含你自己 · 報名需主辦人審核</span></div>
     ${fee}
     <details class="quick-advanced" id="quick-advanced"><summary>更多設定 <span>選填</span></summary><div class="form-grid">${advanced}</div></details>
-    ${assistant}
   </div>`;
 }
 
@@ -181,11 +180,6 @@ export function mountQuickComposer({form,data,seed,localDate,date,api,online,for
   };
   setValues(seed || data?.draft?.fields || data?.defaults || {});
   if (seed?.start === '' && fields.end.value) fields.end.value=fields.deadline.value='';
-  const showApproval=()=>{
-    form.querySelector('#quick-approval-note').textContent=fields.approval_required.checked?'名額含你自己 · 報名需主辦人審核':'名額含你自己 · 開放直接報名';
-  };
-  fields.approval_required.addEventListener('change',showApproval);
-  showApproval();
   let previousMode=fields.place_mode.value;
   const guessCategory = () => categories.find(([,rule])=>rule.test(fields.title.value))?.[0]||'';
   if (!manualCategory) fields.category.value=guessCategory();
@@ -314,7 +308,7 @@ export function templateFields(activity) {
     beginner_friendly:Boolean(activity.beginner_friendly),equipment:withoutLinks(activity.equipment),fee_details:withoutLinks(activity.fee_details),
     place_mode:activity.is_online?'online':activity.location==='地點待協調'?'pending':'venue',
     latitude:String(activity.latitude??''),longitude:String(activity.longitude??''),
-    approval_required:Boolean(activity.approval_required),offer_minutes:activity.offer_minutes,cancel_notice_minutes:activity.cancel_notice_minutes,
+    offer_minutes:activity.offer_minutes,cancel_notice_minutes:activity.cancel_notice_minutes,
     duration:Math.min(10080,Math.max(15,Math.round((end-start)/60000)||120)),
     deadline_minutes:Math.min(10080,Math.max(0,Math.round((start-close)/60000)||0)),
   };

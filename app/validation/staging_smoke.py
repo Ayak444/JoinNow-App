@@ -69,17 +69,19 @@ def main():
             start=datetime.now(timezone(timedelta(hours=8)))+timedelta(days=3)
             event={'title':'Isolated release smoke','description':'Synthetic activity','category':'其他','location':'測試場所',
                    'start':start.isoformat(),'end':(start+timedelta(hours=2)).isoformat(),
-                   'deadline':(start-timedelta(hours=1)).isoformat(),'urgency':'soon','capacity':4,'approval_required':False}
+                   'deadline':(start-timedelta(hours=1)).isoformat(),'urgency':'soon','capacity':4}
             aid=req(host,'/api/activities','POST',event)[1]['id']
             assert any(row['id']==aid for row in req(guest,'/api/activities?q=Isolated')[1]['activities'])
             checked('activity publication and anonymous exploration')
             url=f'/api/activities/{aid}'
-            assert req(participant,url+'/apply','POST',{})[1]['joined']
+            assert not req(participant,url+'/apply','POST',{})[1]['joined']
+            application=req(participant,url)[1]['my_applications'][0]['id']
+            req(host,f'/api/applications/{application}/review','POST',{'decision':'ACCEPTED'})
             pid=req(participant,url)[1]['my_participation']['id']
             assert req(participant,'/api/notifications/summary')[1]['unread']>0
             req(participant,f'/api/participations/{pid}/leave','POST',{})
             assert req(participant,url)[1]['remaining']==3
-            checked('atomic registration, notification and removal')
+            checked('application approval, notification and removal')
             cid=req(participant,url+'/report','POST',{'kind':'harassment','description':'Synthetic test report'})[1]['id']
             req(participant,'/api/moderation/staff',status=403)
             assert any(row['id']==cid for row in req(staff,'/api/moderation/staff')[1]['cases'])

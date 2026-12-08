@@ -163,10 +163,9 @@ def route(db, path, method, data, user, current, base, activity, notify, categor
             message = data.get('message', '')
             if not isinstance(message, str) or len(message) > 1000:
                 raise EngagementError('候補留言最多 1000 字')
-            requires_review = bool(a['approval_required'])
             cursor = db.execute('INSERT INTO waitlist_entries(activity_id,member_id,message,created,updated,status) VALUES(?,?,?,?,?,?)',
-                                (aid,user['id'],message.strip(),clock,clock,'WAITING' if requires_review else 'APPROVED'))
-            notify(db,a['host_id'],aid,f'{user["name"]} 加入「{a["title"]}」候補。'+('請先審核參與資格。' if requires_review else ''),kind='application')
+                                (aid,user['id'],message.strip(),clock,clock,'WAITING'))
+            notify(db,a['host_id'],aid,f'{user["name"]} 加入「{a["title"]}」候補。請先審核參與資格。',kind='application')
             return {'ok': True, 'id': cursor.lastrowid}
     if wait_match and method == 'POST':
         wid, action = int(wait_match[1]), wait_match[2]

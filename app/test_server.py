@@ -792,20 +792,38 @@ class JoinNowTests(unittest.TestCase):
         self.assertEqual(self.host.call(endpoint,'PATCH',payload)[0],409)
 
 
-    def test_instant_registration_capacity_waitlist_and_atomic_cancellation(self):
+    def test_legacy_activity_requires_approval_for_registration_and_waitlist(self):
         endpoint=f'/activities/{self.id}'
-        self.assertEqual(self.host.call(endpoint,'PATCH',self.payload|{'approval_required':False,'offer_minutes':25})[0],200)
+        status, updated = self.host.call(endpoint,'PATCH',self.payload|{'approval_required':False,'offer_minutes':25})
+        self.assertEqual(status,200)
+        self.assertTrue(updated['approval_required'])
+        with server.connect() as db:
+            db.execute('UPDATE activities SET approval_required=0 WHERE id=?',(self.id,))
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             results=list(pool.map(lambda client:client.call(endpoint+'/apply','POST',{}),(self.member,self.other)))
-        self.assertEqual(sorted(code for code,_ in results),[200,409])
-        winner,waiting=(self.member,self.other) if results[0][0]==200 else (self.other,self.member)
-        self.assertTrue(next(body['joined'] for code,body in results if code==200))
+        self.assertEqual(results,[(200,{'ok':True,'joined':False})]*2)
+        winner,waiting=self.member,self.other
+        unreviewed=winner.call(endpoint)[1]
+        self.assertTrue(unreviewed['approval_required'])
+        self.assertEqual(unreviewed['confirmed'],1)
+        self.assertEqual(unreviewed['remaining'],1)
+        self.assertIsNone(unreviewed['my_participation'])
+        self.assertFalse(unreviewed['can_download_calendar'])
         self.assertEqual(winner.call(endpoint+'/apply','POST',{})[0],409)
+        application=unreviewed['my_applications'][0]['id']
+        other_application=waiting.call(endpoint)[1]['my_applications'][0]['id']
+        self.assertEqual(self.review(application)[0],200)
+        self.assertEqual(self.review(other_application)[0],409)
+        self.assertEqual(self.review(other_application,'REJECTED')[0],200)
         detail=winner.call(endpoint)[1]
         self.assertEqual(detail['confirmed'],2)
-        self.assertEqual(waiting.call(endpoint+'/waitlist','POST',{})[0],200)
-        self.assertEqual(waiting.call(endpoint)[1]['my_waitlist']['status'],'APPROVED')
+        self.assertTrue(detail['can_download_calendar'])
+        code, candidate=waiting.call(endpoint+'/waitlist','POST',{})
+        self.assertEqual(code,200)
+        self.assertEqual(waiting.call(endpoint)[1]['my_waitlist']['status'],'WAITING')
         self.assertEqual(winner.call(f'/participations/{detail["my_participation"]["id"]}/leave','POST',{})[0],200)
+        self.assertEqual(waiting.call(endpoint)[1]['my_waitlist']['status'],'WAITING')
+        self.assertEqual(self.host.call(f'/waitlist/{candidate["id"]}/review','POST',{'decision':'APPROVED'})[0],200)
         current=waiting.call(endpoint)[1]
         self.assertEqual(current['my_waitlist']['status'],'OFFERED')
         self.assertEqual(current['reserved'],1)
@@ -1010,7 +1028,7 @@ class JoinNowTests(unittest.TestCase):
         clock=server.date_value('2026-12-01T23:10:00+08:00')
         def create(title,start,end):
             code,result=self.host.call('/activities','POST',self.payload|{'title':title,'start':start,'end':end,
-                'deadline':'2026-12-01T23:12:00+08:00','approval_required':False})
+                'deadline':'2026-12-01T23:12:00+08:00'})
             self.assertEqual(code,200,result)
             return result['id']
         with patch('server.now',return_value=clock):
@@ -1019,7 +1037,10 @@ class JoinNowTests(unittest.TestCase):
             path='/dashboard/today'
             self.assertEqual(Client(self.base).call(path)[0],401)
             self.assertIsNone(self.member.call(path)[1]['activity'])
-            for aid in (later,first):self.assertTrue(self.member.call(f'/activities/{aid}/apply','POST',{})[1]['joined'])
+            for aid in (later,first):
+                endpoint=f'/activities/{aid}'
+                self.assertEqual(self.member.call(endpoint+'/apply','POST',{})[0],200)
+                self.assertEqual(self.review(self.member.call(endpoint)[1]['my_applications'][0]['id'])[0],200)
             today=self.member.call(path)[1]['activity']
             self.assertEqual(today['id'],first)
             self.assertTrue(today['checkin_available'])
