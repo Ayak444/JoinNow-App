@@ -17,7 +17,7 @@ import {createSecurity} from './security.js';
 import {createProfile} from './profile.js';
 import {createWorkspace} from './workspace.js';
 import { createDiscovery, icon, activityFee, activityCategoryLabel, activityKindLabel, urgencyLabels as urgency } from './discovery.js';
-import { draftPanel, mountDraftAssistant } from './drafting.js';
+import { draftPanel, mountDraftAssistant, restoreDraftAnswers } from './drafting.js';
 import { createInbox } from './inbox.js';
 import {createActivityReturn} from './activity_return.js';
 import {scrollBehavior,showMotionSettings} from './motion_preferences.js';
@@ -232,7 +232,7 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   const descriptionFields = `    <label class="field wide">活動說明<textarea name="description" maxlength="4000" ${quick?'':'required'}>${esc(a?.description||'')}</textarea></label>
     <label class="field wide">參與條件與集合提醒（選填）<textarea name="conditions" maxlength="2000" placeholder="可補充資格、費用、付款方式或集合注意事項">${esc(a?.conditions||'')}</textarea></label>
 `;
-  const assistant = quick && state.user ? `<details class="quick-assistant" open><summary id="draft-heading">一句話帶入活動 ${icon('spark')}</summary>${draftPanel()}</details>` : '';
+  const assistant = quick && state.user ? `<details class="quick-assistant" open><summary id="draft-heading">填表帶入活動 ${icon('spark')}</summary>${draftPanel(state.categories,esc)}</details>` : '';
   const formFields = quick ? quickLayout({
     title:field('想揪什麼？','title','text','','wide'),
     time:startField+endField, location:locationField, capacity:capacityField, fee:feeField, data:config, esc,
@@ -298,6 +298,7 @@ async function activityForm(a=null,{copy=false,seed=null}={}) {
   form.elements.capacity.max=500;
   if (!editing) mountSeriesPreview({form,date,esc,icon,defaultLabel:saveLabel});
   mountPublishingAssist({form,editing:editing&&Boolean(a.start),localDate,source:copy?a:null,quick:quick||!a.start});
+  if(quick&&!seed)restoreDraftAnswers(form,config?.draft?.fields?.draft_assistant);
   const composer = quick ? mountQuickComposer({form,data:config,seed,localDate,date,api,online,formError:$('.form-error',form)}) : null;
   if (editing && !a.start) {
     const mode=form.elements.time_pending;

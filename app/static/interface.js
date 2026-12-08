@@ -69,7 +69,7 @@ export function createInterface({esc,icon,toast,returnToProfile}){
   function protect(form,{title='修改尚未儲存',message='離開後，這次輸入不會保留。你可以先回到表單，把計畫補完整。',checkpoint=null,isDirty=null}={}){
     const snapshot=()=>{
       const values=[...form.elements].filter(el=>el.name&&el.matches('input,select,textarea')).map(el=>[el.name,el.type==='checkbox'||el.type==='radio'?el.checked:el.value]);
-      if(form.id==='activity-form')values.push(['draft_idea',document.querySelector('#draft-input')?.value||'']);
+      for(const field of form.querySelectorAll('[data-draft-field]'))values.push([field.dataset.draftField,field.value]);
       return JSON.stringify(values);
     },initial=snapshot();
     dirty=()=>form.isConnected&&(isDirty?isDirty():snapshot()!==initial);

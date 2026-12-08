@@ -40,6 +40,21 @@ class GeminiTests(unittest.TestCase):
         for response in (TimeoutError('private error'),['bad output']):
             with patch('drafting.gemini_extract',side_effect=response if isinstance(response,Exception) else None,return_value=response):
                 result=drafting.draft('明天晚上八點打羽球缺兩人',NOW);self.assertEqual(result['mode'],'local');self.assertNotIn('private error',json.dumps(result))
+    def test_guided_answers_override_conflicting_gemini_suggestions(self):
+        answers={'title':'週末讀書會','category':'學習共創','start':'2026-11-08T15:00',
+                 'location':'Discord','place_mode':'online','capacity':'4','text':'找三個人一起練英文。'}
+        suggested={'title':'英文活動','category':'其他','start':'2026-11-04T20:00:00+08:00',
+                   'location':'圖書館','is_online':False,'capacity':3,'missing_participants':3}
+        with patch('drafting.gemini_extract',return_value=suggested) as provider:
+            result=drafting.draft(None,NOW,answers=answers)
+        self.assertEqual(result['mode'],'gemini')
+        self.assertFalse(result['confirm_capacity'])
+        self.assertEqual(result['unresolved'],[])
+        fields=result['draft']
+        self.assertEqual((fields['title'],fields['category'],fields['start'],fields['location']),
+                         ('週末讀書會','學習共創','2026-11-08T15:00:00+08:00','Discord'))
+        self.assertEqual((fields['capacity'],fields['is_online'],fields['description']),(4,True,answers['text']))
+        self.assertIn('總名額：4 人（含發起人）',provider.call_args.args[0])
     def test_model_path_cannot_inject_url(self):
         os.environ['JOINNOW_GEMINI_MODEL']='bad/model?key=private'
         with patch('drafting.urllib.request.urlopen') as network:

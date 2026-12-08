@@ -528,7 +528,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise Problem('請先登入',401)
             db.commit()  # Release the write lock before any external model request.
             try:
-                return parse_draft(data.get('text'))
+                return parse_draft(data.get('text'),answers=data.get('answers'))
             except ValueError as error:
                 raise Problem(str(error))
         if path == '/api/places' and method == 'GET':

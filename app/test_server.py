@@ -574,6 +574,14 @@ class JoinNowTests(unittest.TestCase):
             self.assertEqual(code,200,r)
             self.assertEqual(r['draft']['capacity'],3)
             self.assertEqual(self.host.call('/draft','POST',{'text':''})[0],400)
+            code,r=self.host.call('/draft','POST',{'answers':{'title':'桌遊交流','place_mode':'online','capacity':'5'}})
+            self.assertEqual(code,200,r)
+            self.assertEqual((r['draft']['title'],r['draft']['category'],r['draft']['capacity']),('桌遊交流','遊戲娛樂',5))
+            self.assertTrue(r['draft']['is_online'])
+            self.assertIsNone(r['draft']['start'])
+            self.assertIsNone(r['draft']['location'])
+            for invalid in ({'title':'桌遊','capacity':'五'}, {'title':'桌遊','start':'2026-02-30T10:00'}, {'capacity':'4'}):
+                self.assertEqual(self.host.call('/draft','POST',{'answers':invalid})[0],400)
         self.assertEqual(self.host.call('/dashboard')[1]['hosted'],before)
 
     def test_inbox_single_read_permissions_and_snapshot_bulk_read(self):
